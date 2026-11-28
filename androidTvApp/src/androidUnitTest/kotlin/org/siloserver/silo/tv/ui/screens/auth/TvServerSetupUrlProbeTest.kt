@@ -104,7 +104,8 @@ class TvServerSetupUrlProbeTest {
         )
 
         val failure = assertIs<TvServerSetupProbeResult.Failure>(result)
-        assertEquals(ServerContract.UPDATE_REQUIRED_MESSAGE, failure.message.inEnglish())
+        // DavyFlix: the shown string is rebranded by davyflix/branding/res.
+        assertEquals(ServerContract.UPDATE_REQUIRED_MESSAGE.replace("Silo", "DavyFlix"), failure.message.inEnglish())
         assertEquals(0, setupCalls)
     }
 }
