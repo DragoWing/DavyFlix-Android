@@ -54,23 +54,30 @@ elke sync overschreven).
 authority `${applicationId}.davyflix.updates`).
 
 - Bij de eerste start per proces vraagt hij
-  `https://api.github.com/repos/DragoWing/DavyFlix-Android/releases/latest` op. Die geeft alleen
-  gepubliceerde releases, geen prereleases, dus `nightly` wordt nooit aangeboden.
-- Hij vergelijkt de tag (`v1.2.3`) met de geïnstalleerde `versionName` als semver; een versie
-  met achtervoegsel (`1.2.4-dev.57`) telt lager dan dezelfde versie zonder.
+  `https://api.github.com/repos/DragoWing/DavyFlix-Android/releases/latest` op (alleen
+  gepubliceerde releases, geen prereleases of workflow-artifacts). Instellingen →
+  "Controleer op updates" (telefoon: onderaan bij Over; TV: categorie Server, blok Over) doet hetzelfde direct en meldt
+  ook "nieuwste versie" of een fout. Die knop werkt ook in debug-builds.
+- Vergelijking: de workflow zet `<!-- davyflix-version-code: N -->` in de release-notes. De
+  release is nieuwer als N groter is dan de geïnstalleerde `versionCode / 2` (telefoon ×2,
+  TV ×2+1). Zonder die regel vergelijkt hij de tag (`v1.2.3`) met `versionName` als semver.
 - Bij een nieuwere versie toont hij "Nieuwe update voor DavyFlix beschikbaar", downloadt
   `DavyFlix-phone-<versie>.apk` of `DavyFlix-tv-<versie>.apk` naar `cacheDir/davyflix-updates/`
   en opent de systeeminstaller (`ACTION_VIEW`). Zonder toestemming voor onbekende apps opent hij
   eerst dat instellingenscherm en start de installatie zodra je terugkomt.
-- Debug-builds controleren nooit.
+- Debug-builds controleren nooit vanzelf.
+- De knoptekst staat in `DavyFlixUpdater.CHECK_LABEL`; de rijen zelf staan in `SettingsScreen`
+  (telefoon) en `TvSettingsScreen` (TV), gemarkeerd met `// DavyFlix:`.
 
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.
 - `.github/workflows/build-davyflix-apk.yml` bouwt gesigneerde APK's:
-  - tag `vX.Y.Z` pushen: GitHub-release "DavyFlix X.Y.Z" (dit pakt de updater op);
-  - push naar `main` of handmatig: prerelease `nightly`, versie `<volgende patch>-dev.<run>`;
-  - pull request: alleen een workflow-artifact.
+  - elke push naar `main` (of handmatig op `main`): een echte GitHub-release `vX.Y.<run>`,
+    gemarkeerd als latest, die de updater oppakt. `X.Y` staat in `davyflix/version.txt`; verhoog
+    die voor een grote versie. Alleen de 10 nieuwste releases blijven staan;
+  - pull request of handmatig op een andere branch: alleen een workflow-artifact
+    (`X.Y.<run>-dev`), nooit een release.
 - `versionCode` is `10000 + run-nummer` (telefoon ×2, TV ×2+1), dus elke build is hoger dan de vorige.
 - Signing via de secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
   Gebruik altijd dezelfde keystore; met een andere sleutel installeert een update niet meer

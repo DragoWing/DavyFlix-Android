@@ -2,12 +2,13 @@ name: Build DavyFlix APKs
 
 # Builds signed DavyFlix APKs for phone and Android TV.
 #
-# - Tag v1.2.3 pushed: a normal GitHub release "DavyFlix 1.2.3". This is the
-#   only kind of release the in-app updater offers (it reads releases/latest,
-#   which skips prereleases).
-# - Push to main (or a manual run): the rolling prerelease "nightly", replaced
-#   on every push, for testing before you tag.
-# - Pull request: builds only and keeps the APKs as a workflow artifact.
+# - Push to main (or a manual run on main): a normal GitHub release
+#   "DavyFlix X.Y.N" with tag vX.Y.N, marked latest. X.Y comes from
+#   davyflix/version.txt and N is the run number, so every build gets a higher
+#   version and versionCode. The in-app updater reads releases/latest and
+#   offers it. Only the newest releases are kept (KEEP_RELEASES).
+# - Pull request (or a manual run on another branch): builds only and keeps
+#   the APKs as a workflow artifact.
 #
 # Every build is signed with the same release key from the repository secrets
 # KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD, so each APK
@@ -17,8 +18,6 @@ on:
   push:
     branches:
       - main
-    tags:
-      - "v*"
   pull_request:
   workflow_dispatch:
 
@@ -27,7 +26,8 @@ permissions:
 
 concurrency:
   group: davyflix-apk-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  # Never cancel a main build halfway through publishing its release.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 defaults:
   run:
@@ -46,7 +46,6 @@ jobs:
       - name: Check out sources
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          fetch-depth: 0 # tags, for the nightly version
           persist-credentials: false
 
       - name: Choose version
@@ -56,25 +55,17 @@ jobs:
           # newer APK always installs over an older one. The apps derive
           # phone = base*2 and TV = base*2+1 from it.
           version_code=$((10000 + GITHUB_RUN_NUMBER))
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            version="${GITHUB_REF_NAME#v}"
-            if ! [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::Release tags look like v1.2.3 (got ${GITHUB_REF_NAME})."
-              exit 1
-            fi
+          base="$(tr -d '[:space:]' < davyflix/version.txt)"
+          if ! [[ "${base}" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::davyflix/version.txt must hold MAJOR.MINOR, like 1.0 (got '${base}')."
+            exit 1
+          fi
+          if [[ "${GITHUB_REF}" == "refs/heads/main" && "${GITHUB_EVENT_NAME}" != "pull_request" ]]; then
+            version="${base}.${GITHUB_RUN_NUMBER}"
             kind=release
           else
-            # The next patch after the newest v-tag, marked as a dev build, so
-            # the updater offers that release once it is tagged.
-            latest="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)"
-            latest="${latest:-v0.0.0}"
-            IFS=. read -r major minor patch <<< "${latest#v}"
-            version="${major}.${minor}.$((patch + 1))-dev.${GITHUB_RUN_NUMBER}"
-            if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
-              kind=artifact
-            else
-              kind=nightly
-            fi
+            version="${base}.${GITHUB_RUN_NUMBER}-dev"
+            kind=artifact
           fi
           {
             echo "version=${version}"
@@ -163,44 +154,45 @@ jobs:
         if: steps.version.outputs.kind == 'release'
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          KEEP_RELEASES: "10"
         run: |
-          if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
-            # A re-run, or a release you drafted for this tag yourself.
-            gh release upload "${GITHUB_REF_NAME}" --clobber apks/*.apk
-            gh release edit "${GITHUB_REF_NAME}" --draft=false --prerelease=false --latest
+          tag="v${VERSION}"
+          {
+            echo "DavyFlix ${VERSION}, build ${VERSION_CODE} van ${GITHUB_SHA::9}."
+            echo
+            echo "- Telefoon en tablet: \`DavyFlix-phone-${VERSION}.apk\`"
+            echo "- Android TV (NVIDIA Shield, Google TV): \`DavyFlix-tv-${VERSION}.apk\`"
+            echo
+            echo "Geïnstalleerde DavyFlix-apps bieden deze update aan bij de volgende start,"
+            echo "of via Instellingen → Controleer op updates."
+            echo
+            # Read by DavyFlixUpdater to compare builds by versionCode.
+            echo "<!-- davyflix-version-code: ${VERSION_CODE} -->"
+          } > notes.md
+          if gh release view "${tag}" > /dev/null 2>&1; then
+            # A re-run of the same build.
+            gh release upload "${tag}" --clobber apks/*.apk
+            gh release edit "${tag}" --draft=false --prerelease=false --latest --notes-file notes.md
           else
-            {
-              echo "DavyFlix ${VERSION}."
-              echo
-              echo "- Phones and tablets: \`DavyFlix-phone-${VERSION}.apk\`"
-              echo "- Android TV (NVIDIA Shield, Google TV): \`DavyFlix-tv-${VERSION}.apk\`"
-              echo
-              echo "Installed DavyFlix apps offer this update the next time they start."
-            } > notes.md
-            gh release create "${GITHUB_REF_NAME}" --verify-tag --latest \
-              --title "DavyFlix ${VERSION}" --notes-file notes.md --generate-notes apks/*.apk
+            # A bare tag with this name (for example one inherited from
+            # upstream Silo) would make the release point at the wrong commit.
+            if gh api "repos/${GH_REPO}/git/ref/tags/${tag}" > /dev/null 2>&1; then
+              echo "::error::Tag ${tag} already exists without a release. Raise davyflix/version.txt (for example to 1.1)."
+              exit 1
+            fi
+            gh release create "${tag}" --target "${GITHUB_SHA}" --latest \
+              --title "DavyFlix ${VERSION}" --notes-file notes.md apks/*.apk
           fi
 
-      - name: Publish the nightly prerelease
-        if: steps.version.outputs.kind == 'nightly'
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          # Only main moves nightly; a manual run on another branch keeps its
-          # APKs as the workflow artifact.
-          if [[ "${GITHUB_REF}" != "refs/heads/main" ]]; then
-            echo "Not main; skipping the nightly prerelease."
-            exit 0
-          fi
+          # The rolling prerelease from earlier versions of this workflow.
           gh release delete nightly --cleanup-tag --yes > /dev/null 2>&1 || true
-          # Deleting a tag can take a moment to show up for the create below.
-          for attempt in 1 2 3 4 5; do
-            if gh release create nightly --prerelease --target "${GITHUB_SHA}" \
-              --title "DavyFlix nightly ${VERSION}" \
-              --notes "Test build of ${GITHUB_SHA::9} on main. Not offered by the in-app updater; tag vX.Y.Z for a real release." \
-              apks/*.apk; then
-              exit 0
-            fi
-            sleep $((attempt * 5))
-          done
-          exit 1
+
+          # Keep the newest releases made by this workflow; older APKs are
+          # never offered again.
+          gh release list --limit 200 --exclude-drafts --json tagName,createdAt \
+            --jq 'map(select(.tagName | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))) | sort_by(.createdAt) | reverse | .[(env.KEEP_RELEASES | tonumber):] | .[].tagName' |
+            while read -r old; do
+              echo "Removing old release ${old}"
+              gh release delete "${old}" --cleanup-tag --yes || true
+            done

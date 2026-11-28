@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.app.Application
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -18,6 +19,7 @@ import android.util.Log
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.FileProvider
 import eu.dragowing.davyflix.DavyFlixDefaults
 import org.json.JSONObject
@@ -34,28 +36,38 @@ import java.util.concurrent.Executors
  * - Source: `GET /repos/DragoWing/DavyFlix-Android/releases/latest`, which only
  *   returns published, non-prerelease releases. The rolling `nightly`
  *   prerelease from build-davyflix-apk.yml is therefore never offered.
- * - Comparison: the release tag (`v1.2.3`) against the installed versionName,
- *   as semantic versions. A version with a suffix (`1.2.4-dev.57`) sorts below
- *   the same version without one, so a nightly build is offered the next real
- *   release but not the release it was built after.
+ * - Comparison: build-davyflix-apk.yml writes the build's base versionCode
+ *   into the release notes (`<!-- davyflix-version-code: 10042 -->`). The
+ *   installed app's base is its versionCode / 2 (phone base*2, TV base*2+1),
+ *   so a release is newer exactly when its base is higher. Releases without
+ *   that line fall back to comparing the tag (`v1.2.3`) with versionName as
+ *   semantic versions, where `1.2.4-dev` sorts below `1.2.4`.
  * - Asset: `DavyFlix-phone-<version>.apk` or `DavyFlix-tv-<version>.apk`,
- *   matching [Flavor].
+ *   matching [Flavor]. Each app passes its own flavor, so the phone app always
+ *   fetches the phone APK and the TV app the TV APK (they have different
+ *   applicationIds and could not install over each other anyway).
  * - Install: the APK is saved in cacheDir/davyflix-updates and handed to the
  *   system installer through [DavyFlixUpdateFileProvider]. Android installs it
  *   over the current app only when both are signed with the same key.
  *
- * Debuggable builds never check, so local debug installs are left alone.
+ * Debuggable builds never check on launch, so local debug installs are left
+ * alone; [checkNow] (Settings → Controleer op updates) works in every build.
  */
 object DavyFlixUpdater {
-    enum class Flavor(val assetPrefix: String) {
-        PHONE("DavyFlix-phone-"),
-        TV("DavyFlix-tv-"),
+    enum class Flavor(val assetPrefix: String, internal val label: String) {
+        PHONE("DavyFlix-phone-", "telefoon"),
+        TV("DavyFlix-tv-", "TV"),
     }
 
     private const val TAG = "DavyFlixUpdater"
     private const val APK_MIME = "application/vnd.android.package-archive"
     private const val UPDATE_DIR = "davyflix-updates"
     private const val UPDATE_FILE = "DavyFlix-update.apk"
+
+    /** Label of the settings row that calls [checkNow] (phone and TV). */
+    const val CHECK_LABEL = "Controleer op updates"
+
+    private val VERSION_CODE_MARKER = Regex("""<!--\s*davyflix-version-code:\s*(\d+)\s*-->""")
 
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -65,33 +77,90 @@ object DavyFlixUpdater {
 
     internal data class Release(
         val version: String,
+        /** Base versionCode of the build (before the phone/TV ×2), when the notes carry it. */
+        val versionCode: Long?,
         val notes: String,
         val apkName: String,
         val apkUrl: String,
     )
 
+    private data class Installed(val versionName: String, val versionCode: Long)
+
+    private sealed interface CheckResult {
+        data class Available(val release: Release) : CheckResult
+        data class UpToDate(val release: Release) : CheckResult
+        data object NoRelease : CheckResult
+        data class Failed(val reason: String) : CheckResult
+    }
+
     /** Call from the launcher activity's onCreate. Does nothing after the first call per process. */
     fun checkOnLaunch(activity: Activity, flavor: Flavor) {
         if (checkedThisProcess) return
         checkedThisProcess = true
+        trackForeground(activity.application)
         if (activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) return
+        check(activity, flavor, manual = false)
+    }
+
+    /**
+     * Settings → "Controleer op updates": checks right away and always reports
+     * the outcome, also when there is nothing new.
+     */
+    fun checkNow(context: Context, flavor: Flavor) {
+        val activity = context.findActivity() ?: return
+        trackForeground(activity.application)
+        Toast.makeText(activity, "Zoeken naar updates…", Toast.LENGTH_SHORT).show()
+        check(activity, flavor, manual = true)
+    }
+
+    private fun check(activity: Activity, flavor: Flavor, manual: Boolean) {
         val installed = installedVersion(activity) ?: return
         val appContext = activity.applicationContext
         io.execute {
-            val release = try {
-                fetchLatest(flavor)
+            val result = try {
+                val release = fetchLatest(flavor)
+                when {
+                    release == null -> CheckResult.NoRelease
+                    isNewer(release, installed) -> CheckResult.Available(release)
+                    else -> CheckResult.UpToDate(release)
+                }
             } catch (e: Exception) {
                 Log.i(TAG, "Update check failed: ${e.message}")
-                null
-            } ?: return@execute
-            if (compareVersions(release.version, installed) <= 0) return@execute
+                CheckResult.Failed(e.message ?: e.javaClass.simpleName)
+            }
+            if (!manual && result !is CheckResult.Available) return@execute
             main.post {
                 val host = foreground ?: activity
                 if (host.isFinishing || host.isDestroyed) return@post
-                offer(host, appContext, release, installed)
+                when (result) {
+                    is CheckResult.Available -> offer(host, appContext, result.release, installed.versionName)
+                    is CheckResult.UpToDate -> info(
+                        host,
+                        "Je hebt de nieuwste versie",
+                        "DavyFlix ${installed.versionName} is up-to-date. " +
+                            "Nieuwste release op GitHub: ${result.release.version.removePrefix("v")}.",
+                    )
+                    CheckResult.NoRelease -> info(
+                        host,
+                        "Geen update gevonden",
+                        "Er staat nog geen DavyFlix-release met een ${flavor.label}-APK op GitHub " +
+                            "(${DavyFlixDefaults.GITHUB_REPOSITORY}).",
+                    )
+                    is CheckResult.Failed -> info(
+                        host,
+                        "Controleren mislukt",
+                        "Kon GitHub niet bereiken (${result.reason}). Controleer de internetverbinding " +
+                            "en probeer het opnieuw.",
+                    )
+                }
             }
         }
-        trackForeground(activity.application)
+    }
+
+    private tailrec fun Context.findActivity(): Activity? = when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
     }
 
     // region GitHub
@@ -106,7 +175,9 @@ object DavyFlixUpdater {
         }
         try {
             // 404 means there is no published release yet.
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+            val status = connection.responseCode
+            if (status == HttpURLConnection.HTTP_NOT_FOUND) return null
+            if (status != HttpURLConnection.HTTP_OK) throw IOException("GitHub antwoordde met HTTP $status")
             val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
             if (json.optBoolean("draft") || json.optBoolean("prerelease")) return null
             val assets = json.optJSONArray("assets") ?: return null
@@ -114,9 +185,11 @@ object DavyFlixUpdater {
                 val asset = assets.getJSONObject(index)
                 val name = asset.optString("name")
                 if (name.startsWith(flavor.assetPrefix) && name.endsWith(".apk")) {
+                    val body = json.optString("body")
                     return Release(
                         version = json.optString("tag_name").trim(),
-                        notes = json.optString("body").trim(),
+                        versionCode = VERSION_CODE_MARKER.find(body)?.groupValues?.get(1)?.toLongOrNull(),
+                        notes = body.replace(VERSION_CODE_MARKER, "").trim(),
                         apkName = name,
                         apkUrl = asset.optString("browser_download_url"),
                     )
@@ -132,11 +205,36 @@ object DavyFlixUpdater {
 
     // region Versions
 
-    private fun installedVersion(context: Context): String? = try {
-        @Suppress("DEPRECATION")
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    private fun installedVersion(context: Context): Installed? = try {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            info.versionCode.toLong()
+        }
+        Installed(info.versionName.orEmpty(), code)
     } catch (_: PackageManager.NameNotFoundException) {
         null
+    }
+
+    private fun isNewer(release: Release, installed: Installed): Boolean =
+        isNewer(release.versionCode, release.version, installed.versionCode, installed.versionName)
+
+    /**
+     * True when the release is a later build than the installed app: by base
+     * versionCode when the release carries one (the installed base is
+     * versionCode / 2 for both flavors), otherwise by semantic version.
+     */
+    internal fun isNewer(
+        releaseVersionCode: Long?,
+        releaseVersion: String,
+        installedVersionCode: Long,
+        installedVersionName: String,
+    ): Boolean = if (releaseVersionCode != null && installedVersionCode > 0) {
+        releaseVersionCode > installedVersionCode / 2
+    } else {
+        compareVersions(releaseVersion, installedVersionName) > 0
     }
 
     /** Compares `v1.2.3`, `1.2.3` and `1.2.3-dev.4` style versions. */
@@ -181,6 +279,16 @@ object DavyFlixUpdater {
     // region UI
 
     private fun dialogTheme() = android.R.style.Theme_DeviceDefault_Dialog_Alert
+
+    private fun info(activity: Activity, title: String, message: String) {
+        AlertDialog.Builder(activity, dialogTheme())
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+            .getButton(AlertDialog.BUTTON_POSITIVE)
+            ?.requestFocus() // D-pad focus on TV
+    }
 
     private fun offer(activity: Activity, appContext: Context, release: Release, installed: String) {
         val version = release.version.removePrefix("v")
@@ -321,6 +429,8 @@ object DavyFlixUpdater {
                 }
                 .setNegativeButton("Later", null)
                 .show()
+                .getButton(AlertDialog.BUTTON_POSITIVE)
+                ?.requestFocus() // D-pad focus on TV
             return
         }
         launchInstaller(activity, apk)
