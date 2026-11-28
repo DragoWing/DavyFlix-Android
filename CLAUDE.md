@@ -75,7 +75,9 @@ authority `${applicationId}.davyflix.updates`).
 - `.github/workflows/build-davyflix-apk.yml` bouwt gesigneerde APK's:
   - elke push naar `main` (of handmatig op `main`): een echte GitHub-release `vX.Y.<run>`,
     gemarkeerd als latest, die de updater oppakt. `X.Y` staat in `davyflix/version.txt`; verhoog
-    die voor een grote versie. Alleen de 10 nieuwste releases blijven staan;
+    die voor een grote versie. Elke release krijgt ook `DavyFlix-phone.apk` en `DavyFlix-tv.apk`
+    met vaste namen voor de downloadlinks in README.md (`releases/latest/download/...`). Alleen de
+    10 nieuwste releases blijven staan;
   - pull request of handmatig op een andere branch: alleen een workflow-artifact
     (`X.Y.<run>-dev`), nooit een release.
 - `versionCode` is `10000 + run-nummer` (telefoon ×2, TV ×2+1), dus elke build is hoger dan de vorige.
