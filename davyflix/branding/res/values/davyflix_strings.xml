@@ -3,6 +3,7 @@
      android-shared/src/androidMain/res/values/strings_catalog.xml.
      Do not edit; rerun the script after an upstream sync. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
+    <string name="account_invite_cleartextBody">Your new password will be sent unencrypted to %1$s. Only do this on a network you trust.</string>
     <string name="android_settings_appLanguageFooter">The language of DavyFlix’s menus and buttons for this profile, on every device. Audio, subtitle and metadata languages are separate settings.</string>
     <string name="app_name">DavyFlix</string>
     <string name="cast_picker_noneFound">No DavyFlix TVs Found</string>
@@ -44,19 +45,8 @@
     <string name="search_voiceMicPermissionTv">Allow microphone access for DavyFlix in Settings to use voice search.</string>
     <string name="search_voicePrompt">Search DavyFlix</string>
     <string name="servers_remove_failedToast">DavyFlix couldn\'t remove the saved server. Please try again.</string>
-    <string name="settings_blurb_diagnostics">Review and send diagnostics to this DavyFlix server.</string>
-    <string name="settings_blurb_server">The DavyFlix server this Android TV is connected to.</string>
-    <string name="settings_bufferingQuality_description">What DavyFlix does on Auto when playback keeps buffering. DavyFlix always asks before lowering a quality you picked.</string>
-    <string name="settings_cards_unsupported">Update your DavyFlix server to customize media cards.</string>
-    <string name="settings_episodes_footer">Rewind on Resume skips back when you return to a partly watched title. Still Watching Prompt sets how many episodes play in a row before DavyFlix asks whether you\'re still watching.</string>
-    <string name="settings_homeSections_loadFailed">DavyFlix couldn’t refresh the Home rows. Try again when the server is reachable.</string>
-    <string name="settings_notifications_inAppFooter">Show alerts inside DavyFlix as new releases arrive.</string>
-    <string name="settings_profileLaunch_afterOneHour_detail">Show Who\'s Watching when you\'ve been away from DavyFlix for 1 hour.</string>
-    <string name="settings_profileLaunch_afterTwelveHours_detail">Show Who\'s Watching when you\'ve been away from DavyFlix for 12 hours.</string>
-    <string name="settings_profileLaunch_askEveryLaunch_detail">Show Who\'s Watching whenever you return to DavyFlix.</string>
-    <string name="settings_profileSelection_footer">Choose when DavyFlix asks who\'s watching. This applies only to this device.</string>
-    <string name="settings_streaming_footer">%1$s Force HDR Passthrough allows HDR playback when this TV doesn\'t report support. It does not force the HDMI output into HDR; Android may still convert the picture to SDR. Enable it only if you\'ve confirmed your TV supports the source format. Unsupported formats may produce a black screen or incorrect colors. True Black Bars stops DavyFlix from drawing the bars around the picture during playback. Try it if they look grey in HDR or Dolby Vision, and turn it off again if they get lighter or show a thin line.</string>
     <string name="settingsManifest_catalog_metadata_language_description">Fallback language DavyFlix prefers for titles, descriptions, and artwork.</string>
+    <string name="settingsManifest_downloads_keep_watched_description">Do not suggest reclaiming space from downloads you have finished.</string>
     <string name="settingsManifest_playback_audio_language_description">Choose which spoken language DavyFlix should prefer first.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Jump past intros automatically when DavyFlix can detect them.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Skip \"previously on\" recaps automatically when DavyFlix can detect them.</string>
@@ -70,6 +60,19 @@
     <string name="settingsManifest_player_passout_threshold_description">How many episodes auto-play before DavyFlix asks whether you are still watching. 0 never asks.</string>
     <string name="settingsManifest_subtitle_matches_device_description">Use the operating system\'s caption style instead of DavyFlix\'s.</string>
     <string name="settingsManifest_ui_theme_description">Colour theme for the DavyFlix interface.</string>
+    <string name="settings_blurb_diagnostics">Review and send diagnostics to this DavyFlix server.</string>
+    <string name="settings_blurb_server">The DavyFlix server this Android TV is connected to.</string>
+    <string name="settings_bufferingQuality_description">What DavyFlix does on Auto when playback keeps buffering. DavyFlix always asks before lowering a quality you picked.</string>
+    <string name="settings_cards_unsupported">Update your DavyFlix server to customize media cards.</string>
+    <string name="settings_episodes_footer">Rewind on Resume skips back when you return to a partly watched title. Still Watching Prompt sets how many episodes play in a row before DavyFlix asks whether you\'re still watching.</string>
+    <string name="settings_homeSections_loadFailed">DavyFlix couldn’t refresh the Home rows. Try again when the server is reachable.</string>
+    <string name="settings_notifications_inAppFooter">Show alerts inside DavyFlix as new releases arrive.</string>
+    <string name="settings_profileLaunch_afterOneHour_detail">Show Who\'s Watching when you\'ve been away from DavyFlix for 1 hour.</string>
+    <string name="settings_profileLaunch_afterTwelveHours_detail">Show Who\'s Watching when you\'ve been away from DavyFlix for 12 hours.</string>
+    <string name="settings_profileLaunch_askEveryLaunch_detail">Show Who\'s Watching whenever you return to DavyFlix.</string>
+    <string name="settings_profileSelection_footer">Choose when DavyFlix asks who\'s watching. This applies only to this device.</string>
+    <string name="settings_quality_footerBitrate">Files above this bitrate are converted to fit.</string>
+    <string name="settings_streaming_footer">%1$s Force HDR Passthrough allows HDR playback when this TV doesn\'t report support. It does not force the HDMI output into HDR; Android may still convert the picture to SDR. Enable it only if you\'ve confirmed your TV supports the source format. Unsupported formats may produce a black screen or incorrect colors. True Black Bars stops DavyFlix from drawing the bars around the picture during playback. Try it if they look grey in HDR or Dolby Vision, and turn it off again if they get lighter or show a thin line.</string>
     <string name="setup_advanced_hint">Auto tries HTTPS first, then HTTP, then DavyFlix\'s port 8090.</string>
     <string name="setup_body">Type the address you use for DavyFlix.</string>
     <string name="setup_error_unreachable">Could not reach a DavyFlix server at that address.</string>
