@@ -1,0 +1,198 @@
+name: Build DavyFlix APKs
+
+# Builds signed DavyFlix APKs for phone and Android TV.
+#
+# - Push to main (or a manual run on main): a normal GitHub release
+#   "DavyFlix X.Y.N" with tag vX.Y.N, marked latest. X.Y comes from
+#   davyflix/version.txt and N is the run number, so every build gets a higher
+#   version and versionCode. The in-app updater reads releases/latest and
+#   offers it. Only the newest releases are kept (KEEP_RELEASES).
+# - Pull request (or a manual run on another branch): builds only and keeps
+#   the APKs as a workflow artifact.
+#
+# Every build is signed with the same release key from the repository secrets
+# KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD, so each APK
+# installs over the previous one without losing data. See CLAUDE.md.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: davyflix-apk-${{ github.ref }}
+  # Never cancel a main build halfway through publishing its release.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create releases
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Choose version
+        id: version
+        run: |
+          # One increasing versionCode for every build of this workflow, so a
+          # newer APK always installs over an older one. The apps derive
+          # phone = base*2 and TV = base*2+1 from it.
+          version_code=$((10000 + GITHUB_RUN_NUMBER))
+          base="$(tr -d '[:space:]' < davyflix/version.txt)"
+          if ! [[ "${base}" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::davyflix/version.txt must hold MAJOR.MINOR, like 1.0 (got '${base}')."
+            exit 1
+          fi
+          if [[ "${GITHUB_REF}" == "refs/heads/main" && "${GITHUB_EVENT_NAME}" != "pull_request" ]]; then
+            version="${base}.${GITHUB_RUN_NUMBER}"
+            kind=release
+          else
+            version="${base}.${GITHUB_RUN_NUMBER}-dev"
+            kind=artifact
+          fi
+          {
+            echo "version=${version}"
+            echo "version_code=${version_code}"
+            echo "kind=${kind}"
+          } | tee -a "${GITHUB_OUTPUT}"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92 # v6
+
+      - name: Decode the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KIND: ${{ steps.version.outputs.kind }}
+        run: |
+          if [[ -z "${KEYSTORE_BASE64}" || -z "${KEYSTORE_PASSWORD}" || -z "${KEY_ALIAS}" ]]; then
+            if [[ "${KIND}" == "artifact" ]]; then
+              # Pull requests from forks get no secrets; build test APKs with
+              # the debug key instead (these never install over a release).
+              echo "::warning::Signing secrets are missing; this pull request build is debug-signed."
+              echo "ALLOW_DEBUG_RELEASE_SIGNING=true" >> "${GITHUB_ENV}"
+              exit 0
+            fi
+            echo "::error::Set the KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD secrets (see CLAUDE.md)."
+            exit 1
+          fi
+          keystore="${RUNNER_TEMP}/davyflix-release.jks"
+          # Tolerate line breaks and Windows CRLF from copying the base64 text.
+          if ! printf '%s' "${KEYSTORE_BASE64}" | tr -d '[:space:]' | base64 -d > "${keystore}" 2> /dev/null || [[ ! -s "${keystore}" ]]; then
+            echo "::error::KEYSTORE_BASE64 is not valid base64. Paste the full contents of the base64 file made from the .jks (see CLAUDE.md)."
+            exit 1
+          fi
+          if ! keytool -list -keystore "${keystore}" -storepass "${KEYSTORE_PASSWORD}" -alias "${KEY_ALIAS}" > /dev/null 2>&1; then
+            echo "::error::The keystore opened from KEYSTORE_BASE64 does not accept KEYSTORE_PASSWORD, or has no key named KEY_ALIAS."
+            exit 1
+          fi
+          # The names the app build scripts already read (androidApp/build.gradle.kts).
+          {
+            echo "SILO_RELEASE_KEYSTORE=${keystore}"
+            echo "SILO_RELEASE_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}"
+            echo "SILO_RELEASE_KEY_ALIAS=${KEY_ALIAS}"
+            # An empty KEY_PASSWORD falls back to the keystore password (PKCS12).
+            echo "SILO_RELEASE_KEY_PASSWORD=${KEY_PASSWORD:-${KEYSTORE_PASSWORD}}"
+          } >> "${GITHUB_ENV}"
+
+      - name: Build APKs
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          ./gradlew \
+            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
+            :androidApp:assembleRelease :androidTvApp:assembleRelease \
+            "-PsiloVersionName=${VERSION}" \
+            "-PsiloVersionCode=${VERSION_CODE}" \
+            -PsiloReleaseChannel=sideload \
+            --max-workers=2
+
+      # The updater looks for exactly these names (DavyFlixUpdater.Flavor).
+      - name: Name the APKs
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir apks
+          cp androidApp/build/outputs/apk/release/androidApp-universal-release.apk "apks/DavyFlix-phone-${VERSION}.apk"
+          cp androidTvApp/build/outputs/apk/release/androidTvApp-universal-release.apk "apks/DavyFlix-tv-${VERSION}.apk"
+          ls -l apks
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: davyflix-apks-${{ steps.version.outputs.version }}
+          path: apks/*.apk
+          if-no-files-found: error
+
+      - name: Publish the release
+        if: steps.version.outputs.kind == 'release'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          KEEP_RELEASES: "10"
+        run: |
+          tag="v${VERSION}"
+          {
+            echo "DavyFlix ${VERSION}, build ${VERSION_CODE} van ${GITHUB_SHA::9}."
+            echo
+            echo "- Telefoon en tablet: \`DavyFlix-phone-${VERSION}.apk\`"
+            echo "- Android TV (NVIDIA Shield, Google TV): \`DavyFlix-tv-${VERSION}.apk\`"
+            echo
+            echo "Geïnstalleerde DavyFlix-apps bieden deze update aan bij de volgende start,"
+            echo "of via Instellingen → Controleer op updates."
+            echo
+            # Read by DavyFlixUpdater to compare builds by versionCode.
+            echo "<!-- davyflix-version-code: ${VERSION_CODE} -->"
+          } > notes.md
+          if gh release view "${tag}" > /dev/null 2>&1; then
+            # A re-run of the same build.
+            gh release upload "${tag}" --clobber apks/*.apk
+            gh release edit "${tag}" --draft=false --prerelease=false --latest --notes-file notes.md
+          else
+            # A bare tag with this name (for example one inherited from
+            # upstream Silo) would make the release point at the wrong commit.
+            if gh api "repos/${GH_REPO}/git/ref/tags/${tag}" > /dev/null 2>&1; then
+              echo "::error::Tag ${tag} already exists without a release. Raise davyflix/version.txt (for example to 1.1)."
+              exit 1
+            fi
+            gh release create "${tag}" --target "${GITHUB_SHA}" --latest \
+              --title "DavyFlix ${VERSION}" --notes-file notes.md apks/*.apk
+          fi
+
+          # The rolling prerelease from earlier versions of this workflow.
+          gh release delete nightly --cleanup-tag --yes > /dev/null 2>&1 || true
+
+          # Keep the newest releases made by this workflow; older APKs are
+          # never offered again.
+          gh release list --limit 200 --exclude-drafts --json tagName,createdAt \
+            --jq 'map(select(.tagName | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))) | sort_by(.createdAt) | reverse | .[(env.KEEP_RELEASES | tonumber):] | .[].tagName' |
+            while read -r old; do
+              echo "Removing old release ${old}"
+              gh release delete "${old}" --cleanup-tag --yes || true
+            done

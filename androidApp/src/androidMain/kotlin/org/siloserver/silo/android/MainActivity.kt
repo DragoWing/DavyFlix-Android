@@ -79,7 +79,6 @@ import org.siloserver.silo.common.settings.ServerDrivenConfigRefresher
 import org.siloserver.silo.common.startup.StartupArtworkPlan
 import org.siloserver.silo.common.startup.warmAuthenticatedStartup
 import org.siloserver.silo.common.startup.warmProfileSelectionStartup
-import org.siloserver.silo.common.ui.components.StartupSplashVideo
 import org.siloserver.silo.network.ServerRegistry
 import org.siloserver.silo.network.TokenManager
 import org.siloserver.silo.network.requiresApproval
@@ -172,6 +171,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        eu.dragowing.davyflix.updater.DavyFlixUpdater.checkOnLaunch(this, eu.dragowing.davyflix.updater.DavyFlixUpdater.Flavor.PHONE)
         consumedExternalRoute = savedInstanceState?.getString(STATE_CONSUMED_EXTERNAL_ROUTE)
         enableEdgeToEdge()
         maybeRequestNotificationPermission()
@@ -230,7 +230,8 @@ class MainActivity : ComponentActivity() {
                                 .background(Color.Black),
                         ) {
                             val videoWidth = minOf(maxWidth * 0.6f, 320.dp)
-                            StartupSplashVideo(
+                            eu.dragowing.davyflix.DavyFlixStartupSplash(
+                                logoRes = R.drawable.davyflix_splash_mark,
                                 modifier = Modifier
                                     .align(Alignment.Center)
                                     .width(videoWidth)

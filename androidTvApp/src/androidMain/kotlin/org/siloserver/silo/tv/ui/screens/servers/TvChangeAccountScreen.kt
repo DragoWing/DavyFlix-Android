@@ -220,7 +220,7 @@ fun TvChangeAccountScreen(
         ) {
             Image(
                 painter = painterResource(R.drawable.silo_wordmark),
-                contentDescription = "Silo", // i18n-ignore
+                contentDescription = "DavyFlix", // i18n-ignore
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.height(32.dp).width(63.dp),
             )
