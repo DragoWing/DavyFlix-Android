@@ -643,7 +643,7 @@ private fun SettingsRail(
             modifier = Modifier.padding(start = 12.dp, bottom = 10.dp),
         )
         SettingsAccountRow(
-            name = state.profileName ?: state.user?.username ?: "Silo",
+            name = state.profileName ?: state.user?.username ?: "DavyFlix",
             subtitle = accountSubtitle(state),
             avatar = state.profileAvatar,
             onClick = onSwitchProfile,
@@ -2303,6 +2303,17 @@ private fun TvServerSettingsPane(
                 SettingsInfoRow(
                     label = stringResource(CommonR.string.settings_about_appVersion),
                     value = clientVersionLabel(BuildConfig.VERSION_NAME, BuildConfig.BUILD_NUMBER),
+                )
+                // DavyFlix: manual check for a newer GitHub release.
+                val updateContext = androidx.compose.ui.platform.LocalContext.current
+                SettingsActionRow(
+                    label = eu.dragowing.davyflix.updater.DavyFlixUpdater.CHECK_LABEL,
+                    onClick = {
+                        eu.dragowing.davyflix.updater.DavyFlixUpdater.checkNow(
+                            updateContext,
+                            eu.dragowing.davyflix.updater.DavyFlixUpdater.Flavor.TV,
+                        )
+                    },
                 )
                 // tvOS About: the policy as a QR code, for a device with a browser.
                 SettingsActionRow(
