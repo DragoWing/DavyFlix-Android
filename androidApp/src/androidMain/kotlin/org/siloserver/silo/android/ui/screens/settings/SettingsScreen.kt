@@ -392,7 +392,7 @@ fun SettingsScreen(
                             value = versionLabel,
                         )
                         // DavyFlix: manual check for a newer GitHub release.
-                        val updateContext = LocalContext.current
+                        val updateContext = androidx.compose.ui.platform.LocalContext.current
                         SettingsNavigationRow(
                             label = eu.dragowing.davyflix.updater.DavyFlixUpdater.CHECK_LABEL,
                             icon = Icons.Filled.SystemUpdate,
