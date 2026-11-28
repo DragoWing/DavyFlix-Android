@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DavyFlixUpdater downloads the update APK to cacheDir/davyflix-updates/. -->
+<paths>
+    <cache-path
+        name="davyflix_updates"
+        path="davyflix-updates/" />
+</paths>

@@ -131,6 +131,7 @@ class MainTvActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        eu.dragowing.davyflix.updater.DavyFlixUpdater.checkOnLaunch(this, eu.dragowing.davyflix.updater.DavyFlixUpdater.Flavor.TV)
 
         // Own our window insets so WindowInsets.ime is dispatched to Compose.
         // The login/server-setup screens already use imePadding()+bringIntoView
