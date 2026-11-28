@@ -1,10 +1,24 @@
-# Silo Android
+# DavyFlix
 
-Android **phone** and **Android TV** clients for the [Silo](https://github.com/Silo-Server/silo-server) self-hosted media server — stream and download your movies, shows, music, audiobooks, and ebooks, with quality-aware playback and multi-server/multi-profile support.
+Android **phone** and **Android TV** clients for the DavyFlix media server, which runs the [Silo](https://github.com/Silo-Server/silo-server) self-hosted media server — stream and download your movies, shows, music, audiobooks, and ebooks, with quality-aware playback and multi-server/multi-profile support.
 
-Built as a Kotlin Multiplatform project: one shared business-logic core, two Jetpack Compose apps (touch + 10-foot TV). This branch uses the full Silo namespace cut: Kotlin packages live under `org.siloserver.silo`, and both apps share a single application ID `org.siloserver.silo` so they publish as one Google Play listing (Play routes each build by manifest feature filtering). Installs under legacy IDs do not upgrade in place; users should expect a fresh app install, sign-in, and offline media download.
+DavyFlix is a fork of [Silo-Server/silo-android](https://github.com/Silo-Server/silo-android) by the Silo project, rebranded for one household. All credit for the app itself goes to the Silo developers; this fork only changes the name, logo, default server and update channel.
 
-> **Status:** WIP (`v0.3.x`). Silo Android is pre-1.0 and some areas remain under active development (see [Roadmap](#roadmap)).
+> ### 📲 Voor vrienden en familie
+>
+> **Downloaden:** pak de nieuwste versie van de [releasepagina](https://github.com/DragoWing/DavyFlix-Android/releases/latest).
+> - 📱 Telefoon of tablet: [DavyFlix-phone.apk](https://github.com/DragoWing/DavyFlix-Android/releases/latest/download/DavyFlix-phone.apk)
+> - 📺 Android TV / NVIDIA Shield / Google TV: [DavyFlix-tv.apk](https://github.com/DragoWing/DavyFlix-Android/releases/latest/download/DavyFlix-tv.apk)
+>
+> **Inloggen:** het serveradres `https://media.example.com` staat al ingevuld, dus je hoeft alleen je gebruikersnaam en wachtwoord in te voeren.
+>
+> **Updates:** gaan automatisch. De app meldt een nieuwe versie bij het opstarten en installeert die met één klik. Zelf kijken kan via Instellingen → **Controleer op updates**.
+>
+> Eerste installatie op TV? Zie [Install APKs](#install-apks).
+
+Built as a Kotlin Multiplatform project: one shared business-logic core, two Jetpack Compose apps (touch + 10-foot TV). Kotlin packages live under `org.siloserver.silo`, as upstream. DavyFlix installs under its own application IDs, `eu.dragowing.davyflix` (phone) and `eu.dragowing.davyflix.tv` (TV), so it sits next to the official Silo app instead of replacing it.
+
+> **Status:** WIP. Upstream Silo Android is pre-1.0 and some areas remain under active development (see [Roadmap](#roadmap)).
 >
 > **Current exposure note:** Requests is live on both Android surfaces, gated by the server's `requests_enabled` flag (`/api/v2/requests/status`), and reached from the profile menu and search on phone and TV — matching the Apple clients. Request administration (approve, decline, retry, limits, auto-approve) stays in web admin. Other admin surfaces and session management are not exposed in the Android clients. Watch Party is experimental, behind Settings → Experimental → Watch Party (on in debug builds, off in release builds).
 
@@ -31,7 +45,7 @@ Built as a Kotlin Multiplatform project: one shared business-logic core, two Jet
 | | |
 |---|---|
 | **Apps** | Android phone · Android TV |
-| **Application ID** | `org.siloserver.silo` (shared by phone + TV — one Play listing) |
+| **Application ID** | `eu.dragowing.davyflix` (phone) · `eu.dragowing.davyflix.tv` (TV) |
 | **Language / UI** | Kotlin 2.1.20 · Jetpack Compose (Material 3) · Compose for TV (`androidx.tv`) |
 | **Playback** | AndroidX **Media3 / ExoPlayer** 1.11.0 with a pinned FFmpeg audio fallback extension |
 | **Networking** | **Ktor** 3.1.2 client · kotlinx.serialization · WebSockets for realtime |
@@ -41,7 +55,7 @@ Built as a Kotlin Multiplatform project: one shared business-logic core, two Jet
 | **Images** | Coil 3 (Ktor-backed) |
 | **SDK** | Android 7.0+ / minSdk 24 · targetSdk 36 · compileSdk 36 · JDK 21 |
 
-The clients talk to a Silo server over its `/api/v1/*` REST + WebSocket API. The server owns the library, scanning, metadata, transcoding decisions, and auth; the clients render it and drive playback.
+The clients talk to a Silo server (such as DavyFlix) over its `/api/v1/*` REST + WebSocket API. The server owns the library, scanning, metadata, transcoding decisions, and auth; the clients render it and drive playback.
 
 Android 7.0 and 7.1 (API 24/25) are supported on both phone and Android TV. Video and audiobook playback use the same Media3 service on every supported Android version.
 
@@ -49,14 +63,14 @@ Android 7.0 and 7.1 (API 24/25) are supported on both phone and Android TV. Vide
 
 ## Install APKs
 
-Silo Android has no store release yet, so install the newest tester build. These links always serve it. See [docs/releasing.md](docs/releasing.md).
+DavyFlix is not in a store. Every push to `main` publishes a signed GitHub release, and these links always serve the newest one. See [CLAUDE.md](CLAUDE.md#bouwen-en-releasen).
 
-| App | Downloader code | Downloader link | Direct APK |
-|---|---:|---|---|
-| Android | `2988950` | <http://aftv.news/2988950> | <https://github.com/Silo-Server/silo-android/releases/download/beta-latest/silo-android-latest-beta.apk> |
-| Android TV | `6033910` | <http://aftv.news/6033910> | <https://github.com/Silo-Server/silo-android/releases/download/beta-latest/silo-android-tv-latest-beta.apk> |
+| App | Direct APK |
+|---|---|
+| Android | <https://github.com/DragoWing/DavyFlix-Android/releases/latest/download/DavyFlix-phone.apk> |
+| Android TV | <https://github.com/DragoWing/DavyFlix-Android/releases/latest/download/DavyFlix-tv.apk> |
 
-Install **Downloader by AFTVnews** on Android TV / Google TV, enter the code for the app you want, then allow APK installs from Downloader when prompted.
+Install **Downloader by AFTVnews** on Android TV / Google TV, enter the Android TV link above, then allow APK installs from Downloader when prompted. After the first install, the app updates itself.
 
 ---
 
@@ -200,7 +214,7 @@ Tests live in each module's test source set (`commonTest`, `androidUnitTest`) us
 ./gradlew :androidTvApp:installDebug
 ```
 
-On first launch, point the app at your Silo server URL, sign in, and pick a profile. (Android TV can't bootstrap first-time server setup — set the server up from the phone app or a web browser, then sign the TV in via username/password or QR/device pairing.)
+On first launch, the DavyFlix server URL is already filled in (change it to use another Silo server), sign in, and pick a profile. (Android TV can't bootstrap first-time server setup — set the server up from the phone app or a web browser, then sign the TV in via username/password or QR/device pairing.)
 
 ---
 
@@ -258,13 +272,13 @@ Known gaps the docs track: TV has no reader/ebooks and no downloads management b
 
 ## Notes
 
-- The Android phone and TV apps share one application ID, `org.siloserver.silo`, and publish as a single Google Play listing; Play delivers the right build per device via manifest feature filtering (phone requires a touchscreen, TV requires leanback).
+- Upstream, the phone and TV apps share one application ID, `org.siloserver.silo`, and publish as a single Google Play listing. DavyFlix uses `eu.dragowing.davyflix` and `eu.dragowing.davyflix.tv` and ships outside the store.
 - The Android modules target Java 21.
 - The server repo lives at [`Silo-Server/silo-server`](https://github.com/Silo-Server/silo-server).
 
 ## License & Trademarks
 
-Silo Android is licensed under `AGPL-3.0-or-later`, with an additional
+DavyFlix is a fork of [Silo-Server/silo-android](https://github.com/Silo-Server/silo-android) and keeps its license. Silo Android is licensed under `AGPL-3.0-or-later`, with an additional
 permission to combine it with platform SDKs. See [LICENSE](LICENSE) and
 [PLATFORM-EXCEPTION.md](PLATFORM-EXCEPTION.md).
 
@@ -273,6 +287,8 @@ are **not** covered by the AGPL. You're free to fork and redistribute the code,
 but forks and redistributions must not use the Silo brand as their identity and
 must remove or replace the brand assets. Publishing a Silo-branded app to an app
 store requires written permission. See [TRADEMARK.md](TRADEMARK.md) for what's
-permitted — including referential use like "compatible with Silo."
+permitted — including referential use like "compatible with Silo." In line with
+that, this fork uses its own DavyFlix name and logo, and mentions Silo only to
+credit the upstream project and the server it connects to.
 
 The checked-in Media3 FFmpeg decoder AAR and other third-party dependencies retain their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
