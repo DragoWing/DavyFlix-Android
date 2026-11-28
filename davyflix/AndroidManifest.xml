@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DavyFlix additions, merged into both apps through their build-type source
+     sets (see the DavyFlix block in androidApp/ and androidTvApp/build.gradle.kts),
+     so the upstream manifests stay untouched. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The in-app updater hands the downloaded APK to the package installer. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <provider
+            android:name="eu.dragowing.davyflix.updater.DavyFlixUpdateFileProvider"
+            android:authorities="${applicationId}.davyflix.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/davyflix_update_paths" />
+        </provider>
+    </application>
+</manifest>

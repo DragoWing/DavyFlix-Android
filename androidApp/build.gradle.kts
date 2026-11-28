@@ -203,7 +203,7 @@ android {
     namespace = "org.siloserver.silo.android"
     compileSdk = 36
     defaultConfig {
-        applicationId = "org.siloserver.silo"
+        applicationId = "eu.dragowing.davyflix" // DavyFlix: sideloads next to the official app
         minSdk = 24
         targetSdk = 36
         // Shares one Play listing with the TV app (same applicationId). Two
@@ -372,3 +372,16 @@ dependencies {
     // The generated Baseline Profile artifact (see :baselineprofile).
     baselineProfile(project(":baselineprofile"))
 }
+
+// --- DavyFlix ---------------------------------------------------------------
+// Fork-owned code and branding live in davyflix/ (see CLAUDE.md). Build-type
+// source sets outrank src/androidMain and library modules, so the branding
+// overlay replaces upstream Silo resources by name, and the extra manifest adds
+// the updater's permission and FileProvider, without editing upstream files.
+kotlin.sourceSets.getByName("androidMain").kotlin.srcDir(rootProject.file("davyflix/kotlin"))
+android.sourceSets
+    .matching { it.name in setOf("debug", "release", "benchmarkRelease", "nonMinifiedRelease") }
+    .configureEach {
+        res.srcDirs(rootProject.file("davyflix/branding/res"), rootProject.file("davyflix/updater-res"))
+        manifest.srcFile(rootProject.file("davyflix/AndroidManifest.xml"))
+    }

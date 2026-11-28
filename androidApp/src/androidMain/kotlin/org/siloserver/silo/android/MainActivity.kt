@@ -172,6 +172,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        eu.dragowing.davyflix.updater.DavyFlixUpdater.checkOnLaunch(this, eu.dragowing.davyflix.updater.DavyFlixUpdater.Flavor.PHONE)
         consumedExternalRoute = savedInstanceState?.getString(STATE_CONSUMED_EXTERNAL_ROUTE)
         enableEdgeToEdge()
         maybeRequestNotificationPermission()
