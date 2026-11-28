@@ -111,13 +111,22 @@ jobs:
             exit 1
           fi
           keystore="${RUNNER_TEMP}/davyflix-release.jks"
-          printf '%s' "${KEYSTORE_BASE64}" | base64 -d > "${keystore}"
+          # Tolerate line breaks and Windows CRLF from copying the base64 text.
+          if ! printf '%s' "${KEYSTORE_BASE64}" | tr -d '[:space:]' | base64 -d > "${keystore}" 2> /dev/null || [[ ! -s "${keystore}" ]]; then
+            echo "::error::KEYSTORE_BASE64 is not valid base64. Paste the full contents of the base64 file made from the .jks (see CLAUDE.md)."
+            exit 1
+          fi
+          if ! keytool -list -keystore "${keystore}" -storepass "${KEYSTORE_PASSWORD}" -alias "${KEY_ALIAS}" > /dev/null 2>&1; then
+            echo "::error::The keystore opened from KEYSTORE_BASE64 does not accept KEYSTORE_PASSWORD, or has no key named KEY_ALIAS."
+            exit 1
+          fi
           # The names the app build scripts already read (androidApp/build.gradle.kts).
           {
             echo "SILO_RELEASE_KEYSTORE=${keystore}"
             echo "SILO_RELEASE_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}"
             echo "SILO_RELEASE_KEY_ALIAS=${KEY_ALIAS}"
-            echo "SILO_RELEASE_KEY_PASSWORD=${KEY_PASSWORD}"
+            # An empty KEY_PASSWORD falls back to the keystore password (PKCS12).
+            echo "SILO_RELEASE_KEY_PASSWORD=${KEY_PASSWORD:-${KEYSTORE_PASSWORD}}"
           } >> "${GITHUB_ENV}"
 
       - name: Build APKs
