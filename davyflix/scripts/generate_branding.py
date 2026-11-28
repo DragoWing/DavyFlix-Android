@@ -6,7 +6,8 @@ Both apps add davyflix/branding/res to their debug and release source sets
 src/androidMain and over library modules, so every file here replaces the
 upstream Silo resource with the same name without touching upstream files.
 
-Run after an upstream sync (the string catalog changes often):
+Run after an upstream sync (the string catalog changes often). Needs Pillow
+and ffmpeg (for the startup splash videos):
 
     pip install pillow
     python3 davyflix/scripts/generate_branding.py
@@ -16,12 +17,14 @@ Commands assume the repository root is the cwd.
 
 from __future__ import annotations
 
+import math
 import re
 import shutil
+import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "davyflix/branding/source"
@@ -129,6 +132,77 @@ def other_marks(mark: Image.Image, words: Image.Image) -> None:
     )
 
 
+def splash(mark: Image.Image) -> None:
+    """Startup splash assets.
+
+    The apps draw the splash in Compose (davyflix/kotlin/.../DavyFlixStartupSplash.kt)
+    from davyflix_splash_mark. The upstream Silo splash video and Lottie file
+    are overridden too, so nothing that still plays them shows the Silo logo.
+    """
+    write_png(fit(mark, 512), "drawable-nodpi/davyflix_splash_mark.png")
+    # Same sizes and frame rates as upstream (StartupSplashAsset picks one).
+    splash_video(mark, "raw/startup_splash.mp4", 1280, 720, 30)
+    splash_video(mark, "raw/startup_splash_hd.mp4", 1920, 1080, 60)
+    lottie = OUT / "raw/startup_splash_lottie.json"
+    lottie.write_text(
+        '{"v":"5.7.4","fr":30,"ip":0,"op":60,"w":1280,"h":720,"nm":"DavyFlix","ddd":0,"assets":[],"layers":[]}\n',
+        encoding="utf-8",
+    )
+
+
+def ease_out(t: float) -> float:
+    t = min(max(t, 0.0), 1.0)
+    return 1 - (1 - t) ** 3
+
+
+def splash_video(mark: Image.Image, relative: str, width: int, height: int, fps: int) -> None:
+    """2.5 s of the DavyFlix logo fading in, settling and pulsing once on black,
+    matching the Compose splash."""
+    path = OUT / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    base = round(height * 0.62)
+    frames = round(2.5 * fps)
+    encoder = subprocess.Popen(
+        [
+            "ffmpeg", "-v", "error", "-y",
+            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", str(fps), "-i", "-",
+            "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-crf", "28",
+            "-preset", "veryslow", "-movflags", "+faststart", "-an", "-map_metadata", "-1",
+            str(path),
+        ],
+        stdin=subprocess.PIPE,
+    )
+    assert encoder.stdin is not None
+    for index in range(frames):
+        t = index / fps
+        alpha = min(t / 0.7, 1.0)
+        scale = 0.82 + 0.18 * ease_out(t / 0.7)
+        pulse = (t - 0.7) / 0.9
+        if 0 <= pulse <= 1:
+            scale += 0.06 * math.sin(math.pi * pulse)
+        frame = Image.new("RGBA", (width, height), (0, 0, 0, 255))
+        if 0 < pulse < 1:
+            # Thin silver ring travelling outward and fading, like the app.
+            ring = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+            radius = base / 2 * (0.92 + 0.5 * ease_out(pulse))
+            line = max(2, round(base / 2 * 0.035))
+            ImageDraw.Draw(ring).ellipse(
+                (width / 2 - radius, height / 2 - radius, width / 2 + radius, height / 2 + radius),
+                outline=(217, 220, 228, round(140 * (1 - pulse))),
+                width=line,
+            )
+            frame.alpha_composite(ring)
+        size = max(2, round(base * scale))
+        logo = fit(mark, size)
+        if alpha < 1:
+            logo.putalpha(logo.getchannel("A").point(lambda a: round(a * alpha)))
+        frame.alpha_composite(logo, ((width - size) // 2, (height - size) // 2))
+        encoder.stdin.write(frame.convert("RGB").tobytes())
+    encoder.stdin.close()
+    if encoder.wait() != 0:
+        raise SystemExit(f"ffmpeg failed for {relative}")
+
+
 def rebrand(text: str) -> str:
     return SILO_WORD.sub(BRAND, text)
 
@@ -197,6 +271,7 @@ def main() -> None:
     launcher_icons(mark)
     tv_banner(mark, words)
     other_marks(mark, words)
+    splash(mark)
     string_overrides()
     print(f"Wrote {sum(1 for p in OUT.rglob('*') if p.is_file())} files to {OUT.relative_to(ROOT)}")
 

@@ -45,7 +45,6 @@ import org.siloserver.silo.common.settings.TitleArtStore
 import org.siloserver.silo.common.startup.StartupArtworkPlan
 import org.siloserver.silo.common.startup.warmAuthenticatedStartup
 import org.siloserver.silo.common.startup.warmProfileSelectionStartup
-import org.siloserver.silo.common.ui.components.StartupSplashVideo
 import org.siloserver.silo.common.ui.components.StartupSplashResizeMode
 import org.siloserver.silo.network.IdentityTransition
 import org.siloserver.silo.network.IdentityTransitionBarrier
@@ -255,7 +254,8 @@ class MainTvActivity : ComponentActivity() {
                                 // large; QA 2026-07-08).
                                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                                     val videoWidth = minOf(maxWidth * 0.25f, 220.dp)
-                                    StartupSplashVideo(
+                                    eu.dragowing.davyflix.DavyFlixStartupSplash(
+                                        logoRes = R.drawable.davyflix_splash_mark,
                                         modifier = Modifier
                                             .align(Alignment.Center)
                                             .width(videoWidth)
