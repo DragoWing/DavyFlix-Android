@@ -62,7 +62,7 @@ class TvServerSetupUrlProbeTest {
         )
 
         val failure = assertIs<TvServerSetupProbeResult.Failure>(result)
-        assertEquals("Could not reach a Silo server at that address.", failure.message.inEnglish())
+        assertEquals("Could not reach a DavyFlix server at that address.", failure.message.inEnglish())
     }
 
     @Test
