@@ -283,7 +283,7 @@ class ServerSetupPersistenceTest {
         awaitSettled(viewModel)
 
         assertNull(viewModel.uiState.value.error)
-        assertEquals("Could not reach a Silo server at that address.", viewModel.uiState.value.discoveryError?.inEnglish())
+        assertEquals("Could not reach a DavyFlix server at that address.", viewModel.uiState.value.discoveryError?.inEnglish())
         assertEquals(emptyList(), tokenManager.serverUrlWrites)
     }
 

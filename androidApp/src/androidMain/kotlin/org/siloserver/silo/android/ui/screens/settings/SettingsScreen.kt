@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PanTool
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.SwitchAccount
@@ -389,6 +390,18 @@ fun SettingsScreen(
                             label = stringResource(CommonR.string.settings_about_version),
                             icon = Icons.Filled.Info,
                             value = versionLabel,
+                        )
+                        // DavyFlix: manual check for a newer GitHub release.
+                        val updateContext = androidx.compose.ui.platform.LocalContext.current
+                        SettingsNavigationRow(
+                            label = eu.dragowing.davyflix.updater.DavyFlixUpdater.CHECK_LABEL,
+                            icon = Icons.Filled.SystemUpdate,
+                            onClick = {
+                                eu.dragowing.davyflix.updater.DavyFlixUpdater.checkNow(
+                                    updateContext,
+                                    eu.dragowing.davyflix.updater.DavyFlixUpdater.Flavor.PHONE,
+                                )
+                            },
                         )
                         SettingsNavigationRow(
                             label = stringResource(CommonR.string.settings_about_privacyPolicy),

@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class TvServerSetupUiState(
-    val serverUrl: String = "",
+    val serverUrl: String = eu.dragowing.davyflix.DavyFlixDefaults.SERVER_URL,
     /** Advanced options: the protocol and port to try, as on Apple TV. */
     val selectedScheme: ServerSetupScheme = ServerSetupScheme.Auto,
     val port: String = "",

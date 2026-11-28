@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class ServerSetupUiState(
-    val serverUrl: String = "",
+    val serverUrl: String = eu.dragowing.davyflix.DavyFlixDefaults.SERVER_URL,
     val selectedScheme: ServerSetupScheme = ServerSetupScheme.Auto,
     val port: String = "",
     val isLoading: Boolean = false,
