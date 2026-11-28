@@ -19,19 +19,25 @@ zodat upstream-bestanden bijna ongewijzigd blijven en "Sync fork" zonder conflic
   via hun build-type source sets (`debug`, `release`, `benchmarkRelease`, `nonMinifiedRelease`)
   laden. Die winnen van `src/androidMain/res` en van `android-shared`, dus bestanden met
   dezelfde naam (`ic_launcher`, `tv_banner`, `silo_wordmark`, `silo_mark`,
-  `silo_project_icon`, strings) vervangen de Silo-versie zonder dat we die aanraken.
+  `silo_project_icon`, `startup_splash*`, strings) vervangen de Silo-versie zonder dat we die aanraken.
 - Die map wordt gegenereerd. Nooit met de hand bewerken; draai
-  `python3 davyflix/scripts/generate_branding.py` (vereist `pip install pillow`).
+  `python3 davyflix/scripts/generate_branding.py` (vereist `pip install pillow` en `ffmpeg`).
   Het script vervangt het woord "Silo" door "DavyFlix" in elke string van de gegenereerde
   catalogus (`android-shared/src/androidMain/res/values*/strings_catalog.xml`), behalve
   "Silo Diagnostics", "SiloCast" en strings over Roku (de Roku draait de officiële Silo-app).
+- Opstartanimatie: `davyflix/kotlin/eu/dragowing/davyflix/DavyFlixStartupSplash.kt` tekent het
+  DavyFlix-logo (`davyflix_splash_mark`) met een fade, schaal en één pulse in Compose. Het script
+  overschrijft ook de Silo-video's `startup_splash.mp4` en `startup_splash_hd.mp4` en
+  `startup_splash_lottie.json` met DavyFlix-versies (vereist `ffmpeg`), zodat ook code die die
+  bestanden nog afspeelt geen Silo-logo toont.
 - Bronlogo's in `davyflix/branding/source/` komen uit de server-fork
   [DragoWing/DavyFlix](https://github.com/DragoWing/DavyFlix) (`web/public/vio-icon-1024.png`
   en `vio-wordmark-sidebar.png`). Nieuw logo: vervang die twee en draai het script opnieuw.
 - Wel aangepast in upstream-bestanden (houd bij conflicten de DavyFlix-waarde):
   `applicationId` (`eu.dragowing.davyflix` / `eu.dragowing.davyflix.tv`) en het
   DavyFlix-blok onderaan `androidApp/build.gradle.kts` en `androidTvApp/build.gradle.kts`;
-  de updater-aanroep in `MainActivity.onCreate` en `MainTvActivity.onCreate`; de standaard
+  de updater-aanroep in `MainActivity.onCreate` en `MainTvActivity.onCreate`; de opstartsplash
+  in diezelfde twee activities (`DavyFlixStartupSplash` in plaats van `StartupSplashVideo`); de standaard
   `serverUrl` in `ServerSetupUiState` en `TvServerSetupUiState`; "DavyFlix" in de versieregel
   van `TvSettingsScreen` en de logo-`contentDescription` in `AuthComponents` en
   `TvChangeAccountScreen`.
