@@ -14,7 +14,9 @@ DavyFlix is a fork of [Silo-Server/silo-android](https://github.com/Silo-Server/
 >
 > **Updates:** gaan automatisch. De app meldt een nieuwe versie bij het opstarten en installeert die met één klik. Zelf kijken kan via Instellingen → **Controleer op updates**.
 >
-> Eerste installatie op TV? Zie [Install APKs](#install-apks).
+> **Via de Downloader-app** (handig op TV): installeer *Downloader by AFTVnews* en vul de code in.
+> - 📱 Telefoon: `3825231`
+> - 📺 TV / Shield: `9133182`
 
 Built as a Kotlin Multiplatform project: one shared business-logic core, two Jetpack Compose apps (touch + 10-foot TV). Kotlin packages live under `org.siloserver.silo`, as upstream. DavyFlix installs under its own application IDs, `eu.dragowing.davyflix` (phone) and `eu.dragowing.davyflix.tv` (TV), so it sits next to the official Silo app instead of replacing it.
 
@@ -65,12 +67,12 @@ Android 7.0 and 7.1 (API 24/25) are supported on both phone and Android TV. Vide
 
 DavyFlix is not in a store. Every push to `main` publishes a signed GitHub release, and these links always serve the newest one. See [CLAUDE.md](CLAUDE.md#bouwen-en-releasen).
 
-| App | Direct APK |
-|---|---|
-| Android | <https://github.com/DragoWing/DavyFlix-Android/releases/latest/download/DavyFlix-phone.apk> |
-| Android TV | <https://github.com/DragoWing/DavyFlix-Android/releases/latest/download/DavyFlix-tv.apk> |
+| App | Downloader code | Downloader link | Direct APK |
+|---|---:|---|---|
+| Android | `3825231` | <http://aftv.news/3825231> | <https://github.com/DragoWing/DavyFlix-Android/releases/latest/download/DavyFlix-phone.apk> |
+| Android TV | `9133182` | <http://aftv.news/9133182> | <https://github.com/DragoWing/DavyFlix-Android/releases/latest/download/DavyFlix-tv.apk> |
 
-Install **Downloader by AFTVnews** on Android TV / Google TV, enter the Android TV link above, then allow APK installs from Downloader when prompted. After the first install, the app updates itself.
+Install **Downloader by AFTVnews** on Android TV / Google TV, enter the code for the app you want, then allow APK installs from Downloader when prompted. After the first install, the app updates itself.
 
 ---
 
