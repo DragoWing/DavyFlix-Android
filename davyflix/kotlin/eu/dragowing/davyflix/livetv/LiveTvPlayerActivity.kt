@@ -52,6 +52,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -213,8 +217,9 @@ class LiveTvPlayerActivity : ComponentActivity() {
         player = null
     }
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(event)
+    /** Remote keys, read by the root of [PlayerScreen]; true when handled. */
+    private fun handleKey(event: KeyEvent): Boolean {
+        if (event.action != KeyEvent.ACTION_DOWN) return false
         when (event.keyCode) {
             KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_PAGE_UP -> {
                 tune(index + 1)
@@ -239,7 +244,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
                 return true
             }
         }
-        return super.dispatchKeyEvent(event)
+        return false
     }
 
     private fun showOverlay() {
@@ -313,12 +318,17 @@ class LiveTvPlayerActivity : ComponentActivity() {
             overlayVisible = false
         }
         val swipeThreshold = with(LocalDensity.current) { 80.dp.toPx() }
+        val rootFocus = remember { FocusRequester() }
+        LaunchedEffect(Unit) { runCatching { rootFocus.requestFocus() } }
         var dragTotal by remember { mutableFloatStateOf(0f) }
 
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black)
+                .focusRequester(rootFocus)
+                .focusable()
+                .onPreviewKeyEvent { handleKey(it.nativeKeyEvent) }
                 .pointerInput(Unit) {
                     detectTapGestures(
                         onTap = {
