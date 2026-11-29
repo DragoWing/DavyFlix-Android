@@ -7,6 +7,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.AdminPanelSettings // DavyFlix: admin row
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.People
@@ -98,7 +99,10 @@ fun ProfileMenu(
     // jobs and the feature/account split would stop reading as a split. The
     // old menu drew its divider unconditionally, so a server with requests
     // disabled opened onto a stray rule above its first item.
-    val hasFeatureGroup = onRequestsClick != null || onWatchPartyClick != null
+    // DavyFlix: Admin / Serverbeheer, only for the server's admins (see CLAUDE.md).
+    val davyFlixAdmin = eu.dragowing.davyflix.admin.rememberIsServerAdmin(expanded)
+    val davyFlixContext = androidx.compose.ui.platform.LocalContext.current
+    val hasFeatureGroup = onRequestsClick != null || onWatchPartyClick != null || davyFlixAdmin
 
     SiloDropdownMenu(
         expanded = expanded,
@@ -117,6 +121,16 @@ fun ProfileMenu(
                 },
             )
             SiloMenuDivider()
+        }
+        if (davyFlixAdmin) { // DavyFlix: see CLAUDE.md, "Admin / Serverbeheer".
+            SiloMenuItem(
+                label = eu.dragowing.davyflix.admin.DavyFlixAdmin.MENU_LABEL,
+                icon = Icons.Rounded.AdminPanelSettings,
+                onClick = {
+                    onDismissRequest()
+                    eu.dragowing.davyflix.admin.DavyFlixAdmin.open(davyFlixContext)
+                },
+            )
         }
         if (onRequestsClick != null) {
             SiloMenuItem(

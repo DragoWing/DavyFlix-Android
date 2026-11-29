@@ -116,6 +116,35 @@ DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert all
   als "Systeeminstellingen gebruiken" aan staat. TS-streams tonen CEA-608 ook zonder
   caption-descriptor (`setTsSubtitleFormats`). Teletekst-ondertiteling kan Media3 niet lezen.
 
+## Admin / Serverbeheer (DavyFlix-afwijking)
+
+Een ingebouwd Admin-scherm is in DavyFlix wél toegestaan, ook waar AGENTS.md ("Current Product
+Exposure": geen STATS, users, sessions of andere admin-schermen) of upstream iets anders zegt.
+Het gebruikt alleen de bestaande admin-API van de server (DragoWing/DavyFlix,
+`contracts/api/v2/openapi.json`); de server controleert de admin-rol bij elk verzoek.
+
+- Code staat in `davyflix/kotlin/eu/dragowing/davyflix/admin/`: `AdminApi.kt` (endpoints en
+  modellen, via de gedeelde Ktor-client met `authScope`), `DavyFlixAdmin.kt` (label, starter en
+  `rememberIsServerAdmin`), `AdminActivity.kt` (één activity met tabbladen, telefoon en TV),
+  `AdminComponents.kt` (D-pad-vriendelijke bouwstenen met witte focusrand) en per tabblad een
+  bestand: `AdminStatusTab.kt`, `AdminUsersTab.kt`, `AdminLibrariesTab.kt`, `AdminSettingsTabs.kt`
+  (Addons, Kwaliteit, Algemeen) en `AdminTasksTab.kt`. De activity staat in `davyflix/AndroidManifest.xml`.
+- Endpoints: `/admin/server/status`, `/admin/system/build`, `/admin/server/restart`;
+  `/admin/users` (+ `/{id}`, `/{id}/password-reset`); `/libraries` (+ `/{id}`,
+  `/{id}/refresh-metadata`) en `/scan`; `/admin/settings/effective`, `PUT /admin/settings` en
+  `/admin/settings/check/virtual_library`; `/admin/tasks` (+ `/{key}/run`, `/{key}/cancel`).
+- Addons: de server heeft één Stremio-manifest (`virtual_library.manifest_url`), geen lijst. Kies je
+  in Kwaliteit een preset, dan wist de app `virtual_library.quality_profiles` of
+  `virtual_library.custom_formats`, zodat de server zijn eigen presetdefinitie gebruikt. Regels en
+  gewichten per stuk bewerk je op de website.
+- Zichtbaarheid: de menuknop "Admin / Serverbeheer" verschijnt alleen als `/auth/me` `role = admin`
+  geeft en het actieve profiel het hoofdprofiel is (geen huishoud- of kinderprofiel). Telefoon:
+  bovenaan in `ProfileMenu` (onder de kop). TV: in `TvProfileDropdown` van `TvMainShell`, direct
+  boven Geschiedenis. Beide plekken zijn gemarkeerd met `// DavyFlix:`; zet ze na een sync terug
+  als upstream ze verplaatst.
+- Teksten zijn Nederlands en staan in die bestanden zelf, niet in `strings_catalog.xml`.
+- Verandert de admin-API op de server, werk dan `AdminApi.kt` bij.
+
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.
