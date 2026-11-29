@@ -390,7 +390,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
         }
     }
 
-    private fun setMatchSystem(enabled: Boolean) {
+    private fun updateMatchSystem(enabled: Boolean) {
         val store = settings ?: return
         lifecycleScope.launch { store.setSubtitleMatchesDevice(enabled) }
     }
@@ -637,7 +637,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
                         onChoice = ::chooseCaptions,
                         onLiveLanguage = ::changeLiveLanguage,
                         onAppearance = ::editAppearance,
-                        onMatchSystem = ::setMatchSystem,
+                        onMatchSystem = ::updateMatchSystem,
                         onClose = {
                             panelOpen = false
                             runCatching { rootFocus.requestFocus() }
