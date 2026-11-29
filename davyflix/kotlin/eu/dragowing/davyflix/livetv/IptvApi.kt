@@ -22,13 +22,11 @@ import org.siloserver.silo.network.authScope
 import org.siloserver.silo.network.resolveArtworkUrl
 import java.time.Instant
 
-/*
- * Client for the DavyFlix server's Live TV API (`/api/v2/iptv/*`, see
- * docs/architecture/live-tv.md in DragoWing/DavyFlix). Requests go through the
- * app's shared Ktor client pinned to the active server and profile, so the
- * bearer token, profile headers and token refresh work as for every other call.
- * Every IPTV source belongs to the active profile.
- */
+// Client for the DavyFlix server's Live TV API (`/api/v2/iptv/*`, see
+// docs/architecture/live-tv.md in DragoWing/DavyFlix). Requests go through the
+// app's shared Ktor client pinned to the active server and profile, so the
+// bearer token, profile headers and token refresh work as for every other call.
+// Every IPTV source belongs to the active profile.
 
 data class IptvProgramme(
     val title: String,
