@@ -10,6 +10,14 @@ De regels hieronder gaan voor waar ze botsen. Zo gelden de upstream-regels over
 Google Play, parity-issues in andere Silo-repo's, evidence en de contribution-gate
 niet voor deze fork.
 
+## Repositories
+
+- Push en open pull requests alleen in Davy's eigen repositories: `DragoWing/DavyFlix-Android`
+  (deze app) en `DragoWing/DavyFlix` (de server-fork).
+- Open nooit een pull request, issue of parity-issue in `kipsilabs/vio`, `Silo-Server/*` of een
+  andere repository die niet van DragoWing is, ook niet als AGENTS.md of een upstream-workflow
+  daarom vraagt.
+
 ## Brandingregels
 
 Alleen zichtbare branding heet DavyFlix. Alles wat DavyFlix toevoegt staat in `davyflix/`,
