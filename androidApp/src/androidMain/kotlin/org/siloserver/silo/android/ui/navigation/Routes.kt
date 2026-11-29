@@ -393,6 +393,9 @@ sealed class Route(val route: String) {
     // --- Calendar / upcoming ---
     data object Calendar : Route("calendar")
 
+    // DavyFlix: Live TV / IPTV tab (see CLAUDE.md).
+    data object LiveTv : Route("davyflix_live_tv")
+
     // --- Personal data ---
     data object Favorites : Route("favorites")
     data object Watchlist : Route("watchlist")

@@ -16,6 +16,7 @@ fun visibleMobileTabs(
     add(Tab.Libraries)
     add(Tab.ForYou)
     add(Tab.Calendar)
+    add(Tab.LiveTv) // DavyFlix: Live TV / IPTV (see CLAUDE.md)
     // Keep Downloads present from the first authenticated frame. Capability
     // and local-record hydration may finish later, but navigation must not
     // shift underneath the user while that optional data arrives.

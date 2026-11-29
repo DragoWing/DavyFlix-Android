@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.ArrowCircleDown
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.ConnectedTv
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Favorite
@@ -393,6 +394,12 @@ fun SettingsScreen(
                         )
                         // DavyFlix: manual check for a newer GitHub release.
                         val updateContext = androidx.compose.ui.platform.LocalContext.current
+                        // DavyFlix: the profile's IPTV source for Live TV (see CLAUDE.md).
+                        SettingsNavigationRow(
+                            label = eu.dragowing.davyflix.livetv.LiveTv.SETTINGS_LABEL,
+                            icon = Icons.Filled.LiveTv,
+                            onClick = { eu.dragowing.davyflix.livetv.LiveTv.openSettings(updateContext) },
+                        )
                         SettingsNavigationRow(
                             label = eu.dragowing.davyflix.updater.DavyFlixUpdater.CHECK_LABEL,
                             icon = Icons.Filled.SystemUpdate,
