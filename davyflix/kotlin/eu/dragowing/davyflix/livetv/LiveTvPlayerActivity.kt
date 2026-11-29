@@ -79,7 +79,11 @@ import kotlinx.coroutines.launch
 /**
  * Full-screen live player for one IPTV channel.
  *
- * - Plays the server's HLS URL and falls back to MPEG-TS when HLS fails.
+ * - Plays the server's HLS URL and falls back to MPEG-TS when HLS fails
+ *   before it ever played.
+ * - Re-tunes by itself (fresh stream link, backoff, capped retries) when a
+ *   playing stream ends or errors: a live stream never ends on its own, so
+ *   that means the provider dropped the connection or the session expired.
  * - Zapping: Channel Up/Down and D-pad up/down on the remote, number keys to
  *   type a channel number, swipe up/down (or the arrows in the overlay) on a
  *   phone. It walks the list as filtered on the Live TV screen.
@@ -94,6 +98,12 @@ class LiveTvPlayerActivity : ComponentActivity() {
         private const val TUNE_DEBOUNCE_MILLIS = 250L
         private const val DIGIT_TIMEOUT_MILLIS = 1_500L
         private const val GUIDE_REFRESH_MILLIS = 120_000L
+        /** Automatic re-tunes in a row before the error panel shows. */
+        private const val MAX_RECONNECTS = 6
+        /** Playback this long without trouble resets the reconnect budget. */
+        private const val STABLE_MILLIS = 30_000L
+
+        private fun backoffMillis(attempt: Int): Long = minOf(1_000L shl attempt, 15_000L)
     }
 
     private var player: ExoPlayer? = null
@@ -111,11 +121,27 @@ class LiveTvPlayerActivity : ComponentActivity() {
     private var usingTs = false
     private var tuneJob: Job? = null
     private var digitJob: Job? = null
+    private var reconnectJob: Job? = null
+    private var stableJob: Job? = null
+    private var reconnects = 0
+    private var everPlayed = false
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
             buffering = playbackState == Player.STATE_BUFFERING
-            if (playbackState == Player.STATE_READY) errorText = null
+            when (playbackState) {
+                Player.STATE_READY -> {
+                    errorText = null
+                    everPlayed = true
+                    stableJob?.cancel()
+                    stableJob = lifecycleScope.launch {
+                        delay(STABLE_MILLIS)
+                        reconnects = 0
+                    }
+                }
+                // A live stream only ends when the provider closed it.
+                Player.STATE_ENDED -> reconnect(null)
+            }
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -126,14 +152,34 @@ class LiveTvPlayerActivity : ComponentActivity() {
                 return
             }
             val stream = currentStream
-            if (!usingTs && stream?.tsUrl != null) {
+            if (!everPlayed && !usingTs && stream?.tsUrl != null) {
                 // HLS did not work for this channel: try the raw MPEG-TS stream.
                 usingTs = true
                 start(stream)
                 return
             }
+            reconnect(error)
+        }
+    }
+
+    /**
+     * Tunes the same channel again with a fresh stream link after a drop,
+     * waiting longer each time, and shows the error once the budget is spent.
+     */
+    private fun reconnect(error: PlaybackException?) {
+        if (reconnectJob?.isActive == true) return
+        stableJob?.cancel()
+        if (reconnects >= MAX_RECONNECTS) {
             buffering = false
-            errorText = "Afspelen mislukt" + (error.message?.let { ": $it" } ?: ".")
+            errorText = "Afspelen mislukt" + (error?.message?.let { ": $it" } ?: ".")
+            return
+        }
+        val wait = backoffMillis(reconnects)
+        reconnects++
+        buffering = true
+        reconnectJob = lifecycleScope.launch {
+            delay(wait)
+            tune(index, debounce = false, keepRetries = true)
         }
     }
 
@@ -205,6 +251,8 @@ class LiveTvPlayerActivity : ComponentActivity() {
         super.onStop()
         wasStopped = true
         tuneJob?.cancel()
+        reconnectJob?.cancel()
+        stableJob?.cancel()
         player?.stop()
     }
 
@@ -212,6 +260,8 @@ class LiveTvPlayerActivity : ComponentActivity() {
         super.onDestroy()
         tuneJob?.cancel()
         digitJob?.cancel()
+        reconnectJob?.cancel()
+        stableJob?.cancel()
         player?.removeListener(listener)
         player?.release()
         player = null
@@ -265,12 +315,19 @@ class LiveTvPlayerActivity : ComponentActivity() {
         }
     }
 
-    private fun tune(target: Int, debounce: Boolean = true) {
+    private fun tune(target: Int, debounce: Boolean = true, keepRetries: Boolean = false) {
         val list = channels
         if (list.isEmpty()) return
         index = ((target % list.size) + list.size) % list.size
         val channel = list[index]
-        showOverlay()
+        if (!keepRetries) {
+            // A zap or a manual retry starts with a full budget.
+            reconnectJob?.cancel()
+            reconnects = 0
+            showOverlay()
+        }
+        stableJob?.cancel()
+        everPlayed = false
         errorText = null
         buffering = true
         tuneJob?.cancel()
@@ -286,8 +343,14 @@ class LiveTvPlayerActivity : ComponentActivity() {
                 throw e
             } catch (e: Exception) {
                 player?.stop()
-                buffering = false
-                errorText = e.message ?: "Deze zender afspelen lukt niet."
+                if (keepRetries && reconnects < MAX_RECONNECTS) {
+                    // Still reconnecting: the server or network may be back soon.
+                    reconnectJob = null
+                    reconnect(null)
+                } else {
+                    buffering = false
+                    errorText = e.message ?: "Deze zender afspelen lukt niet."
+                }
             }
         }
     }
