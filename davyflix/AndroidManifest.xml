@@ -33,5 +33,12 @@
             android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
+        <!-- DavyFlix Admin / Serverbeheer (davyflix/kotlin/eu/dragowing/davyflix/admin). -->
+        <activity
+            android:name="eu.dragowing.davyflix.admin.AdminActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>
