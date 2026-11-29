@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.AdminPanelSettings // DavyFlix: admin row
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.SwitchAccount
@@ -2188,6 +2189,18 @@ private fun TvProfileDropdown(
     ) {
         ProfileDropdownHeader(accountState)
 
+        // DavyFlix: Admin / Serverbeheer, only for the server's admins (see CLAUDE.md).
+        if (eu.dragowing.davyflix.admin.rememberIsServerAdmin(entersMenu)) {
+            val adminContext = androidx.compose.ui.platform.LocalContext.current
+            ProfileDropdownRow(
+                label = eu.dragowing.davyflix.admin.DavyFlixAdmin.MENU_LABEL,
+                icon = Icons.Filled.AdminPanelSettings,
+                onClick = {
+                    onDismiss()
+                    eu.dragowing.davyflix.admin.DavyFlixAdmin.open(adminContext)
+                },
+            )
+        }
         ProfileDropdownRow(
             label = stringResource(CommonR.string.menu_history),
             icon = Icons.Filled.History,
