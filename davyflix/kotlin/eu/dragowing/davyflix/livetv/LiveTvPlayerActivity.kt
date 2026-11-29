@@ -1,5 +1,6 @@
 package eu.dragowing.davyflix.livetv
 
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.KeyEvent
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -65,12 +67,25 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.annotation.OptIn
+import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.ui.PlayerView
+import org.koin.core.context.GlobalContext
+import org.siloserver.silo.common.player.SubtitleManager
+import org.siloserver.silo.common.settings.PlayerSettingsStore
+import org.siloserver.silo.model.settings.SubtitleAppearance
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -89,7 +104,13 @@ import kotlinx.coroutines.launch
  *   phone. It walks the list as filtered on the Live TV screen.
  * - A mini overlay with logo, name and now/next shows for a few seconds after
  *   every zap, and on OK, left/right or a tap.
+ * - Subtitles: OK while the overlay shows, Menu or the Captions key (TV), or
+ *   the CC button (phone) opens a panel with the stream's text tracks
+ *   (DVB, CEA-608/708, WebVTT), Live Captions, and the text style. Cues are
+ *   styled with the profile's subtitle appearance, or the system caption
+ *   style (CaptioningManager) when the viewer picks that.
  */
+@OptIn(markerClass = [UnstableApi::class])
 class LiveTvPlayerActivity : ComponentActivity() {
 
     companion object {
@@ -117,6 +138,42 @@ class LiveTvPlayerActivity : ComponentActivity() {
     private var errorText by mutableStateOf<String?>(null)
     private var typedNumber by mutableStateOf("")
 
+    // Subtitles and Live Captions.
+    private var playerView: PlayerView? = null
+    private var panelOpen by mutableStateOf(false)
+    private var captionChoice by mutableStateOf<CaptionChoice>(CaptionChoice.Off)
+    private var textTracks by mutableStateOf<List<LiveTvTextTrack>>(emptyList())
+    private var liveText by mutableStateOf("")
+    private var liveMessage by mutableStateOf<String?>(null)
+    private var liveLanguage by mutableStateOf("nl-NL")
+    private var appearance by mutableStateOf(SubtitleAppearance.DEFAULT)
+    private var customAppearance by mutableStateOf(SubtitleAppearance.DEFAULT)
+    private var matchSystem by mutableStateOf(false)
+    private val settings: PlayerSettingsStore? by lazy {
+        runCatching { GlobalContext.get().get<PlayerSettingsStore>() }.getOrNull()
+    }
+    private val subtitleManager: SubtitleManager by lazy {
+        runCatching { GlobalContext.get().get<SubtitleManager>() }.getOrElse { SubtitleManager() }
+    }
+    private val captions by lazy {
+        LiveCaptionEngine(
+            context = this,
+            onText = { liveText = it },
+            onState = { state, message ->
+                liveMessage = when (state) {
+                    LiveCaptionEngine.State.Listening -> null
+                    LiveCaptionEngine.State.Starting -> "Live Captions starten…"
+                    else -> message
+                }
+                if (message != null && !panelOpen &&
+                    (state == LiveCaptionEngine.State.Failed || state == LiveCaptionEngine.State.Unavailable)
+                ) {
+                    android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
+                }
+            },
+        )
+    }
+
     private var currentStream: IptvStream? = null
     private var usingTs = false
     private var tuneJob: Job? = null
@@ -142,6 +199,13 @@ class LiveTvPlayerActivity : ComponentActivity() {
                 // A live stream only ends when the provider closed it.
                 Player.STATE_ENDED -> reconnect(null)
             }
+        }
+
+        override fun onTracksChanged(tracks: Tracks) {
+            val p = player ?: return
+            textTracks = LiveTvTextTracks.list(p)
+            // A re-tune or zap brings new tracks: pick the chosen one again.
+            if (captionChoice is CaptionChoice.Track) LiveTvTextTracks.apply(p, captionChoice)
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -194,9 +258,43 @@ class LiveTvPlayerActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
 
-        player = ExoPlayer.Builder(this).build().also {
-            it.playWhenReady = true
-            it.addListener(listener)
+        // The audio sink taps decoded PCM for Live Captions; TS streams expose
+        // CEA-608 captions even without a caption descriptor in the PMT.
+        val renderers = object : DefaultRenderersFactory(this) {
+            override fun buildAudioSink(
+                context: Context,
+                enableFloatOutput: Boolean,
+                enableAudioOutputPlaybackParams: Boolean,
+            ): AudioSink = DefaultAudioSink.Builder(context)
+                .setEnableFloatOutput(enableFloatOutput)
+                .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                .setAudioProcessors(arrayOf(captions.processor))
+                .build()
+        }
+        val extractors = DefaultExtractorsFactory().setTsSubtitleFormats(
+            listOf(Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).build()),
+        )
+        player = ExoPlayer.Builder(this, renderers)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(this, extractors))
+            .build()
+            .also {
+                it.playWhenReady = true
+                it.addListener(listener)
+            }
+
+        captionChoice = LiveTvCaptionPrefs.choice(this)
+        liveLanguage = LiveTvCaptionPrefs.liveLanguage(this)
+        player?.let { LiveTvTextTracks.apply(it, captionChoice) }
+        if (captionChoice == CaptionChoice.Live) captions.start(liveLanguage)
+        settings?.let { store ->
+            lifecycleScope.launch {
+                store.effectiveSubtitleAppearanceFlow.collect { value ->
+                    appearance = value
+                    playerView?.let { view -> subtitleManager.applyAppearance(view, value) }
+                }
+            }
+            lifecycleScope.launch { store.subtitleAppearanceFlow.collect { customAppearance = it } }
+            lifecycleScope.launch { store.subtitleMatchesDeviceFlow.collect { matchSystem = it } }
         }
 
         val channelId = intent.getStringExtra(EXTRA_CHANNEL_ID)
@@ -242,6 +340,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
         super.onStart()
         if (wasStopped) {
             wasStopped = false
+            if (captionChoice == CaptionChoice.Live) captions.start(liveLanguage)
             // Fresh token and back to the live edge.
             tune(index, debounce = false)
         }
@@ -250,6 +349,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         wasStopped = true
+        captions.stop()
         tuneJob?.cancel()
         reconnectJob?.cancel()
         stableJob?.cancel()
@@ -258,6 +358,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        captions.stop()
         tuneJob?.cancel()
         digitJob?.cancel()
         reconnectJob?.cancel()
@@ -267,10 +368,43 @@ class LiveTvPlayerActivity : ComponentActivity() {
         player = null
     }
 
+    private fun chooseCaptions(choice: CaptionChoice) {
+        captionChoice = choice
+        LiveTvCaptionPrefs.setChoice(this, choice)
+        player?.let { LiveTvTextTracks.apply(it, choice) }
+        if (choice == CaptionChoice.Live) captions.start(liveLanguage) else captions.stop()
+    }
+
+    private fun changeLiveLanguage(tag: String) {
+        liveLanguage = tag
+        LiveTvCaptionPrefs.setLiveLanguage(this, tag)
+        if (captionChoice == CaptionChoice.Live) captions.start(tag)
+    }
+
+    private fun editAppearance(transform: (SubtitleAppearance) -> SubtitleAppearance) {
+        val store = settings ?: return
+        lifecycleScope.launch {
+            store.updateSubtitleAppearance(transform)
+            // Saved for the profile, so the web app and other devices use it too.
+            store.flushProjectedSubtitleAppearance()
+        }
+    }
+
+    private fun updateMatchSystem(enabled: Boolean) {
+        val store = settings ?: return
+        lifecycleScope.launch { store.setSubtitleMatchesDevice(enabled) }
+    }
+
     /** Remote keys, read by the root of [PlayerScreen]; true when handled. */
-    private fun handleKey(event: KeyEvent): Boolean {
+    private fun handleKey(event: KeyEvent, overlayVisible: Boolean): Boolean {
+        // The panel takes the D-pad while it is open.
+        if (panelOpen) return false
         if (event.action != KeyEvent.ACTION_DOWN) return false
         when (event.keyCode) {
+            KeyEvent.KEYCODE_CAPTIONS, KeyEvent.KEYCODE_MENU -> {
+                panelOpen = true
+                return true
+            }
             KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_PAGE_UP -> {
                 tune(index + 1)
                 return true
@@ -281,7 +415,12 @@ class LiveTvPlayerActivity : ComponentActivity() {
             }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 if (event.repeatCount == 0) {
-                    if (errorText != null) tune(index, debounce = false) else showOverlay()
+                    when {
+                        errorText != null -> tune(index, debounce = false)
+                        // A second OK while the overlay shows opens subtitles.
+                        overlayVisible -> panelOpen = true
+                        else -> showOverlay()
+                    }
                 }
                 return true
             }
@@ -391,7 +530,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
                 .background(Color.Black)
                 .focusRequester(rootFocus)
                 .focusable()
-                .onPreviewKeyEvent { handleKey(it.nativeKeyEvent) }
+                .onPreviewKeyEvent { handleKey(it.nativeKeyEvent, overlayVisible) }
                 .pointerInput(Unit) {
                     detectTapGestures(
                         onTap = {
@@ -420,6 +559,8 @@ class LiveTvPlayerActivity : ComponentActivity() {
                         useController = false
                         isFocusable = false
                         player = this@LiveTvPlayerActivity.player
+                        playerView = this
+                        subtitleManager.applyAppearance(this, appearance)
                     }
                 },
                 modifier = Modifier.fillMaxSize(),
@@ -480,6 +621,30 @@ class LiveTvPlayerActivity : ComponentActivity() {
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                 )
             }
+
+            LiveCaptionText(liveText, appearance, isTv)
+
+            if (panelOpen) {
+                Box(Modifier.align(Alignment.CenterEnd)) {
+                    CaptionsPanel(
+                        isTv = isTv,
+                        tracks = textTracks,
+                        choice = captionChoice,
+                        liveMessage = liveMessage,
+                        liveLanguage = liveLanguage,
+                        appearance = customAppearance,
+                        matchSystem = matchSystem,
+                        onChoice = ::chooseCaptions,
+                        onLiveLanguage = ::changeLiveLanguage,
+                        onAppearance = ::editAppearance,
+                        onMatchSystem = ::updateMatchSystem,
+                        onClose = {
+                            panelOpen = false
+                            runCatching { rootFocus.requestFocus() }
+                        },
+                    )
+                }
+            }
         }
     }
 
@@ -500,6 +665,9 @@ class LiveTvPlayerActivity : ComponentActivity() {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Terug", tint = Color.White)
                     }
                     Spacer(Modifier.weight(1f))
+                    IconButton(onClick = { panelOpen = true }) {
+                        Icon(Icons.Outlined.ClosedCaption, contentDescription = "Ondertiteling", tint = Color.White)
+                    }
                     IconButton(onClick = { tune(index - 1) }) {
                         Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Vorige zender", tint = Color.White)
                     }
@@ -581,12 +749,21 @@ class LiveTvPlayerActivity : ComponentActivity() {
                         )
                     }
                 }
-                if (isTv && channels.size > 1) {
-                    Text(
-                        text = "${index + 1} / ${channels.size}",
-                        color = Color(0xFF9DA2AE),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
+                if (isTv) {
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (channels.size > 1) {
+                            Text(
+                                text = "${index + 1} / ${channels.size}",
+                                color = Color(0xFF9DA2AE),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.ClosedCaption, contentDescription = null, tint = Color(0xFF9DA2AE))
+                            Spacer(Modifier.width(6.dp))
+                            Text("OK: ondertiteling", color = Color(0xFF9DA2AE), style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
                 }
             }
         }

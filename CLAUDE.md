@@ -85,9 +85,12 @@ DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert all
 
 - Code staat in `davyflix/kotlin/eu/dragowing/davyflix/livetv/`:
   `IptvApi.kt` (endpoints en modellen, via de gedeelde Ktor-client met `authScope`),
-  `LiveTvScreen.kt` (zenders, categorieën, regio's, zoeken, gids met Nu/Straks),
+  `LiveTvScreen.kt` (zenders en gids op één scherm: per zender een rij met de programma's
+  op een tijdlijn; favorieten, categorieën, regio's, zoeken),
   `LiveTvActivity.kt` (TV: het scherm als eigen activity), `LiveTvPlayerActivity.kt`
   (ExoPlayer, HLS met TS als terugval, zappen met Channel Up/Down en D-pad, mini-overlay),
+  `LiveTvSubtitles.kt` (CC-paneel, ondertitelingssporen, tekststijl) en `LiveCaptions.kt`
+  (Live Captions: spraak naar tekst op het geluid van de stream, Android 13+),
   `IptvSettingsActivity.kt` (Xtream Codes of M3U + EPG bekijken, invoeren, testen, opslaan,
   verwijderen) en `LiveTv.kt` (labels en starters). De activities staan in
   `davyflix/AndroidManifest.xml`.
@@ -105,6 +108,13 @@ DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert all
 - De TV-app krijgt `ktor-client-core` via het DavyFlix-blok in `androidTvApp/build.gradle.kts`.
 - Wachtwoord en playlist-adres komen nooit terug van de server; een leeg veld bij opslaan
   houdt de opgeslagen waarde.
+- Favorieten staan op de server per profiel (`/api/v2/iptv/favorites`, `is_favorite` in de
+  zenderlijst), dezelfde lijst als de website. Hartje links van elke zender; op TV ook lang
+  OK op de zender.
+- Ondertiteling: de stijl is de gedeelde profielinstelling `playback.subtitle_appearance`
+  (via `PlayerSettingsStore` en `SubtitleManager`), of de systeemstijl (CaptioningManager)
+  als "Systeeminstellingen gebruiken" aan staat. TS-streams tonen CEA-608 ook zonder
+  caption-descriptor (`setTsSubtitleFormats`). Teletekst-ondertiteling kan Media3 niet lezen.
 
 ## Bouwen en releasen
 
