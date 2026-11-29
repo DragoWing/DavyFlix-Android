@@ -20,7 +20,8 @@ class MobileMediaTabsTest {
     // Apple-aligned shell stays structurally fixed while capabilities and
     // download records hydrate, so the selected pill never shifts underneath
     // the user after the first authenticated frame.
-    private val baseLabels = listOf("Home", "Libraries", "For You", "Calendar", "Downloads")
+    // DavyFlix: plus the Live TV tab (see CLAUDE.md).
+    private val baseLabels = listOf("Home", "Libraries", "For You", "Calendar", "Live TV", "Downloads")
 
     @Test
     fun fixedTabsIncludeDownloadsWhenPresent() {

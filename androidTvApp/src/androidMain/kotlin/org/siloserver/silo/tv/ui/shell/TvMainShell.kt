@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.SwitchAccount
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.People
@@ -2192,6 +2193,16 @@ private fun TvProfileDropdown(
             icon = Icons.Filled.History,
             focusRequester = firstFocus,
             onClick = onHistory,
+        )
+        // DavyFlix: Live TV / IPTV opens its own screen (see CLAUDE.md).
+        val davyFlixContext = androidx.compose.ui.platform.LocalContext.current
+        ProfileDropdownRow(
+            label = eu.dragowing.davyflix.livetv.LiveTv.MENU_LABEL,
+            icon = Icons.Filled.LiveTv,
+            onClick = {
+                onDismiss()
+                eu.dragowing.davyflix.livetv.LiveTv.open(davyFlixContext)
+            },
         )
         if (showRequests) {
             ProfileDropdownRow(label = stringResource(CommonR.string.menu_requests), icon = Icons.Filled.Inbox, onClick = onRequests)

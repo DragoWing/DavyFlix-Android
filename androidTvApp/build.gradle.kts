@@ -357,3 +357,8 @@ android.sourceSets
         res.srcDirs(rootProject.file("davyflix/branding/res"), rootProject.file("davyflix/updater-res"))
         manifest.srcFile(rootProject.file("davyflix/AndroidManifest.xml"))
     }
+// Live TV (davyflix/kotlin/eu/dragowing/davyflix/livetv) calls the server through
+// the app's shared Ktor client; the phone app already has this dependency.
+kotlin.sourceSets.getByName("androidMain").dependencies {
+    implementation(libs.ktor.client.core)
+}

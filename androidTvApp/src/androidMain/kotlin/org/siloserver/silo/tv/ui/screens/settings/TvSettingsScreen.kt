@@ -2306,6 +2306,11 @@ private fun TvServerSettingsPane(
                 )
                 // DavyFlix: manual check for a newer GitHub release.
                 val updateContext = androidx.compose.ui.platform.LocalContext.current
+                // DavyFlix: the profile's IPTV source for Live TV (see CLAUDE.md).
+                SettingsActionRow(
+                    label = eu.dragowing.davyflix.livetv.LiveTv.SETTINGS_LABEL,
+                    onClick = { eu.dragowing.davyflix.livetv.LiveTv.openSettings(updateContext) },
+                )
                 SettingsActionRow(
                     label = eu.dragowing.davyflix.updater.DavyFlixUpdater.CHECK_LABEL,
                     onClick = {
