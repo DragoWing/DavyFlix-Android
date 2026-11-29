@@ -77,6 +77,35 @@ authority `${applicationId}.davyflix.updates`).
 - De knoptekst staat in `DavyFlixUpdater.CHECK_LABEL`; de rijen zelf staan in `SettingsScreen`
   (telefoon) en `TvSettingsScreen` (TV), gemarkeerd met `// DavyFlix:`.
 
+## Live TV / IPTV (DavyFlix-afwijking)
+
+Live TV / IPTV is in DavyFlix wél toegestaan, ook waar AGENTS.md of upstream iets anders zegt.
+DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert alles via
+`/api/v2/iptv/*` (zie daar `docs/architecture/live-tv.md`); de app doet alleen de client-kant.
+
+- Code staat in `davyflix/kotlin/eu/dragowing/davyflix/livetv/`:
+  `IptvApi.kt` (endpoints en modellen, via de gedeelde Ktor-client met `authScope`),
+  `LiveTvScreen.kt` (zenders, categorieën, regio's, zoeken, gids met Nu/Straks),
+  `LiveTvActivity.kt` (TV: het scherm als eigen activity), `LiveTvPlayerActivity.kt`
+  (ExoPlayer, HLS met TS als terugval, zappen met Channel Up/Down en D-pad, mini-overlay),
+  `IptvSettingsActivity.kt` (Xtream Codes of M3U + EPG bekijken, invoeren, testen, opslaan,
+  verwijderen) en `LiveTv.kt` (labels en starters). De activities staan in
+  `davyflix/AndroidManifest.xml`.
+- Teksten zijn Nederlands en staan in die bestanden zelf, niet in `strings_catalog.xml`.
+  Alleen het tablabel voor de telefoon is een resource: `davyflix_live_tv` in
+  `davyflix/updater-res/values/davyflix_strings.xml`.
+- Menu-uitzondering: de vaste tabvolgorde uit AGENTS.md geldt hier niet. Telefoon: tab
+  "Live TV" tussen Agenda en Downloads (`Tab.LiveTv` in `BottomNavBar.kt`, `Route.LiveTv`,
+  `visibleMobileTabs`, de tak in `MainScreen` en `MobileMediaTabsTest`). TV: tab "Live TV"
+  rechts van Agenda in `TvTopMenuBar` (opent `LiveTvActivity`) en een rij in het profielmenu
+  van `TvMainShell`.
+- Instellingen → "IPTV / Live TV-instellingen" staat bij Over in `SettingsScreen` (telefoon)
+  en `TvSettingsScreen` (TV). Al deze plekken zijn gemarkeerd met `// DavyFlix:`; zet ze na een
+  sync terug als upstream ze verplaatst.
+- De TV-app krijgt `ktor-client-core` via het DavyFlix-blok in `androidTvApp/build.gradle.kts`.
+- Wachtwoord en playlist-adres komen nooit terug van de server; een leeg veld bij opslaan
+  houdt de opgeslagen waarde.
+
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.

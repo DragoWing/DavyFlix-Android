@@ -723,6 +723,13 @@ fun MainScreen(
                             },
                         )
                     }
+                    // DavyFlix: Live TV / IPTV (see CLAUDE.md).
+                    Tab.LiveTv -> eu.dragowing.davyflix.livetv.LiveTvScreen(
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                            top = statusBarTop,
+                            bottom = LocalBottomChromeInset.current,
+                        ),
+                    )
                     Tab.Downloads -> CompositionLocalProvider(LocalTabHeaderScrim provides headerScrim) {
                         org.siloserver.silo.android.ui.screens.downloads.DownloadsScreen(
                             // Tap on a downloaded row goes directly to the right
