@@ -53,6 +53,8 @@ data class IptvChannel(
     val hasGuide: Boolean,
     val now: IptvProgramme?,
     val next: IptvProgramme?,
+    /** Marked as a favourite by the active profile; the same list the web app shows. */
+    val isFavorite: Boolean = false,
 ) {
     /** Now and next as of [nowMs]: the server's "now" may have ended since the list loaded. */
     fun nowAndNext(nowMs: Long): Pair<IptvProgramme?, IptvProgramme?> {
@@ -210,6 +212,7 @@ object IptvApi {
                 hasGuide = c.optBoolean("has_guide"),
                 now = c.optJSONObject("now")?.let(::parseProgramme),
                 next = c.optJSONObject("next")?.let(::parseProgramme),
+                isFavorite = c.optBoolean("is_favorite"),
             )
         }
     }
@@ -244,6 +247,17 @@ object IptvApi {
             channelId = o.str("channel_id") ?: channelId,
             hlsUrl = o.str("hls_url")?.takeIf { it.isNotBlank() }?.let { absolute(it, serverUrl) },
             tsUrl = o.str("ts_url")?.takeIf { it.isNotBlank() }?.let { absolute(it, serverUrl) },
+        )
+    }
+
+    /**
+     * Marks or unmarks a favourite channel. Favourites are stored on the server
+     * per profile, so the web app and the other Android devices see them too.
+     */
+    suspend fun setFavorite(channelId: String, favorite: Boolean) {
+        call(
+            if (favorite) HttpMethod.Put else HttpMethod.Delete,
+            "/api/v2/iptv/favorites/${encodePath(channelId)}",
         )
     }
 
