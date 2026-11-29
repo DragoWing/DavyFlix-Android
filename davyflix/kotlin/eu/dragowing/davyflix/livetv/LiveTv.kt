@@ -1,0 +1,110 @@
+package eu.dragowing.davyflix.livetv
+
+import android.app.UiModeManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * Entry points, labels and shared state for DavyFlix Live TV (see CLAUDE.md,
+ * "Live TV / IPTV"). The upstream screens only call [open], [openSettings] and
+ * read the labels, so their DavyFlix lines stay one-liners.
+ */
+object LiveTv {
+    const val MENU_LABEL = "Live TV"
+    const val SETTINGS_LABEL = "IPTV / Live TV-instellingen"
+
+    /** Opens the Live TV screen as its own activity (Android TV, or any caller without a tab). */
+    fun open(context: Context) {
+        context.startActivity(
+            Intent(context, LiveTvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK.takeIf { context !is android.app.Activity } ?: 0),
+        )
+    }
+
+    fun openSettings(context: Context) {
+        context.startActivity(
+            Intent(context, IptvSettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK.takeIf { context !is android.app.Activity } ?: 0),
+        )
+    }
+
+    /** Plays [channel]; [zapList] is the list Channel Up/Down walks through. */
+    fun play(context: Context, channel: IptvChannel, zapList: List<IptvChannel>) {
+        LiveTvSession.zapList = zapList.ifEmpty { listOf(channel) }
+        context.startActivity(
+            Intent(context, LiveTvPlayerActivity::class.java)
+                .putExtra(LiveTvPlayerActivity.EXTRA_CHANNEL_ID, channel.id)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK.takeIf { context !is android.app.Activity } ?: 0),
+        )
+    }
+
+    fun isTv(context: Context): Boolean {
+        val uiMode = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+        return uiMode?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    }
+
+    private val timeFormat = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue() = SimpleDateFormat("HH:mm", Locale.getDefault())
+    }
+
+    fun time(ms: Long): String = timeFormat.get()!!.format(Date(ms))
+
+    fun timeRange(programme: IptvProgramme): String = "${time(programme.startMs)} – ${time(programme.endMs)}"
+}
+
+/** Process-wide state shared between the Live TV screen and the player. */
+internal object LiveTvSession {
+    /** The channels the player zaps through, in list order. */
+    @Volatile
+    var zapList: List<IptvChannel> = emptyList()
+
+    /** The last channel list loaded, so reopening Live TV shows it instantly. */
+    @Volatile
+    var cachedChannels: List<IptvChannel> = emptyList()
+
+    @Volatile
+    var cachedCategories: IptvCategories? = null
+
+    fun clear() {
+        zapList = emptyList()
+        cachedChannels = emptyList()
+        cachedCategories = null
+    }
+}
+
+internal val LiveTvAccent = Color(0xFFD9DCE4)
+internal val LiveTvBackground = Color(0xFF0B0C10)
+internal val LiveTvSurface = Color(0xFF16181F)
+internal val LiveTvSurfaceHigh = Color(0xFF22252E)
+internal val LiveTvLive = Color(0xFFE5484D)
+
+/** Dark theme for the Live TV activities, in the silver of the DavyFlix logo. */
+@Composable
+internal fun LiveTvTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = LiveTvAccent,
+            onPrimary = Color(0xFF111217),
+            secondary = LiveTvAccent,
+            onSecondary = Color(0xFF111217),
+            secondaryContainer = LiveTvSurfaceHigh,
+            onSecondaryContainer = Color.White,
+            background = LiveTvBackground,
+            onBackground = Color.White,
+            surface = LiveTvSurface,
+            onSurface = Color.White,
+            surfaceVariant = LiveTvSurfaceHigh,
+            onSurfaceVariant = Color(0xFFB8BCC8),
+            error = Color(0xFFFF6B6B),
+        ),
+        content = content,
+    )
+}

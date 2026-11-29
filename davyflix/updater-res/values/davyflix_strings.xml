@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-written DavyFlix strings (not generated; see CLAUDE.md). -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Phone bottom-tab label for Live TV (BottomNavBar Tab.LiveTv). -->
+    <string name="davyflix_live_tv" translatable="false" tools:ignore="UnusedResources">Live TV</string>
+</resources>

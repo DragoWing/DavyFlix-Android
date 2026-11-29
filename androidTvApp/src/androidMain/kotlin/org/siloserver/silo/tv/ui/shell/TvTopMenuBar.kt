@@ -635,6 +635,21 @@ fun TvTopMenuBar(
                 }
             }
 
+            // DavyFlix: Live TV / IPTV tab, right of Calendar. It opens its own
+            // screen instead of being a root destination (see CLAUDE.md).
+            val davyFlixContext = androidx.compose.ui.platform.LocalContext.current
+            val davyFlixLiveTvFocus = remember { FocusRequester() }
+            var davyFlixLiveTvFocused by remember { mutableStateOf(false) }
+            TvTopMenuTab(
+                label = eu.dragowing.davyflix.livetv.LiveTv.MENU_LABEL,
+                isSelected = false,
+                isFocused = davyFlixLiveTvFocused,
+                canFocus = !isFocusSuppressed && handoffAnchor == null,
+                focusRequester = davyFlixLiveTvFocus,
+                onFocusChanged = { davyFlixLiveTvFocused = it },
+                onClick = { eu.dragowing.davyflix.livetv.LiveTv.open(davyFlixContext) },
+            )
+
             // Invisible twin of the search button so the tab group stays
             // centered on screen with search sitting to its left.
             Spacer(modifier = Modifier.size(TvSkyline.barIconSize))
