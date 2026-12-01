@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
+import org.siloserver.silo.model.playback.SubtitleIdentity
 import org.siloserver.silo.tv.ui.screens.player.AiJobPhase
 import org.siloserver.silo.tv.ui.screens.player.AiTranslateUiState
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerViewModel
@@ -113,5 +114,28 @@ fun BoxScope.TvDutchAiSubtitleOverlay(
             .align(Alignment.TopCenter)
             .padding(top = 40.dp, start = 48.dp, end = 48.dp)
             .zIndex(5f),
+    )
+}
+
+/**
+ * [DutchAutoSubtitlesEffect] for the TV player: switches on an existing Dutch
+ * track, or downloads and selects the best "Ondertitels zoeken" result, when
+ * the profile prefers Dutch.
+ */
+@Composable
+fun TvDutchAutoSubtitles(viewModel: TvPlayerViewModel, state: TvPlayerViewModel.UiState) {
+    val selected = when (val identity = state.committedSubtitleIdentity) {
+        is SubtitleIdentity.ServerSidecar -> identity.serverIndex
+        is SubtitleIdentity.ServerBurnIn -> identity.serverIndex
+        else -> null
+    }
+    DutchAutoSubtitlesEffect(
+        mediaFileId = state.mediaFileId,
+        sessionId = state.sessionId,
+        preferredLanguage = state.preferredTextLanguage,
+        tracks = state.subtitleUrls,
+        selectedServerIndex = selected,
+        onSelect = viewModel::selectSubtitleOption,
+        onDownload = viewModel::downloadSubtitle,
     )
 }

@@ -89,6 +89,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
 import eu.dragowing.davyflix.aisubs.TvDutchAiSubtitleOverlay
 import eu.dragowing.davyflix.aisubs.TvDutchAiSubtitles
+import eu.dragowing.davyflix.aisubs.TvDutchAutoSubtitles
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -2845,6 +2846,8 @@ fun TvPlayerScreen(
                 exit = stopPlaybackAndExit,
             )
         }
+        // DavyFlix: Dutch subtitles on by themselves when the profile prefers Dutch.
+        TvDutchAutoSubtitles(viewModel, state)
         // DavyFlix: progress card for the Dutch AI subtitle.
         TvDutchAiSubtitleOverlay(
             ai = aiTranslate,

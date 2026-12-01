@@ -186,6 +186,24 @@ De upstream-speler biedt dat als formulier; DavyFlix voegt er één knop
 - Alle plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`; zet ze na een sync terug
   als upstream ze verplaatst. Teksten zijn Nederlands en staan in `DutchAiSubtitles.kt`.
 
+## Nederlandse ondertitels automatisch
+
+Is de voorkeurstaal voor ondertitels van het profiel Nederlands, dan regelt de speler bij het starten
+van een film of aflevering zelf Nederlandse ondertitels, zonder knoppen:
+
+1. zit er al een Nederlands spoor in (embedded, extern of eerder gedownload) en staat er nog geen
+   Nederlands spoor aan, dan zet hij dat aan (volledige sporen vóór forced);
+2. anders zoekt hij op de achtergrond via de server ("Ondertitels zoeken", `POST /subtitles/search`
+   met taal `nl`), kiest het beste Nederlandse resultaat (hoogste matchscore op releasenaam/hash,
+   dan niet-SDH, dan meeste downloads) en downloadt dat via de bestaande downloadroute van de
+   speler, die het spoor laadt en aanzet.
+
+Dit gebeurt één keer per bestand per spelerscherm, ongeveer 2,5 seconden nadat de sessie er is; zet
+iemand daarna de ondertitels uit, dan blijven ze uit. Zonder providers of zonder resultaat gebeurt er
+niets. Code: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAutoSubtitles.kt`
+(`DutchAutoSubtitlesEffect`), aangeroepen uit `PlayerOverlay` (telefoon) en via `TvDutchAutoSubtitles`
+in `TvDutchAiSubtitles.kt` uit `TvPlayerScreen` (TV), gemarkeerd met `// DavyFlix:`.
+
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.
