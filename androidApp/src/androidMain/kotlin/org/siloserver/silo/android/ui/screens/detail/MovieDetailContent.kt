@@ -129,6 +129,10 @@ fun MovieDetailContent(
     val selectedVersion = detail.versions.getOrNull(selectedVersionIndex)
     val audioTracks = selectedVersion?.audioTracks.orEmpty()
     val subtitleTracks = selectedVersion?.subtitleTracks.orEmpty()
+    // DavyFlix: subtitles the catalog does not list (davyflix/.../aisubs/DetailSubtitles.kt).
+    eu.dragowing.davyflix.aisubs.DetailSubtitlesEffect(selectedVersion?.fileId)
+    val davyFlixSubtitleRows = eu.dragowing.davyflix.aisubs.DetailSubtitles.rows(selectedVersion?.fileId, subtitleTracks)
+    val davyFlixSubtitlePick = eu.dragowing.davyflix.aisubs.DetailSubtitles.pick(selectedVersion?.fileId)
     val hasTrackSelectors = detail.versions.isNotEmpty()
     val hasOverflow = onSeriesClick != null || partyAction != null
 
@@ -216,12 +220,12 @@ fun MovieDetailContent(
                                     interactive = audioTracks.size > 1,
                                 )
                             }
-                            if (subtitleTracks.isNotEmpty()) {
+                            if (subtitleTracks.isNotEmpty() || davyFlixSubtitleRows.isNotEmpty()) {
                                 PlaybackSelectorDivider()
                                 TrackSelectorRow(
                                     icon = Icons.Outlined.ClosedCaption,
                                     label = stringResource(CommonR.string.detail_subtitles),
-                                    value = formatSubtitleValueLabel(
+                                    value = davyFlixSubtitlePick?.title ?: formatSubtitleValueLabel(
                                         resources,
                                         subtitleTracks,
                                         selectedSubtitleIndex,
@@ -230,7 +234,7 @@ fun MovieDetailContent(
                                             detail.effectiveSubtitleMode.equals("off", ignoreCase = true),
                                     ),
                                     onClick = { showSubtitlePicker = true },
-                                    interactive = subtitleTracks.size > 1,
+                                    interactive = subtitleTracks.size > 1 || davyFlixSubtitleRows.isNotEmpty(),
                                 )
                             }
                         }
@@ -423,6 +427,7 @@ fun MovieDetailContent(
                 showSubtitlePicker = false
             },
             onDismiss = { showSubtitlePicker = false },
+            fileId = selectedVersion?.fileId,
         )
     }
     }

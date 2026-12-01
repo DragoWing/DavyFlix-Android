@@ -153,14 +153,27 @@ internal fun TvPlaybackActionSelectors(
         }
     }
     val unsupportedFormat = stringResource(CommonR.string.subtitle_trackUnsupportedFormat)
+    // DavyFlix: downloaded subtitles and tracks the player loaded earlier, which the
+    // catalog does not list (davyflix/.../aisubs/DetailSubtitles.kt).
+    val davyFlixFileId = currentVersion?.fileId
+    eu.dragowing.davyflix.aisubs.DetailSubtitlesEffect(davyFlixFileId)
+    val davyFlixRows = eu.dragowing.davyflix.aisubs.DetailSubtitles.rows(
+        davyFlixFileId,
+        currentVersion?.subtitleTracks.orEmpty(),
+    )
+    val davyFlixPick = eu.dragowing.davyflix.aisubs.DetailSubtitles.pick(davyFlixFileId)
+    val upstreamSelectSubtitle: (Int?) -> Unit = { index ->
+        eu.dragowing.davyflix.aisubs.DetailSubtitles.chooseUpstream(davyFlixFileId, index)
+        onSelectSubtitleTrack(index)
+    }
     val subtitleOptions = buildList {
         add(
             TvSelectorOption(
                 key = "subtitle:auto",
                 title = text.auto,
                 detail = autoSubtitlesDetail,
-                selected = selectedSubtitleTrackIndex == null,
-                onSelect = { onSelectSubtitleTrack(null) },
+                selected = selectedSubtitleTrackIndex == null && davyFlixPick == null,
+                onSelect = { upstreamSelectSubtitle(null) },
             ),
         )
         add(
@@ -169,7 +182,7 @@ internal fun TvPlaybackActionSelectors(
                 title = text.off,
                 detail = offDetail,
                 selected = selectedSubtitleTrackIndex == -1,
-                onSelect = { onSelectSubtitleTrack(-1) },
+                onSelect = { upstreamSelectSubtitle(-1) },
             ),
         )
         formattedSubtitleOptions.forEach { option ->
@@ -178,9 +191,26 @@ internal fun TvPlaybackActionSelectors(
                     key = "subtitle:${option.stableId}",
                     title = option.title,
                     detail = if (option.unplayable) unsupportedFormat else option.detail,
-                    selected = option.isSelected,
-                    onSelect = { onSelectSubtitleTrack(option.selectionIndex) },
+                    selected = option.isSelected && davyFlixPick == null,
+                    onSelect = { upstreamSelectSubtitle(option.selectionIndex) },
                     enabled = !option.unplayable,
+                ),
+            )
+        }
+        // DavyFlix: a pick here starts on Auto; the player then switches this track on.
+        davyFlixRows.forEach { row ->
+            add(
+                TvSelectorOption(
+                    key = "subtitle:davyflix:${row.key}",
+                    title = row.title,
+                    detail = row.detail,
+                    selected = davyFlixPick?.key == row.key,
+                    onSelect = {
+                        onSelectSubtitleTrack(null)
+                        if (davyFlixFileId != null) {
+                            eu.dragowing.davyflix.aisubs.DetailSubtitles.choose(davyFlixFileId, row)
+                        }
+                    },
                 ),
             )
         }
@@ -262,7 +292,7 @@ internal fun TvPlaybackActionSelectors(
     TvAnchoredSelectorMenu(
         icon = Icons.AutoMirrored.Filled.Chat,
         label = stringResource(CommonR.string.detail_subtitles),
-        value = subtitleValue,
+        value = davyFlixPick?.title ?: subtitleValue, // DavyFlix: a pick from the extra rows
         options = subtitleOptions,
         interactive = currentVersion != null,
         triggerStyle = TvSelectorTriggerStyle.CircularAction,
