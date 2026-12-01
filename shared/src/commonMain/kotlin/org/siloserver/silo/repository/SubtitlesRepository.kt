@@ -118,12 +118,20 @@ class SubtitlesRepository(
         val scope = expectedScope ?: tokens?.snapshotCurrentScope()
         if (tokens != null && scope == null) return ownerChanged
         suspend fun ownerLost() = tokens != null && scope != null && !scope.stillOwns(tokens, OwnerPolicy.PROFILE)
+        // DavyFlix: one unreadable status reply (code 0, such as invalid_response)
+        // no longer ends a job the server is still running; it fails only after
+        // several in a row. A changed identity still ends it at once.
+        var unreadableReplies = 0
         while (true) {
             if (ownerLost()) return ownerChanged
             try {
                 val job = when (val r = api.getJob(jobId, scope)) {
-                    is ApiResult.Success -> r.data.job
+                    is ApiResult.Success -> r.data.job.also { unreadableReplies = 0 }
                     is ApiResult.Error -> {
+                        if (r.code == 0 && r.error != "identity_changed" && ++unreadableReplies < 5) {
+                            delay(intervalMs)
+                            continue
+                        }
                         if (r.code == 0) return SubtitleJobOutcome.Failed(r.message)
                         if (r.code == 404) {
                             return SubtitleJobOutcome.Failed(

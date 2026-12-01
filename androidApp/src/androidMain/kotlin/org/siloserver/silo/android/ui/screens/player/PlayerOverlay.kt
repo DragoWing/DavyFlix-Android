@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import org.siloserver.silo.model.playback.PlayerSubtitleInfo
 import eu.dragowing.davyflix.aisubs.DutchAiSubtitleProgressCard
 import eu.dragowing.davyflix.aisubs.DutchAiSubtitles
 import org.siloserver.silo.common.ui.LanguageNames
@@ -326,14 +325,12 @@ fun PlayerOverlay(
     var davyFlixDutchAiRequested by remember { mutableStateOf(false) }
     val davyFlixDutchAiPlan = remember(subtitleTools.aiStatus, state.audioTracks, state.selectedAudioIndex, state.subtitleTracks) {
         val status = subtitleTools.aiStatus
-        fun source(track: PlayerSubtitleInfo) =
-            DutchAiSubtitles.Source(track.index, track.language, forced = track.forced == true)
         val playable = state.subtitleTracks.filterNot { it.unplayable }
         DutchAiSubtitles.plan(
             translateEnabled = status?.enabled == true,
             transcribeEnabled = status?.transcribeEnabled == true,
-            subtitles = playable.map(::source),
-            translatable = playable.filter(::isTranslatableSource).map(::source),
+            subtitles = playable.map(DutchAiSubtitles::source),
+            translatable = playable.filter(DutchAiSubtitles::isTextSource).map(DutchAiSubtitles::source),
             // The server's audio source_index is the list position (web parity).
             audio = state.audioTracks.mapIndexed { i, track ->
                 DutchAiSubtitles.Source(i, track.language, isDefault = track.isDefault)

@@ -9,11 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
-import org.siloserver.silo.model.playback.PlayerSubtitleInfo
 import org.siloserver.silo.tv.ui.screens.player.AiJobPhase
 import org.siloserver.silo.tv.ui.screens.player.AiTranslateUiState
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerViewModel
-import org.siloserver.silo.tv.ui.screens.player.isTranslatableSource
 
 /**
  * The TV player's side of [DutchAiSubtitles] (TV app only; see the DavyFlix
@@ -26,18 +24,31 @@ object TvDutchAiSubtitles {
     fun plan(state: TvPlayerViewModel.UiState, ai: AiTranslateUiState): DutchAiSubtitles.Plan? {
         if (state.mediaFileId == null) return null
         val playable = state.subtitleUrls.filterNot { it.unplayable }
-        fun source(track: PlayerSubtitleInfo) =
-            DutchAiSubtitles.Source(track.index, track.language, forced = track.forced == true)
         return DutchAiSubtitles.plan(
             translateEnabled = ai.status.enabled,
             transcribeEnabled = ai.status.transcribeEnabled,
-            subtitles = playable.map(::source),
-            translatable = playable.filter { isTranslatableSource(it) }.map(::source),
-            // Selected audio counts as the default, as in the AI dialog.
-            audio = state.audioTracks.map {
-                DutchAiSubtitles.Source(it.index, it.language, isDefault = it.isSelected)
-            },
+            subtitles = playable.map(DutchAiSubtitles::source),
+            translatable = playable.filter(DutchAiSubtitles::isTextSource).map(DutchAiSubtitles::source),
+            audio = audioSources(state),
         )
+    }
+
+    /**
+     * Audio sources as the server numbers them: the position in the file's
+     * own audio list, as the website sends it. The player's track entries
+     * number only what Media3 exposes (one group for a transcode), so their
+     * index can name another track on the server. Those are the fallback when
+     * the file's list is unknown.
+     */
+    private fun audioSources(state: TvPlayerViewModel.UiState): List<DutchAiSubtitles.Source> {
+        val fileId = state.selectedFileId ?: state.mediaFileId
+        val serverTracks = state.fileVersions.firstOrNull { it.fileId == fileId }?.audioTracks.orEmpty()
+        if (serverTracks.isNotEmpty()) {
+            return serverTracks.mapIndexed { i, track ->
+                DutchAiSubtitles.Source(i, track.language, isDefault = track.isDefault)
+            }
+        }
+        return state.audioTracks.map { DutchAiSubtitles.Source(it.index, it.language, isDefault = it.isSelected) }
     }
 
     /** The HUD row's text, with progress while a job runs; null hides the row. */
