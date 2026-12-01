@@ -165,7 +165,14 @@ De upstream-speler biedt dat als formulier; DavyFlix voegt er één knop
   zoals op de website, zodat de server dezelfde job (zelfde bron, doeltaal en model) hergebruikt
   en een al gemaakte ondertitel meteen teruggeeft. Wijzigt de website deze route, pas dan ook
   `plan()` aan.
-- Voortgang: `SubtitlesRepository.pollJob` vraagt de job elke seconde op, de eerste keer direct.
+- Bronnen precies zoals de website: `DutchAiSubtitles.isTextSource` gebruikt de codeclijsten van de
+  website (ook `pgssub`, `vobsub` en `dvb_teletext` tellen als beeld). De audio-`source_index` is de
+  positie in de audiolijst van het bestand (`FileVersion.audioTracks`), niet de Media3-index van de
+  TV-speler, want die telt bij een transcode maar één spoor.
+- Voortgang: `SubtitlesRepository.pollJob` vraagt de job elke seconde op, de eerste keer direct. De job
+  draait op de server; de app wacht niet op één lang verzoek, dus HTTP-timeouts spelen niet. Eén
+  onleesbaar statusantwoord breekt de job niet meer af, pas vijf op rij (`// DavyFlix:` in
+  `SubtitlesRepository`); een gewisseld account of profiel stopt hem direct.
 - Versturen, pollen en de klare ondertitel aanzetten doen de upstream view models
   (`PlayerViewModel.startAiJob`, `TvPlayerViewModel.submitAiTranslate`), zodat de Nederlandse
   ondertitel vanzelf aangaat zodra de server klaar is.

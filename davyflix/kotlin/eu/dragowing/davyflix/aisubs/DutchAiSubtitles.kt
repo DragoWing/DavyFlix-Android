@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.siloserver.silo.common.ui.LanguageNames
+import org.siloserver.silo.model.playback.PlayerSubtitleInfo
 
 /**
  * One-press Dutch AI subtitles (see CLAUDE.md, "AI-ondertiteling (Nederlands)").
@@ -76,6 +77,30 @@ object DutchAiSubtitles {
     }
 
     fun isDutch(code: String?): Boolean = normalize(code) == LANGUAGE
+
+    // The website's lists (web/src/player/components/subtitleTranslateRequest.ts and
+    // web/src/player/utils/subtitleCodecs.ts). The upstream app lists miss
+    // pgssub, vobsub and dvb_teletext, so an image track could be sent as text.
+    private val textCodecs = setOf("srt", "subrip", "vtt", "webvtt")
+    private val bitmapCodecs = setOf(
+        "pgs", "pgssub", "hdmv_pgs_subtitle", "dvd_subtitle", "dvdsub", "vobsub",
+        "dvb_subtitle", "dvbsub", "dvb_teletext",
+    )
+
+    /**
+     * Whether the server can read [track] as text, exactly as the website
+     * decides: an embedded track unless it is an image format, an external or
+     * downloaded track only as SRT or WebVTT.
+     */
+    fun isTextSource(track: PlayerSubtitleInfo): Boolean {
+        if (track.unplayable) return false
+        val codec = track.codec?.trim()?.lowercase().orEmpty()
+        return if (track.source == "embedded") codec !in bitmapCodecs else codec in textCodecs
+    }
+
+    /** A subtitle track as a plan source. */
+    fun source(track: PlayerSubtitleInfo): Source =
+        Source(track.index, track.language, forced = track.forced == true)
 
     /**
      * The same route as the website (DragoWing/DavyFlix,
