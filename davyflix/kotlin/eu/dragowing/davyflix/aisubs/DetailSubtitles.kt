@@ -1,0 +1,153 @@
+package eu.dragowing.davyflix.aisubs
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import org.koin.core.context.GlobalContext
+import org.siloserver.silo.common.ui.LanguageNames
+import org.siloserver.silo.model.catalog.SubtitleTrack
+import org.siloserver.silo.model.playback.PlayerSubtitleInfo
+import org.siloserver.silo.model.subtitles.DownloadedSubtitle
+import org.siloserver.silo.network.ApiResult
+import org.siloserver.silo.repository.SubtitlesRepository
+
+/**
+ * Extra rows for the subtitle pop-up on a film or episode page (see CLAUDE.md,
+ * "Ondertitels op het detailscherm"). The catalog only lists the tracks the
+ * server probed in the file, so a stream that is probed at playback, or a
+ * subtitle the server downloaded (OpenSubtitles, the automatic Dutch search),
+ * is missing there. This adds:
+ *
+ * - every subtitle the server stored for the file (`GET /subtitles/{id}`),
+ *   reloaded once the automatic Dutch download ([DutchAutoSubtitles.prefetch]) is done;
+ * - when the catalog lists no tracks: every track the player showed for the
+ *   file earlier in this app session.
+ *
+ * Picking one of these rows starts playback on Auto and remembers the pick;
+ * the player then switches that track on as soon as it is loaded
+ * ([DutchAutoSubtitlesEffect]). Picking Off on the page keeps subtitles off,
+ * also the automatic Dutch ones.
+ */
+object DetailSubtitles {
+    /** One extra row. [key] is stable per file. */
+    data class Row(
+        val key: String,
+        val title: String,
+        val detail: String,
+        val language: String?,
+        val label: String?,
+        val downloadId: Int?,
+    )
+
+    /** Longest wait in the player for a picked track to show up. */
+    const val PICK_WAIT_MS = 30_000L
+
+    private val seen = mutableStateMapOf<Int, List<PlayerSubtitleInfo>>()
+    private val stored = mutableStateMapOf<Int, List<DownloadedSubtitle>>()
+    private val picks = mutableStateMapOf<Int, Row>()
+    private val off = mutableStateMapOf<Int, Boolean>()
+
+    /** Called by the player with the tracks it shows for [mediaFileId]. */
+    fun recordPlayerTracks(mediaFileId: Int, tracks: List<PlayerSubtitleInfo>) {
+        val playable = tracks.filterNot { it.unplayable }
+        if (playable.isNotEmpty() && seen[mediaFileId] != playable) seen[mediaFileId] = playable
+    }
+
+    /** Loads the subtitles the server stored for [mediaFileId]. */
+    suspend fun loadStored(mediaFileId: Int) {
+        val repository = runCatching { GlobalContext.get().getOrNull<SubtitlesRepository>() }.getOrNull() ?: return
+        val result = runCatching { repository.list(mediaFileId) }.getOrNull()
+        if (result is ApiResult.Success) stored[mediaFileId] = result.data.subtitles
+    }
+
+    /** The extra rows for [mediaFileId], given the tracks the catalog already lists. */
+    fun rows(mediaFileId: Int?, catalogTracks: List<SubtitleTrack>): List<Row> {
+        val fileId = mediaFileId ?: return emptyList()
+        val rows = mutableListOf<Row>()
+        val fromPlayer = seen[fileId].orEmpty().filter { catalogTracks.isEmpty() || it.downloadId != null }
+        fromPlayer.forEach { track ->
+            rows += Row(
+                key = "player-${track.downloadId ?: track.index}",
+                title = languageTitle(track.language),
+                detail = listOfNotNull(
+                    (track.catalogLabel ?: track.label)?.takeIf { it.isNotBlank() },
+                    sourceLabel(track.source, track.downloadId != null),
+                ).distinct().joinToString(" · "),
+                language = track.language,
+                label = track.catalogLabel ?: track.label,
+                downloadId = track.downloadId,
+            )
+        }
+        val shownDownloads = fromPlayer.mapNotNull { it.downloadId }.toSet()
+        stored[fileId].orEmpty().filter { it.id !in shownDownloads }.forEach { subtitle ->
+            rows += Row(
+                key = "stored-${subtitle.id}",
+                title = languageTitle(subtitle.language),
+                detail = listOfNotNull(
+                    subtitle.releaseName.takeIf { it.isNotBlank() },
+                    "Gedownload (${subtitle.provider})",
+                ).joinToString(" · "),
+                language = subtitle.language,
+                label = subtitle.releaseName,
+                downloadId = subtitle.id,
+            )
+        }
+        // The profile's language (Dutch) first, like the catalog rows.
+        return rows.sortedByDescending { DutchAiSubtitles.isDutch(it.language) }
+    }
+
+    /** The row picked for [mediaFileId] on its page, if any. */
+    fun pick(mediaFileId: Int?): Row? = mediaFileId?.let { picks[it] }
+
+    /** True when the page set subtitles to Off for [mediaFileId]. */
+    fun isOff(mediaFileId: Int?): Boolean = mediaFileId?.let { off[it] } == true
+
+    /** Remembers an extra row as the pick for [mediaFileId]. */
+    fun choose(mediaFileId: Int, row: Row) {
+        picks[mediaFileId] = row
+        off.remove(mediaFileId)
+    }
+
+    /**
+     * Called when the page's own rows are used: [selection] is the upstream
+     * value (null Auto, -1 Off, else a catalog track).
+     */
+    fun chooseUpstream(mediaFileId: Int?, selection: Int?) {
+        val fileId = mediaFileId ?: return
+        picks.remove(fileId)
+        if (selection == -1) off[fileId] = true else off.remove(fileId)
+    }
+
+    /** The player track that matches [row], or null. */
+    fun match(row: Row, tracks: List<PlayerSubtitleInfo>): PlayerSubtitleInfo? {
+        val playable = tracks.filterNot { it.unplayable }
+        row.downloadId?.let { id -> playable.firstOrNull { it.downloadId == id }?.let { return it } }
+        val language = DutchAiSubtitles.normalize(row.language)
+        val sameLanguage = playable.filter { DutchAiSubtitles.normalize(it.language) == language }
+        return sameLanguage.firstOrNull { (it.catalogLabel ?: it.label) == row.label } ?: sameLanguage.firstOrNull()
+    }
+
+    private fun languageTitle(code: String?): String {
+        if (code.isNullOrBlank()) return "Onbekende taal"
+        val name = runCatching { LanguageNames.displayName(code) }.getOrNull()
+        return name?.takeIf { it.isNotBlank() } ?: code?.takeIf { it.isNotBlank() } ?: "Onbekende taal"
+    }
+
+    private fun sourceLabel(source: String?, downloaded: Boolean): String? = when {
+        downloaded || source.equals("downloaded", ignoreCase = true) -> "Gedownload"
+        source.equals("embedded", ignoreCase = true) -> "Ingebouwd"
+        source.equals("external", ignoreCase = true) -> "Extern"
+        else -> null
+    }
+}
+
+/**
+ * Loads [DetailSubtitles] for [mediaFileId] while a page shows it. The
+ * automatic Dutch download reloads it again when it finishes.
+ */
+@Composable
+fun DetailSubtitlesEffect(mediaFileId: Int?) {
+    LaunchedEffect(mediaFileId) {
+        DetailSubtitles.loadStored(mediaFileId ?: return@LaunchedEffect)
+    }
+}
