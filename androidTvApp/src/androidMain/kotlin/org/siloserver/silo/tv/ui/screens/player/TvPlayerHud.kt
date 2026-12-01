@@ -254,6 +254,9 @@ internal fun TvPlayerHud(
     onSubtitlesPaneShown: () -> Unit,
     onSearchSubtitles: (() -> Unit)?,
     onTranslateWithAi: (() -> Unit)?,
+    // DavyFlix: one-press Dutch AI subtitles (davyflix/.../aisubs); null hides the row.
+    davyFlixDutchAiLabel: String? = null,
+    onDavyFlixDutchAi: () -> Unit = {},
     subtitleSync: TvHudSubtitleSync = TvHudSubtitleSync(),
     onSyncSubtitle: (String) -> Unit = {},
     onResetSubtitleTiming: (String) -> Unit = {},
@@ -652,6 +655,8 @@ internal fun TvPlayerHud(
                         onPaneShown = onSubtitlesPaneShown,
                         onSearchSubtitles = onSearchSubtitles,
                         onTranslateWithAi = onTranslateWithAi,
+                        davyFlixDutchAiLabel = davyFlixDutchAiLabel, // DavyFlix
+                        onDavyFlixDutchAi = onDavyFlixDutchAi, // DavyFlix
                         timing = subtitleSync.timing,
                         syncStatus = subtitleSync::statusFor,
                         onSyncSubtitle = onSyncSubtitle,
@@ -1617,6 +1622,8 @@ private fun HudSubtitlesPane(
     onPaneShown: () -> Unit,
     onSearchSubtitles: (() -> Unit)?,
     onTranslateWithAi: (() -> Unit)?,
+    davyFlixDutchAiLabel: String?, // DavyFlix
+    onDavyFlixDutchAi: () -> Unit, // DavyFlix
     timing: SubtitleTimingActions?,
     syncStatus: (SubtitleIdentity) -> UiText?,
     onSyncSubtitle: (String) -> Unit,
@@ -1687,6 +1694,16 @@ private fun HudSubtitlesPane(
             // on the current choice; the first row when nothing is checked.
             val entryRow = presentation.rows.firstOrNull { row -> row.checked && !row.unplayable }
                 ?: presentation.rows.firstOrNull()
+            // DavyFlix: "AI-ondertiteling genereren (Nederlands)" first in the
+            // track list, one Up from the entry row; Select starts it.
+            if (davyFlixDutchAiLabel != null) {
+                HudActionRow(
+                    label = davyFlixDutchAiLabel,
+                    icon = Icons.Rounded.AutoAwesome,
+                    enabled = enabled,
+                    onClick = onDavyFlixDutchAi,
+                )
+            }
             presentation.rows.forEach { row ->
                 key(row.stableId) {
                     HudSubtitleTrackRow(
