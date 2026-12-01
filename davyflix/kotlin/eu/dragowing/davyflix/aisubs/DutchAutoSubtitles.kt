@@ -77,11 +77,12 @@ object DutchAutoSubtitles {
     fun prefetch(mediaFileId: Int): Deferred<Int?> =
         prefetches.computeIfAbsent(mediaFileId) { fileId ->
             scope.async {
-                runCatching {
+                val storedId = runCatching {
                     val repository = repository() ?: return@runCatching null
                     val stored = (repository.list(fileId) as? ApiResult.Success)?.data?.subtitles.orEmpty()
                     stored.firstOrNull { DutchAiSubtitles.isDutch(it.language) }?.let { return@runCatching it.id }
-                    val best = best(search(fileId)) ?: return@runCatching null
+                    // The page's subtitle search, shared with the pop-up's rows.
+                    val best = best(DetailSubtitles.search(fileId).await()) ?: return@runCatching null
                     val request = SubtitleDownloadRequest(
                         mediaFileId = fileId,
                         provider = best.provider,
@@ -94,6 +95,9 @@ object DutchAutoSubtitles {
                     )
                     (repository.download(request) as? ApiResult.Success)?.data?.subtitle?.id
                 }.getOrNull()
+                // The page's subtitle pop-up lists it from now on.
+                if (storedId != null) DetailSubtitles.loadStored(fileId)
+                storedId
             }
         }
 
@@ -143,15 +147,41 @@ fun DutchAutoSubtitlesEffect(
     val latestStored by rememberUpdatedState(onStored)
     val wantsDutch = DutchAiSubtitles.isDutch(preferredLanguage)
 
+    // The page's subtitle pop-up lists what the player loaded.
+    LaunchedEffect(mediaFileId, tracks) {
+        mediaFileId?.let { DetailSubtitles.recordPlayerTracks(it, tracks) }
+    }
+
+    // A pick from the page's subtitle pop-up that the catalog did not list:
+    // switch it on as soon as the player has loaded it.
+    LaunchedEffect(mediaFileId) {
+        if (DetailSubtitles.pick(mediaFileId) == null) return@LaunchedEffect
+        snapshotFlow { latestSession }.first { it != null }
+        // A search result picked on the page is downloaded first.
+        val downloadedId = DetailSubtitles.pendingDownload(mediaFileId)?.await()
+        val pick = DetailSubtitles.pick(mediaFileId) ?: return@LaunchedEffect
+        if (downloadedId != null && latestTracks.none { it.downloadId == downloadedId }) {
+            // Downloaded after the session listed its tracks: reload and select it.
+            latestStored(downloadedId)
+            return@LaunchedEffect
+        }
+        val track = withTimeoutOrNull(DetailSubtitles.PICK_WAIT_MS) {
+            snapshotFlow { latestTracks }.first { DetailSubtitles.match(pick, it) != null }
+        }?.let { DetailSubtitles.match(pick, it) } ?: return@LaunchedEffect
+        if (latestSelected != track.index) latestSelect(track.index)
+    }
+
     LaunchedEffect(mediaFileId, wantsDutch) {
         val fileId = mediaFileId ?: return@LaunchedEffect
         if (!wantsDutch) return@LaunchedEffect
+        // Off or another track picked on the page wins over the automatic Dutch ones.
+        if (DetailSubtitles.isOff(fileId) || DetailSubtitles.pick(fileId) != null) return@LaunchedEffect
         // Search right away, in parallel with the player starting up. A file
         // that already has a Dutch track discards the result.
         // A page that opened this title may already be downloading one.
         val prefetch = DutchAutoSubtitles.prefetched(fileId)
         val search = async {
-            if (prefetch != null) null else DutchAutoSubtitles.best(DutchAutoSubtitles.search(fileId))
+            if (prefetch != null) null else DutchAutoSubtitles.best(DetailSubtitles.search(fileId).await())
         }
         // Offline playback has no session, so nothing gets loaded.
         snapshotFlow { latestSession }.first { it != null }
