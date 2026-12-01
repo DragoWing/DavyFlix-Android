@@ -145,6 +145,31 @@ Het gebruikt alleen de bestaande admin-API van de server (DragoWing/DavyFlix,
 - Teksten zijn Nederlands en staan in die bestanden zelf, niet in `strings_catalog.xml`.
 - Verandert de admin-API op de server, werk dan `AdminApi.kt` bij.
 
+## AI-ondertiteling (Nederlands)
+
+De server (DragoWing/DavyFlix) maakt ondertitels met Whisper (spraak naar tekst) en een LLM zoals
+Google Gemini (vertaling) via `POST /api/v2/subtitles/ai/translate` en `/subtitles/ai/jobs/{id}`.
+De upstream-speler biedt dat als formulier; DavyFlix voegt er één knop
+"AI-ondertiteling genereren (Nederlands)" aan toe.
+
+- Keuze van het verzoek en de voortgangskaart: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAiSubtitles.kt`.
+  Eerst spraak: Nederlandse audio wordt alleen getranscribeerd (`transcribe`), andere audio
+  getranscribeerd en naar het Nederlands vertaald (`transcribe_translate`). Zonder transcriptie
+  vertaalt hij een bestaande tekstondertitel (`translate`), Engels eerst. Kan de server geen van
+  beide, dan verschijnt de knop niet.
+- Versturen, pollen en de klare ondertitel aanzetten doen de upstream view models
+  (`PlayerViewModel.startAiJob`, `TvPlayerViewModel.submitAiTranslate`), zodat de Nederlandse
+  ondertitel vanzelf aangaat zodra de server klaar is.
+- Telefoon: knop boven de voettekst van het ondertitelmenu in `TracksSheet`, logica en kaart in
+  `PlayerOverlay`.
+- TV: eerste rij van de ondertitellijst in `HudSubtitlesPane` (`TvPlayerHud`), één keer omhoog
+  vanaf het huidige spoor, OK start hem. De rij toont het percentage. De TV-only code staat in
+  `davyflix/kotlin-tv/eu/dragowing/davyflix/aisubs/TvDutchAiSubtitles.kt` (eigen `srcDir` in het
+  DavyFlix-blok van `androidTvApp/build.gradle.kts`, omdat hij TV-spelerklassen gebruikt) en wordt
+  aangeroepen vanuit `TvPlayerScreen`.
+- Alle plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`; zet ze na een sync terug
+  als upstream ze verplaatst. Teksten zijn Nederlands en staan in `DutchAiSubtitles.kt`.
+
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.
