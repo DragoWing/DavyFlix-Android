@@ -213,6 +213,24 @@ niets. Code: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAutoSubtitles.kt
 (`DutchAutoSubtitlesEffect`), aangeroepen uit `PlayerOverlay` (telefoon) en via `TvDutchAutoSubtitles`
 in `TvDutchAiSubtitles.kt` uit `TvPlayerScreen` (TV), gemarkeerd met `// DavyFlix:`.
 
+## Ondertitels op het detailscherm
+
+De catalogus kent alleen de sporen die de server in het bestand heeft gezien. Een stream die pas bij
+het afspelen wordt bekeken, of een ondertitel die de server downloadde (OpenSubtitles, het automatische
+Nederlandse zoeken), ontbrak daardoor in de pop-up ONDERTITELS op de pagina van een film of aflevering.
+`davyflix/kotlin/eu/dragowing/davyflix/aisubs/DetailSubtitles.kt` voegt onder Automatisch en Uit toe:
+
+- elke ondertitel die de server voor het bestand bewaart (`GET /subtitles/{media_file_id}`), opnieuw
+  geladen zodra `DutchAutoSubtitles.prefetch` klaar is;
+- als de catalogus geen sporen heeft: elk spoor dat de speler eerder in deze app-sessie voor het
+  bestand toonde (ingebouwd, extern, gedownload), bijgehouden door `DutchAutoSubtitlesEffect`.
+
+Kies je zo'n rij, dan start het afspelen op Automatisch en onthoudt de app de keuze per bestand; de
+speler zet dat spoor aan zodra het geladen is (hooguit 30 seconden wachten). Kies je Uit op de pagina,
+dan zet de speler ook geen automatische Nederlandse ondertitels aan. Plekken (gemarkeerd met
+`// DavyFlix:`): `SubtitlePickerSheet` in `MediaSelectors.kt`, `MovieDetailContent` en
+`SeriesDetailContent` (telefoon), `TvPlaybackActionSelectors` in `TvPlaybackSelectorRow.kt` (TV).
+
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.

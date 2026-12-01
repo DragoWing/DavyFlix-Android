@@ -229,10 +229,18 @@ fun SeriesDetailContent(
                             interactive = audioTracks.size > 1,
                         )
                         PlaybackSelectorDivider()
+                        // DavyFlix: subtitles the catalog does not list (davyflix/.../aisubs/DetailSubtitles.kt).
+                        eu.dragowing.davyflix.aisubs.DetailSubtitlesEffect(selectedVersion?.fileId)
+                        val davyFlixSubtitleRows = eu.dragowing.davyflix.aisubs.DetailSubtitles.rows(selectedVersion?.fileId, subtitleTracks)
+                        val davyFlixSubtitlePick = eu.dragowing.davyflix.aisubs.DetailSubtitles.pick(selectedVersion?.fileId)
                         TrackSelectorRow(
                             icon = Icons.Outlined.ClosedCaption,
                             label = stringResource(CommonR.string.detail_subtitles),
-                            value = if (subtitleTracks.isEmpty()) {
+                            value = if (davyFlixSubtitlePick != null) {
+                                davyFlixSubtitlePick.title
+                            } else if (subtitleTracks.isEmpty() && davyFlixSubtitleRows.isNotEmpty()) {
+                                stringResource(CommonR.string.detail_auto)
+                            } else if (subtitleTracks.isEmpty()) {
                                 stringResource(CommonR.string.detail_trackUnavailable)
                             } else formatSubtitleValueLabel(
                                 resources,
@@ -243,7 +251,7 @@ fun SeriesDetailContent(
                                     loadedSelectedEpisodeDetail.effectiveSubtitleMode.equals("off", ignoreCase = true),
                             ),
                             onClick = { showSubtitlePicker = true },
-                            interactive = subtitleTracks.size > 1,
+                            interactive = subtitleTracks.size > 1 || davyFlixSubtitleRows.isNotEmpty(),
                         )
                     }
                 }
@@ -595,6 +603,7 @@ fun SeriesDetailContent(
                 selectedIndex = selectedSubtitleIndex,
                 onSelect = { onSubtitleSelected(it); showSubtitlePicker = false },
                 onDismiss = { showSubtitlePicker = false },
+                fileId = version?.fileId,
             )
         }
     }

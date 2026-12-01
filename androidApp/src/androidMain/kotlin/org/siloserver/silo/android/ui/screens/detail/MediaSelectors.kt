@@ -370,16 +370,26 @@ fun SubtitlePickerSheet(
     selectedIndex: Int?,
     onSelect: (Int?) -> Unit,
     onDismiss: () -> Unit,
+    // DavyFlix: the file, for subtitles the catalog does not list (davyflix/.../aisubs/DetailSubtitles.kt).
+    fileId: Int? = null,
 ) {
     val resources = localizedResources()
+    // DavyFlix: rows for downloaded subtitles and tracks the player loaded earlier.
+    eu.dragowing.davyflix.aisubs.DetailSubtitlesEffect(fileId)
+    val davyFlixRows = eu.dragowing.davyflix.aisubs.DetailSubtitles.rows(fileId, tracks)
+    val davyFlixPick = eu.dragowing.davyflix.aisubs.DetailSubtitles.pick(fileId)
+    val upstreamSelect: (Int?) -> Unit = { index ->
+        eu.dragowing.davyflix.aisubs.DetailSubtitles.chooseUpstream(fileId, index)
+        onSelect(index)
+    }
     PickerSheetScaffold(title = stringResource(CommonR.string.detail_picker_selectSubtitles), onDismiss = onDismiss) {
         item {
             PickerItem(
                 title = stringResource(CommonR.string.detail_auto),
                 subtitle = stringResource(CommonR.string.detail_picker_fileDefaultTrack),
                 badges = emptyList(),
-                isSelected = selectedIndex == null,
-                onClick = { onSelect(null) },
+                isSelected = selectedIndex == null && davyFlixPick == null,
+                onClick = { upstreamSelect(null) },
             )
             HorizontalDivider(color = DarkOutline)
         }
@@ -391,9 +401,9 @@ fun SubtitlePickerSheet(
                 subtitle = stringResource(CommonR.string.detail_picker_noSubtitles),
                 badges = emptyList(),
                 isSelected = selectedIndex == -1,
-                onClick = { onSelect(-1) },
+                onClick = { upstreamSelect(-1) },
             )
-            if (tracks.isNotEmpty()) {
+            if (tracks.isNotEmpty() || davyFlixRows.isNotEmpty()) {
                 HorizontalDivider(color = DarkOutline)
             }
         }
@@ -409,11 +419,28 @@ fun SubtitlePickerSheet(
                     formatSubtitleSubtitle(resources, track)
                 },
                 badges = buildSubtitleBadges(resources, track),
-                isSelected = index == selectedIndex,
+                isSelected = index == selectedIndex && davyFlixPick == null,
                 enabled = !unplayable,
-                onClick = { onSelect(index) },
+                onClick = { upstreamSelect(index) },
             )
-            if (index < tracks.lastIndex) {
+            if (index < tracks.lastIndex || davyFlixRows.isNotEmpty()) {
+                HorizontalDivider(color = DarkOutline)
+            }
+        }
+
+        // DavyFlix: a pick here starts on Auto; the player then switches this track on.
+        itemsIndexed(davyFlixRows, key = { _, row -> row.key }) { index, row ->
+            PickerItem(
+                title = row.title,
+                subtitle = row.detail,
+                badges = emptyList(),
+                isSelected = davyFlixPick?.key == row.key,
+                onClick = {
+                    onSelect(null)
+                    if (fileId != null) eu.dragowing.davyflix.aisubs.DetailSubtitles.choose(fileId, row)
+                },
+            )
+            if (index < davyFlixRows.lastIndex) {
                 HorizontalDivider(color = DarkOutline)
             }
         }
