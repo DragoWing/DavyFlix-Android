@@ -208,6 +208,8 @@ fun ItemDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     DetailThemeMusic(koinInject<ThemeMusicService>(), rememberDetailThemes(state))
+    // DavyFlix: download Dutch subtitles before playback (davyflix/.../aisubs/DutchAutoSubtitles.kt).
+    eu.dragowing.davyflix.aisubs.DutchSubtitlePrefetchEffect(state.selectedEpisodeDetail ?: state.detail)
     val shuffleLauncher = org.siloserver.silo.android.ui.screens.shuffle.rememberShuffleLauncher(onShuffleStarted)
     val seriesRedirect = remember(state.detail, allowSeriesRedirect) {
         state.detail?.takeIf { allowSeriesRedirect }?.let(::seriesDetailRedirect)

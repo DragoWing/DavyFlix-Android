@@ -4,15 +4,18 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.siloserver.silo.model.playback.SubtitleIdentity
 import org.siloserver.silo.tv.ui.screens.player.AiJobPhase
 import org.siloserver.silo.tv.ui.screens.player.AiTranslateUiState
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerViewModel
+import org.siloserver.silo.tv.ui.screens.player.TvSubtitleRefreshSource
 
 /**
  * The TV player's side of [DutchAiSubtitles] (TV app only; see the DavyFlix
@@ -129,6 +132,7 @@ fun TvDutchAutoSubtitles(viewModel: TvPlayerViewModel, state: TvPlayerViewModel.
         is SubtitleIdentity.ServerBurnIn -> identity.serverIndex
         else -> null
     }
+    val scope = rememberCoroutineScope()
     DutchAutoSubtitlesEffect(
         mediaFileId = state.mediaFileId,
         sessionId = state.sessionId,
@@ -137,5 +141,8 @@ fun TvDutchAutoSubtitles(viewModel: TvPlayerViewModel, state: TvPlayerViewModel.
         selectedServerIndex = selected,
         onSelect = viewModel::selectSubtitleOption,
         onDownload = viewModel::downloadSubtitle,
+        onStored = { subtitleId ->
+            scope.launch { viewModel.refreshSubtitles(subtitleId, TvSubtitleRefreshSource.Download) }
+        },
     )
 }

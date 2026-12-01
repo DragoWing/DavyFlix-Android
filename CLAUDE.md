@@ -198,7 +198,13 @@ van een film of aflevering zelf Nederlandse ondertitels, zonder knoppen:
    dan niet-SDH, dan meeste downloads) en downloadt dat via de bestaande downloadroute van de
    speler, die het spoor laadt en aanzet.
 
-Het zoeken start direct bij het openen van de speler, parallel aan het opstarten, en de controle op
+Het begint al vóór het afspelen: opent iemand de pagina van een film of aflevering (TV: bij een serie
+de volgende aflevering), dan zoekt `DutchSubtitlePrefetchEffect` op de achtergrond en laat de server het
+beste resultaat al downloaden (`DutchAutoSubtitles.prefetch`, eerst `GET /subtitles/{id}` voor een eerder
+gedownload Nederlands spoor; één keer per bestand per app-proces; bestand = laatst gespeelde versie, anders
+de eerste). De speler vindt het dan als bestaand spoor; is de download nog bezig, dan wacht de speler erop,
+laadt de sporenlijst opnieuw en zet hem aan. Aangeroepen uit `ItemDetailScreen` (telefoon) en
+`TvItemDetailScreen` (TV), gemarkeerd met `// DavyFlix:`. Zonder zo'n paginabezoek start het zoeken direct bij het openen van de speler, parallel aan het opstarten, en de controle op
 een bestaand spoor gebeurt zodra de sessie en de sporenlijst er zijn (hooguit 1 seconde wachten op
 de lijst). Dit gebeurt één keer per bestand per spelerscherm; zet iemand daarna de ondertitels uit,
 dan blijven ze uit. Een gedownloade ondertitel blijft op de server staan, dus de volgende keer is
