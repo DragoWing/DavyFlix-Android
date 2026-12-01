@@ -5,8 +5,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.context.GlobalContext
 import org.siloserver.silo.model.playback.PlayerSubtitleInfo
 import org.siloserver.silo.model.subtitles.SubtitleResult
@@ -25,12 +26,16 @@ import org.siloserver.silo.repository.SubtitlesRepository
  *    background and the best Dutch result is downloaded. The player's own
  *    download path then adds it to the player and selects it.
  *
- * It runs once per media file per player screen, so a viewer who switches the
- * subtitles off afterwards keeps them off.
+ * The search starts at once, while the player is still starting, so a result
+ * is usually ready when the session is. It runs once per media file per player
+ * screen, so a viewer who switches the subtitles off afterwards keeps them off.
  */
 object DutchAutoSubtitles {
-    /** Wait after the session starts, so the track list and the player's own auto-select settle first. */
-    const val SETTLE_MS = 2_500L
+    /**
+     * Longest wait, once the session is there, for the track list to arrive.
+     * The check runs as soon as the list is there, so usually there is no wait.
+     */
+    const val TRACKS_WAIT_MS = 1_000L
 
     /**
      * The best Dutch search result: the highest match score (the server scores
@@ -85,13 +90,19 @@ fun DutchAutoSubtitlesEffect(
     LaunchedEffect(mediaFileId, wantsDutch) {
         val fileId = mediaFileId ?: return@LaunchedEffect
         if (!wantsDutch) return@LaunchedEffect
-        // Offline playback has no session and nothing to search.
+        // Search right away, in parallel with the player starting up. A file
+        // that already has a Dutch track discards the result.
+        val search = async { DutchAutoSubtitles.best(DutchAutoSubtitles.search(fileId)) }
+        // Offline playback has no session, so nothing gets loaded.
         snapshotFlow { latestSession }.first { it != null }
-        delay(DutchAutoSubtitles.SETTLE_MS)
+        withTimeoutOrNull(DutchAutoSubtitles.TRACKS_WAIT_MS) {
+            snapshotFlow { latestTracks }.first { it.isNotEmpty() }
+        }
 
         val playable = latestTracks.filterNot { it.unplayable }
         val dutch = playable.filter { DutchAiSubtitles.isDutch(it.language) }
         if (dutch.isNotEmpty()) {
+            search.cancel()
             val selected = latestSelected
             if (selected == null || dutch.none { it.index == selected }) {
                 // Full tracks before forced ones, which only cover foreign lines.
@@ -99,7 +110,7 @@ fun DutchAutoSubtitlesEffect(
             }
             return@LaunchedEffect
         }
-        val result = DutchAutoSubtitles.best(DutchAutoSubtitles.search(fileId)) ?: return@LaunchedEffect
+        val result = search.await() ?: return@LaunchedEffect
         // A Dutch track may have appeared while the search ran (another device, the AI button).
         if (latestTracks.any { !it.unplayable && DutchAiSubtitles.isDutch(it.language) }) return@LaunchedEffect
         latestDownload(result)
