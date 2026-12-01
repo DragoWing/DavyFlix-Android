@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
+import org.siloserver.silo.model.playback.PlayerSubtitleInfo
 import org.siloserver.silo.tv.ui.screens.player.AiJobPhase
 import org.siloserver.silo.tv.ui.screens.player.AiTranslateUiState
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerViewModel
@@ -24,24 +25,28 @@ object TvDutchAiSubtitles {
     /** The request for this file, or null when the server can't make Dutch subtitles for it. */
     fun plan(state: TvPlayerViewModel.UiState, ai: AiTranslateUiState): DutchAiSubtitles.Plan? {
         if (state.mediaFileId == null) return null
-        val audio = (state.audioTracks.firstOrNull { it.isSelected } ?: state.audioTracks.firstOrNull())
-            ?.let { DutchAiSubtitles.Source(it.index, it.language) }
+        val playable = state.subtitleUrls.filterNot { it.unplayable }
+        fun source(track: PlayerSubtitleInfo) =
+            DutchAiSubtitles.Source(track.index, track.language, forced = track.forced == true)
         return DutchAiSubtitles.plan(
             translateEnabled = ai.status.enabled,
             transcribeEnabled = ai.status.transcribeEnabled,
-            audio = audio,
-            subtitleSources = state.subtitleUrls.filter { isTranslatableSource(it) }
-                .map { DutchAiSubtitles.Source(it.index, it.language) },
+            subtitles = playable.map(::source),
+            translatable = playable.filter { isTranslatableSource(it) }.map(::source),
+            // Selected audio counts as the default, as in the AI dialog.
+            audio = state.audioTracks.map {
+                DutchAiSubtitles.Source(it.index, it.language, isDefault = it.isSelected)
+            },
         )
     }
 
     /** The HUD row's text, with progress while a job runs; null hides the row. */
     fun label(state: TvPlayerViewModel.UiState, ai: AiTranslateUiState): String? {
-        if (plan(state, ai) == null) return null
+        val plan = plan(state, ai) ?: return null
         return when (val phase = ai.phase) {
             AiJobPhase.Submitting -> DutchAiSubtitles.STARTING_LABEL
             is AiJobPhase.Running -> DutchAiSubtitles.progressLabel(phase.progress, null)
-            else -> DutchAiSubtitles.BUTTON_LABEL
+            else -> DutchAiSubtitles.buttonLabel(plan)
         }
     }
 
@@ -50,8 +55,13 @@ object TvDutchAiSubtitles {
      * completion counter to compare against, or null when nothing started.
      */
     fun start(viewModel: TvPlayerViewModel, state: TvPlayerViewModel.UiState, ai: AiTranslateUiState): Int? {
-        if (ai.phase is AiJobPhase.Submitting || ai.phase is AiJobPhase.Running) return null
         val plan = plan(state, ai) ?: return null
+        if (plan.kind == DutchAiSubtitles.KIND_EXISTING) {
+            // A Dutch track already exists (or the server made one earlier): select it.
+            viewModel.selectSubtitleOption(plan.sourceIndex)
+            return null
+        }
+        if (ai.phase is AiJobPhase.Submitting || ai.phase is AiJobPhase.Running) return null
         if (ai.phase is AiJobPhase.Failed) viewModel.clearAiTranslateError()
         viewModel.submitAiTranslate(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage)
         return ai.completedNonce
