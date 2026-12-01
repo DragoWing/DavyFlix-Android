@@ -352,6 +352,7 @@ fun PlayerOverlay(
             if (position >= 0) onSelectSubtitle(position)
         },
         onDownload = viewModel::downloadSubtitle,
+        onStored = { subtitleId -> viewModel.refreshSubtitles(autoSelectSubtitleId = subtitleId) },
     )
     // DavyFlix: a background download leaves the search sheet's "done" flag set; clear it.
     LaunchedEffect(subtitleTools.downloadCompleted, subtitleSearchVisible) {

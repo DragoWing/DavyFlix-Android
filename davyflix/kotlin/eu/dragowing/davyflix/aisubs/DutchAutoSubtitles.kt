@@ -5,13 +5,22 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.delay
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.context.GlobalContext
+import org.siloserver.silo.model.catalog.ItemDetail
 import org.siloserver.silo.model.playback.PlayerSubtitleInfo
+import org.siloserver.silo.model.subtitles.SubtitleDownloadRequest
 import org.siloserver.silo.model.subtitles.SubtitleResult
 import org.siloserver.silo.model.subtitles.SubtitleSearchRequest
 import org.siloserver.silo.network.ApiResult
+import org.siloserver.silo.repository.ProfileRepository
 import org.siloserver.silo.repository.SubtitlesRepository
 
 /**
@@ -25,12 +34,18 @@ import org.siloserver.silo.repository.SubtitlesRepository
  *    background and the best Dutch result is downloaded. The player's own
  *    download path then adds it to the player and selects it.
  *
- * It runs once per media file per player screen, so a viewer who switches the
- * subtitles off afterwards keeps them off.
+ * The work starts before playback: opening a film or episode page already
+ * downloads the best Dutch subtitle to the server ([prefetch]), so the player
+ * finds it as an existing track. Without that, the search starts at once,
+ * while the player is still starting. It runs once per media file per player
+ * screen, so a viewer who switches the subtitles off afterwards keeps them off.
  */
 object DutchAutoSubtitles {
-    /** Wait after the session starts, so the track list and the player's own auto-select settle first. */
-    const val SETTLE_MS = 2_500L
+    /**
+     * Longest wait, once the session is there, for the track list to arrive.
+     * The check runs as soon as the list is there, so usually there is no wait.
+     */
+    const val TRACKS_WAIT_MS = 1_000L
 
     /**
      * The best Dutch search result: the highest match score (the server scores
@@ -47,9 +62,52 @@ object DutchAutoSubtitles {
             )
             .firstOrNull()
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val prefetches = ConcurrentHashMap<Int, Deferred<Int?>>()
+
+    private fun repository(): SubtitlesRepository? =
+        runCatching { GlobalContext.get().getOrNull<SubtitlesRepository>() }.getOrNull()
+
+    /**
+     * Makes sure the server holds a Dutch subtitle for [mediaFileId]: one it
+     * downloaded earlier, else the [best] search result, downloaded now. The
+     * result is the stored subtitle's id, or null. Runs once per file per app
+     * process; a later call gets the same job.
+     */
+    fun prefetch(mediaFileId: Int): Deferred<Int?> =
+        prefetches.computeIfAbsent(mediaFileId) { fileId ->
+            scope.async {
+                runCatching {
+                    val repository = repository() ?: return@runCatching null
+                    val stored = (repository.list(fileId) as? ApiResult.Success)?.data?.subtitles.orEmpty()
+                    stored.firstOrNull { DutchAiSubtitles.isDutch(it.language) }?.let { return@runCatching it.id }
+                    val best = best(search(fileId)) ?: return@runCatching null
+                    val request = SubtitleDownloadRequest(
+                        mediaFileId = fileId,
+                        provider = best.provider,
+                        subtitleId = best.id,
+                        language = best.language,
+                        releaseName = best.releaseName,
+                        format = best.format,
+                        score = best.score,
+                        hearingImpaired = best.hearingImpaired,
+                    )
+                    (repository.download(request) as? ApiResult.Success)?.data?.subtitle?.id
+                }.getOrNull()
+            }
+        }
+
+    /** The [prefetch] job for [mediaFileId], when a page started one. */
+    fun prefetched(mediaFileId: Int): Deferred<Int?>? = prefetches[mediaFileId]
+
+    /** The active profile's subtitle language, for pages whose detail carries none. */
+    suspend fun profileSubtitleLanguage(): String? =
+        runCatching { GlobalContext.get().getOrNull<ProfileRepository>()?.getActiveProfile()?.subtitleLanguage }
+            .getOrNull()
+
     /** Searches the server's subtitle providers for Dutch subtitles for [mediaFileId]. */
     suspend fun search(mediaFileId: Int): List<SubtitleResult> {
-        val repository = runCatching { GlobalContext.get().getOrNull<SubtitlesRepository>() }.getOrNull() ?: return emptyList()
+        val repository = repository() ?: return emptyList()
         val request = SubtitleSearchRequest(mediaFileId = mediaFileId, languages = listOf(DutchAiSubtitles.LANGUAGE))
         return when (val r = repository.search(request)) {
             is ApiResult.Success -> r.data.results
@@ -63,7 +121,8 @@ object DutchAutoSubtitles {
  * subtitle rows; [selectedServerIndex] is the server index of the track that
  * is on (null when off or unknown); [onSelect] switches a row on by its server
  * index; [onDownload] hands a search result to the player's download path,
- * which loads and selects it.
+ * which loads and selects it; [onStored] reloads the track list and selects
+ * the subtitle the server stored with that id (from a page's [DutchAutoSubtitles.prefetch]).
  */
 @Composable
 fun DutchAutoSubtitlesEffect(
@@ -74,24 +133,36 @@ fun DutchAutoSubtitlesEffect(
     selectedServerIndex: Int?,
     onSelect: (Int) -> Unit,
     onDownload: (SubtitleResult) -> Unit,
+    onStored: (Int) -> Unit,
 ) {
     val latestSession by rememberUpdatedState(sessionId)
     val latestTracks by rememberUpdatedState(tracks)
     val latestSelected by rememberUpdatedState(selectedServerIndex)
     val latestSelect by rememberUpdatedState(onSelect)
     val latestDownload by rememberUpdatedState(onDownload)
+    val latestStored by rememberUpdatedState(onStored)
     val wantsDutch = DutchAiSubtitles.isDutch(preferredLanguage)
 
     LaunchedEffect(mediaFileId, wantsDutch) {
         val fileId = mediaFileId ?: return@LaunchedEffect
         if (!wantsDutch) return@LaunchedEffect
-        // Offline playback has no session and nothing to search.
+        // Search right away, in parallel with the player starting up. A file
+        // that already has a Dutch track discards the result.
+        // A page that opened this title may already be downloading one.
+        val prefetch = DutchAutoSubtitles.prefetched(fileId)
+        val search = async {
+            if (prefetch != null) null else DutchAutoSubtitles.best(DutchAutoSubtitles.search(fileId))
+        }
+        // Offline playback has no session, so nothing gets loaded.
         snapshotFlow { latestSession }.first { it != null }
-        delay(DutchAutoSubtitles.SETTLE_MS)
+        withTimeoutOrNull(DutchAutoSubtitles.TRACKS_WAIT_MS) {
+            snapshotFlow { latestTracks }.first { it.isNotEmpty() }
+        }
 
         val playable = latestTracks.filterNot { it.unplayable }
         val dutch = playable.filter { DutchAiSubtitles.isDutch(it.language) }
         if (dutch.isNotEmpty()) {
+            search.cancel()
             val selected = latestSelected
             if (selected == null || dutch.none { it.index == selected }) {
                 // Full tracks before forced ones, which only cover foreign lines.
@@ -99,9 +170,36 @@ fun DutchAutoSubtitlesEffect(
             }
             return@LaunchedEffect
         }
-        val result = DutchAutoSubtitles.best(DutchAutoSubtitles.search(fileId)) ?: return@LaunchedEffect
+        if (prefetch != null) {
+            val storedId = prefetch.await() ?: return@LaunchedEffect
+            if (latestTracks.any { !it.unplayable && DutchAiSubtitles.isDutch(it.language) }) return@LaunchedEffect
+            latestStored(storedId)
+            return@LaunchedEffect
+        }
+        val result = search.await() ?: return@LaunchedEffect
         // A Dutch track may have appeared while the search ran (another device, the AI button).
         if (latestTracks.any { !it.unplayable && DutchAiSubtitles.isDutch(it.language) }) return@LaunchedEffect
         latestDownload(result)
+    }
+}
+
+/**
+ * Starts [DutchAutoSubtitles.prefetch] as soon as a film or episode page shows
+ * [detail], when the profile's subtitle language is Dutch and the file has no
+ * Dutch track. The file is the one last played, else the first version.
+ */
+@Composable
+fun DutchSubtitlePrefetchEffect(detail: ItemDetail?) {
+    val target = detail?.takeIf { it.type == "movie" || it.type == "episode" }
+    val version = target?.let { d ->
+        d.versions.firstOrNull { it.fileId == d.userData?.lastFileId } ?: d.versions.firstOrNull()
+    }
+    val fileId = version?.fileId
+    val hasDutch = version?.subtitleTracks.orEmpty().any { DutchAiSubtitles.isDutch(it.language) }
+    val detailLanguage = target?.effectiveSubtitleLanguage?.takeIf { it.isNotBlank() }
+    LaunchedEffect(fileId, hasDutch, detailLanguage) {
+        if (fileId == null || hasDutch) return@LaunchedEffect
+        val language = detailLanguage ?: DutchAutoSubtitles.profileSubtitleLanguage()
+        if (DutchAiSubtitles.isDutch(language)) DutchAutoSubtitles.prefetch(fileId)
     }
 }
