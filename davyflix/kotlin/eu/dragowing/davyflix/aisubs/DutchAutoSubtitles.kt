@@ -30,7 +30,7 @@ import org.siloserver.silo.repository.SubtitlesRepository
  */
 object DutchAutoSubtitles {
     /** Wait after the session starts, so the track list and the player's own auto-select settle first. */
-    private const val SETTLE_MS = 2_500L
+    const val SETTLE_MS = 2_500L
 
     /**
      * The best Dutch search result: the highest match score (the server scores
@@ -87,7 +87,7 @@ fun DutchAutoSubtitlesEffect(
         if (!wantsDutch) return@LaunchedEffect
         // Offline playback has no session and nothing to search.
         snapshotFlow { latestSession }.first { it != null }
-        delay(SETTLE_MS)
+        delay(DutchAutoSubtitles.SETTLE_MS)
 
         val playable = latestTracks.filterNot { it.unplayable }
         val dutch = playable.filter { DutchAiSubtitles.isDutch(it.language) }
