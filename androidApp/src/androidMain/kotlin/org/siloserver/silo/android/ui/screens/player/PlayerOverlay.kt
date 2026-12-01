@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import eu.dragowing.davyflix.aisubs.DutchAiSubtitleProgressCard
 import eu.dragowing.davyflix.aisubs.DutchAiSubtitles
+import eu.dragowing.davyflix.aisubs.DutchAutoSubtitlesEffect
 import org.siloserver.silo.common.ui.LanguageNames
 import org.siloserver.silo.common.player.allowsAudioDelay
 import org.siloserver.silo.common.player.video.markerSkipTarget
@@ -336,6 +337,25 @@ fun PlayerOverlay(
                 DutchAiSubtitles.Source(i, track.language, isDefault = track.isDefault)
             },
         )
+    }
+    // DavyFlix: Dutch subtitles on by themselves when the profile prefers Dutch
+    // (davyflix/.../aisubs/DutchAutoSubtitles.kt): an existing Dutch track, or
+    // the best "Ondertitels zoeken" result downloaded and selected.
+    DutchAutoSubtitlesEffect(
+        mediaFileId = state.mediaFileId,
+        sessionId = state.sessionId,
+        preferredLanguage = state.preferredTextLanguage,
+        tracks = state.subtitleTracks,
+        selectedServerIndex = state.subtitleTracks.getOrNull(state.selectedSubtitleIndex)?.index,
+        onSelect = { serverIndex ->
+            val position = state.subtitleTracks.indexOfFirst { it.index == serverIndex }
+            if (position >= 0) onSelectSubtitle(position)
+        },
+        onDownload = viewModel::downloadSubtitle,
+    )
+    // DavyFlix: a background download leaves the search sheet's "done" flag set; clear it.
+    LaunchedEffect(subtitleTools.downloadCompleted, subtitleSearchVisible) {
+        if (subtitleTools.downloadCompleted && !subtitleSearchVisible) viewModel.onSearchSheetClosed()
     }
     val davyFlixDutchAiPhase = when {
         !davyFlixDutchAiRequested || aiTranslateVisible -> null
