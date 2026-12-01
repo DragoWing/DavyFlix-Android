@@ -198,8 +198,11 @@ van een film of aflevering zelf Nederlandse ondertitels, zonder knoppen:
    dan niet-SDH, dan meeste downloads) en downloadt dat via de bestaande downloadroute van de
    speler, die het spoor laadt en aanzet.
 
-Dit gebeurt één keer per bestand per spelerscherm, ongeveer 2,5 seconden nadat de sessie er is; zet
-iemand daarna de ondertitels uit, dan blijven ze uit. Zonder providers of zonder resultaat gebeurt er
+Het zoeken start direct bij het openen van de speler, parallel aan het opstarten, en de controle op
+een bestaand spoor gebeurt zodra de sessie en de sporenlijst er zijn (hooguit 1 seconde wachten op
+de lijst). Dit gebeurt één keer per bestand per spelerscherm; zet iemand daarna de ondertitels uit,
+dan blijven ze uit. Een gedownloade ondertitel blijft op de server staan, dus de volgende keer is
+het stap 1 en staat hij meteen aan. Zonder providers of zonder resultaat gebeurt er
 niets. Code: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAutoSubtitles.kt`
 (`DutchAutoSubtitlesEffect`), aangeroepen uit `PlayerOverlay` (telefoon) en via `TvDutchAutoSubtitles`
 in `TvDutchAiSubtitles.kt` uit `TvPlayerScreen` (TV), gemarkeerd met `// DavyFlix:`.
