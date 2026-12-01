@@ -65,13 +65,15 @@ object DetailSubtitles {
         val fileId = mediaFileId ?: return emptyList()
         val rows = mutableListOf<Row>()
         val fromPlayer = seen[fileId].orEmpty().filter { catalogTracks.isEmpty() || it.downloadId != null }
+        val providers = stored[fileId].orEmpty().associate { it.id to it.provider }
         fromPlayer.forEach { track ->
             rows += Row(
                 key = "player-${track.downloadId ?: track.index}",
                 title = languageTitle(track.language),
                 detail = listOfNotNull(
                     (track.catalogLabel ?: track.label)?.takeIf { it.isNotBlank() },
-                    sourceLabel(track.source, track.downloadId != null),
+                    track.downloadId?.let { id -> providers[id]?.let(::downloadedLabel) }
+                        ?: sourceLabel(track.source, track.downloadId != null),
                 ).distinct().joinToString(" · "),
                 language = track.language,
                 label = track.catalogLabel ?: track.label,
@@ -85,7 +87,7 @@ object DetailSubtitles {
                 title = languageTitle(subtitle.language),
                 detail = listOfNotNull(
                     subtitle.releaseName.takeIf { it.isNotBlank() },
-                    "Gedownload (${subtitle.provider})",
+                    downloadedLabel(subtitle.provider),
                 ).joinToString(" · "),
                 language = subtitle.language,
                 label = subtitle.releaseName,
@@ -132,6 +134,21 @@ object DetailSubtitles {
         val name = runCatching { LanguageNames.displayName(code) }.getOrNull()
         return name?.takeIf { it.isNotBlank() } ?: code?.takeIf { it.isNotBlank() } ?: "Onbekende taal"
     }
+
+    /** "OpenSubtitles" and the other providers by their own name, as the server's key is lower case. */
+    fun providerName(provider: String?): String? = when (provider?.trim()?.lowercase()?.replace("_", "")?.replace("-", "")) {
+        null, "" -> null
+        "opensubtitles", "opensubtitlescom", "opensubtitlesorg" -> "OpenSubtitles"
+        "subdl" -> "SubDL"
+        "subsource" -> "SubSource"
+        "podnapisi" -> "Podnapisi"
+        "addic7ed" -> "Addic7ed"
+        "ai", "aitranslate", "gemini", "whisper" -> "AI-ondertiteling"
+        else -> provider?.trim()?.replaceFirstChar { it.uppercase() }
+    }
+
+    private fun downloadedLabel(provider: String?): String =
+        providerName(provider)?.let { "Gedownload van $it" } ?: "Gedownload"
 
     private fun sourceLabel(source: String?, downloaded: Boolean): String? = when {
         downloaded || source.equals("downloaded", ignoreCase = true) -> "Gedownload"
