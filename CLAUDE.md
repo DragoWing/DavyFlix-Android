@@ -153,10 +153,19 @@ De upstream-speler biedt dat als formulier; DavyFlix voegt er één knop
 "AI-ondertiteling genereren (Nederlands)" aan toe.
 
 - Keuze van het verzoek en de voortgangskaart: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAiSubtitles.kt`.
-  Eerst spraak: Nederlandse audio wordt alleen getranscribeerd (`transcribe`), andere audio
-  getranscribeerd en naar het Nederlands vertaald (`transcribe_translate`). Zonder transcriptie
-  vertaalt hij een bestaande tekstondertitel (`translate`), Engels eerst. Kan de server geen van
-  beide, dan verschijnt de knop niet.
+  Dezelfde route als de website (`web/src/player/components/davyflixAiSubtitles.ts` in de
+  server-fork), snelste eerst:
+  1. bestaat er al een Nederlands spoor (ook een eerder door de server gemaakte), dan zet de knop
+     dat aan ("Nederlandse ondertiteling aanzetten");
+  2. anders vertaalt de tekstprovider (Gemini) een bestaande tekstondertitel (`translate`),
+     embedded of extern (Stremio/AIOStreams): Engels eerst, volledige sporen vóór forced;
+  3. alleen zonder bruikbare ondertitel transcribeert Whisper de audio (Engelse audio eerst, dan
+     de standaard) en vertaalt het transcript (`transcribe_translate`).
+  Kan de server geen van drieën, dan verschijnt de knop niet. Taalcodes worden genormaliseerd
+  zoals op de website, zodat de server dezelfde job (zelfde bron, doeltaal en model) hergebruikt
+  en een al gemaakte ondertitel meteen teruggeeft. Wijzigt de website deze route, pas dan ook
+  `plan()` aan.
+- Voortgang: `SubtitlesRepository.pollJob` vraagt de job elke seconde op, de eerste keer direct.
 - Versturen, pollen en de klare ondertitel aanzetten doen de upstream view models
   (`PlayerViewModel.startAiJob`, `TvPlayerViewModel.submitAiTranslate`), zodat de Nederlandse
   ondertitel vanzelf aangaat zodra de server klaar is.

@@ -38,40 +38,89 @@ object DutchAiSubtitles {
     const val STARTING_LABEL = "AI-ondertiteling wordt gestart…"
     const val READY_LABEL = "Nederlandse AI-ondertiteling staat aan"
 
-    /** An audio track or subtitle track the server can use as source. */
-    data class Source(val index: Int, val language: String?)
+    const val SELECT_LABEL = "Nederlandse ondertiteling aanzetten"
 
-    /** The request for the server's AI job (`kind`, `source_index`, `source_language`, `target_language`). */
-    data class Plan(val kind: String, val sourceIndex: Int, val sourceLanguage: String, val targetLanguage: String)
+    /** The button's text when no job is running. */
+    fun buttonLabel(plan: Plan): String = if (plan.kind == KIND_EXISTING) SELECT_LABEL else BUTTON_LABEL
 
-    fun isDutch(code: String?): Boolean =
-        !code.isNullOrBlank() && LanguageNames.searchCode(code) == LANGUAGE
+    /** Plan kind for a Dutch track that already exists: select it, no job. */
+    const val KIND_EXISTING = "existing"
+
+    /** An audio or subtitle track. [index] is what the server and player know it by. */
+    data class Source(
+        val index: Int,
+        val language: String?,
+        val forced: Boolean = false,
+        val isDefault: Boolean = false,
+    )
 
     /**
-     * What to ask the server for, or null when it can't make Dutch subtitles
-     * for this file.
+     * What to do: [KIND_EXISTING] selects subtitle [sourceIndex]; otherwise the
+     * request for the server's AI job (`kind`, `source_index`, `source_language`,
+     * `target_language`).
+     */
+    data class Plan(val kind: String, val sourceIndex: Int, val sourceLanguage: String, val targetLanguage: String)
+
+    private val english = setOf("en", "eng")
+
+    /**
+     * A 2-letter code where one is known ("dut" → "nl", "nl-NL" → "nl"), the
+     * bare code otherwise, "" when blank. Mirrors the web's normalizeLanguageCode;
+     * unlike [LanguageNames.searchCode] an unknown code never becomes "en".
+     */
+    fun normalize(code: String?): String {
+        val base = code?.trim()?.lowercase()?.substringBefore('-')?.substringBefore('_').orEmpty()
+        if (base.isEmpty()) return ""
+        val mapped = LanguageNames.searchCode(base)
+        return if (mapped == "en" && base !in english) base else mapped
+    }
+
+    fun isDutch(code: String?): Boolean = normalize(code) == LANGUAGE
+
+    /**
+     * The same route as the website (DragoWing/DavyFlix,
+     * `web/src/player/components/davyflixAiSubtitles.ts`), fastest first:
      *
-     * 1. Speech first, as the web does with Whisper: Dutch audio is only
-     *    transcribed; other audio is transcribed and translated to Dutch.
-     * 2. Without transcription (or translation of a transcript), translate an
-     *    existing text subtitle, English first.
+     * 1. A Dutch track already exists (also one the server made earlier and
+     *    stored): select it.
+     * 2. Translate a text subtitle with the text model (Gemini): English
+     *    first, full tracks before forced ones. This takes seconds.
+     * 3. Only without any usable subtitle: transcribe the audio (Whisper),
+     *    English audio first, then the default track, and translate the
+     *    transcript to Dutch.
+     *
+     * [subtitles] is every playable track; [translatable] the ones the server
+     * can read as text. Returns null when the server can't make Dutch subtitles.
      */
     fun plan(
         translateEnabled: Boolean,
         transcribeEnabled: Boolean,
-        audio: Source?,
-        subtitleSources: List<Source>,
+        subtitles: List<Source>,
+        translatable: List<Source>,
+        audio: List<Source>,
     ): Plan? {
-        if (transcribeEnabled && audio != null) {
-            val language = audio.language.orEmpty()
-            if (isDutch(language)) return Plan("transcribe", audio.index, language, "")
-            if (translateEnabled) return Plan("transcribe_translate", audio.index, language, LANGUAGE)
+        subtitles.firstOrNull { isDutch(it.language) }?.let {
+            return Plan(KIND_EXISTING, it.index, LANGUAGE, LANGUAGE)
         }
         if (translateEnabled) {
-            val candidates = subtitleSources.filterNot { isDutch(it.language) }
-            val source = candidates.firstOrNull { LanguageNames.searchCode(it.language) == "en" && !it.language.isNullOrBlank() }
-                ?: candidates.firstOrNull()
-            if (source != null) return Plan("translate", source.index, source.language.orEmpty(), LANGUAGE)
+            val full = translatable.filterNot { it.forced }
+            val source = full.firstOrNull { normalize(it.language) == "en" }
+                ?: full.firstOrNull { normalize(it.language).isNotEmpty() }
+                ?: full.firstOrNull()
+            if (source != null) return Plan("translate", source.index, normalize(source.language), LANGUAGE)
+        }
+        if (transcribeEnabled && audio.isNotEmpty()) {
+            val track = audio.firstOrNull { normalize(it.language) == "en" }
+                ?: audio.firstOrNull { it.isDefault }
+                ?: audio.first()
+            val language = normalize(track.language)
+            val plain = !translateEnabled || language == LANGUAGE
+            return Plan(
+                if (plain) "transcribe" else "transcribe_translate",
+                track.index,
+                language,
+                if (plain) "" else LANGUAGE,
+            )
         }
         return null
     }
