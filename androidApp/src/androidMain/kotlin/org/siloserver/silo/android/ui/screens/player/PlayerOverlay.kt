@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import org.siloserver.silo.model.playback.PlayerSubtitleInfo
 import eu.dragowing.davyflix.aisubs.DutchAiSubtitleProgressCard
 import eu.dragowing.davyflix.aisubs.DutchAiSubtitles
 import org.siloserver.silo.common.ui.LanguageNames
@@ -325,15 +326,18 @@ fun PlayerOverlay(
     var davyFlixDutchAiRequested by remember { mutableStateOf(false) }
     val davyFlixDutchAiPlan = remember(subtitleTools.aiStatus, state.audioTracks, state.selectedAudioIndex, state.subtitleTracks) {
         val status = subtitleTools.aiStatus
-        val audio = state.audioTracks.getOrNull(state.selectedAudioIndex)
-            ?.let { DutchAiSubtitles.Source(state.selectedAudioIndex, it.language) }
-            ?: state.audioTracks.firstOrNull()?.let { DutchAiSubtitles.Source(0, it.language) }
+        fun source(track: PlayerSubtitleInfo) =
+            DutchAiSubtitles.Source(track.index, track.language, forced = track.forced == true)
+        val playable = state.subtitleTracks.filterNot { it.unplayable }
         DutchAiSubtitles.plan(
             translateEnabled = status?.enabled == true,
             transcribeEnabled = status?.transcribeEnabled == true,
-            audio = audio,
-            subtitleSources = state.subtitleTracks.filter(::isTranslatableSource)
-                .map { DutchAiSubtitles.Source(it.index, it.language) },
+            subtitles = playable.map(::source),
+            translatable = playable.filter(::isTranslatableSource).map(::source),
+            // The server's audio source_index is the list position (web parity).
+            audio = state.audioTracks.mapIndexed { i, track ->
+                DutchAiSubtitles.Source(i, track.language, isDefault = track.isDefault)
+            },
         )
     }
     val davyFlixDutchAiPhase = when {
@@ -754,14 +758,18 @@ fun PlayerOverlay(
                 when (davyFlixDutchAiPhase) {
                     "starting" -> DutchAiSubtitles.STARTING_LABEL
                     "running" -> DutchAiSubtitles.progressLabel(subtitleTools.activeJob?.progress ?: 0.0, null)
-                    else -> DutchAiSubtitles.BUTTON_LABEL
+                    else -> DutchAiSubtitles.buttonLabel(davyFlixDutchAiPlan)
                 }
             } else {
                 null
             },
             onDavyFlixDutchAi = {
                 val plan = davyFlixDutchAiPlan
-                if (plan != null && davyFlixDutchAiPhase == null) {
+                if (plan?.kind == DutchAiSubtitles.KIND_EXISTING) {
+                    // A Dutch track already exists (or the server made one earlier): select it.
+                    val position = state.subtitleTracks.indexOfFirst { it.index == plan.sourceIndex }
+                    if (position >= 0) onSelectSubtitle(position)
+                } else if (plan != null && davyFlixDutchAiPhase == null) {
                     viewModel.onTranslateSheetClosed()
                     davyFlixDutchAiRequested = true
                     viewModel.startAiJob(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage)
