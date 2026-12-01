@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import eu.dragowing.davyflix.aisubs.DutchAiSubtitleProgressCard
+import eu.dragowing.davyflix.aisubs.DutchAiSubtitles
 import org.siloserver.silo.common.ui.LanguageNames
 import org.siloserver.silo.common.player.allowsAudioDelay
 import org.siloserver.silo.common.player.video.markerSkipTarget
@@ -316,6 +318,42 @@ fun PlayerOverlay(
     // Subtitle tooling needs a live server session (media_file_id + session
     // stream URLs); hidden for offline/local playback.
     val subtitleToolsAvailable = state.sessionId != null && state.mediaFileId != null
+
+    // DavyFlix: one-press Dutch AI subtitles (davyflix/.../aisubs/DutchAiSubtitles.kt).
+    // The view model sends, polls and auto-selects; this picks the request and
+    // keeps a progress card on screen until the Dutch track is on.
+    var davyFlixDutchAiRequested by remember { mutableStateOf(false) }
+    val davyFlixDutchAiPlan = remember(subtitleTools.aiStatus, state.audioTracks, state.selectedAudioIndex, state.subtitleTracks) {
+        val status = subtitleTools.aiStatus
+        val audio = state.audioTracks.getOrNull(state.selectedAudioIndex)
+            ?.let { DutchAiSubtitles.Source(state.selectedAudioIndex, it.language) }
+            ?: state.audioTracks.firstOrNull()?.let { DutchAiSubtitles.Source(0, it.language) }
+        DutchAiSubtitles.plan(
+            translateEnabled = status?.enabled == true,
+            transcribeEnabled = status?.transcribeEnabled == true,
+            audio = audio,
+            subtitleSources = state.subtitleTracks.filter(::isTranslatableSource)
+                .map { DutchAiSubtitles.Source(it.index, it.language) },
+        )
+    }
+    val davyFlixDutchAiPhase = when {
+        !davyFlixDutchAiRequested || aiTranslateVisible -> null
+        subtitleTools.translateSubmitting -> "starting"
+        subtitleTools.activeJob != null -> "running"
+        subtitleTools.jobJustCompleted -> "done"
+        subtitleTools.translateError != null -> "error"
+        else -> null
+    }
+    LaunchedEffect(davyFlixDutchAiPhase) {
+        when (davyFlixDutchAiPhase) {
+            "done", "error" -> {
+                kotlinx.coroutines.delay(if (davyFlixDutchAiPhase == "done") 4_000L else AI_FAILURE_NOTICE_MS)
+                davyFlixDutchAiRequested = false
+                viewModel.onTranslateSheetClosed()
+            }
+            null -> davyFlixDutchAiRequested = false
+        }
+    }
 
     val menuHandoff = remember { PlayerMenuHandoff() }
     // A menu that is not drawn (no plan, or Version in a party) must not hide the controls.
@@ -711,7 +749,44 @@ fun PlayerOverlay(
             onSyncSubtitle = viewModel::requestSubtitleSync,
             onResetTiming = viewModel::resetSubtitleTiming,
             tabletopPaneHeight = tabletopPaneHeight,
+            // DavyFlix: one-press Dutch AI subtitles.
+            davyFlixDutchAiLabel = if (subtitleToolsAvailable && davyFlixDutchAiPlan != null) {
+                when (davyFlixDutchAiPhase) {
+                    "starting" -> DutchAiSubtitles.STARTING_LABEL
+                    "running" -> DutchAiSubtitles.progressLabel(subtitleTools.activeJob?.progress ?: 0.0, null)
+                    else -> DutchAiSubtitles.BUTTON_LABEL
+                }
+            } else {
+                null
+            },
+            onDavyFlixDutchAi = {
+                val plan = davyFlixDutchAiPlan
+                if (plan != null && davyFlixDutchAiPhase == null) {
+                    viewModel.onTranslateSheetClosed()
+                    davyFlixDutchAiRequested = true
+                    viewModel.startAiJob(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage)
+                }
+            },
         )
+
+        // DavyFlix: progress of the Dutch AI subtitle while the menu is closed.
+        if (davyFlixDutchAiPhase != null && !tracksSheetVisible &&
+            !(davyFlixDutchAiPhase == "error" && aiFailureNotice != null)
+        ) {
+            val job = subtitleTools.activeJob
+            DutchAiSubtitleProgressCard(
+                progress = job?.progress,
+                message = job?.progressMessage,
+                // A failed job already shows the player's own notice.
+                error = if (davyFlixDutchAiPhase == "error") subtitleTools.translateError?.text(context) else null,
+                done = davyFlixDutchAiPhase == "done",
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(top = 72.dp, start = 16.dp, end = 16.dp)
+                    .zIndex(2f),
+            )
+        }
 
         if (subtitleSearchVisible) {
             SubtitleSearchSheet(
