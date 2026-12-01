@@ -87,6 +87,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
+import eu.dragowing.davyflix.aisubs.TvDutchAiSubtitleOverlay
+import eu.dragowing.davyflix.aisubs.TvDutchAiSubtitles
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -420,6 +422,8 @@ fun TvPlayerScreen(
     val dolbyVisionSwitchInFlight by viewModel.dolbyVisionSwitchInFlight.collectAsState()
     val subtitleSearch by viewModel.subtitleSearch.collectAsState()
     val aiTranslate by viewModel.aiTranslate.collectAsState()
+    // DavyFlix: completion counter when "AI-ondertiteling genereren (Nederlands)" was pressed; null when idle.
+    var davyFlixDutchAiNonce by remember { mutableStateOf<Int?>(null) }
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestOnExit by rememberUpdatedState(onExit)
     val context = LocalContext.current
@@ -2614,6 +2618,12 @@ fun TvPlayerScreen(
                             } else {
                                 null
                             },
+                            // DavyFlix: one-press Dutch AI subtitles (davyflix/kotlin-tv/.../aisubs).
+                            davyFlixDutchAiLabel = TvDutchAiSubtitles.label(state, aiTranslate),
+                            onDavyFlixDutchAi = {
+                                viewModel.closeHUD()
+                                TvDutchAiSubtitles.start(viewModel, state, aiTranslate)?.let { davyFlixDutchAiNonce = it }
+                            },
                             hdrEnabled = hdrEnabled,
                             onHdrEnabledChanged = viewModel::onSetHdrEnabled,
                             dolbyVisionEnabled = dolbyVisionEnabled,
@@ -2835,6 +2845,16 @@ fun TvPlayerScreen(
                 exit = stopPlaybackAndExit,
             )
         }
+        // DavyFlix: progress card for the Dutch AI subtitle.
+        TvDutchAiSubtitleOverlay(
+            ai = aiTranslate,
+            startNonce = davyFlixDutchAiNonce,
+            visible = !isInPictureInPictureMode && !state.hudOpen && !state.showAiTranslateDialog,
+            onFinished = { failed ->
+                davyFlixDutchAiNonce = null
+                if (failed && !state.showAiTranslateDialog) viewModel.clearAiTranslateError()
+            },
+        )
     }
 }
 

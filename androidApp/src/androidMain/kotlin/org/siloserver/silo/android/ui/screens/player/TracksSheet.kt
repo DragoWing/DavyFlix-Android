@@ -62,6 +62,9 @@ fun TracksSheet(
     onResetTiming: (String) -> Unit = {},
     initialTab: TracksTab = TracksTab.Subtitles,
     tabletopPaneHeight: Dp? = null,
+    // DavyFlix: one-press Dutch AI subtitles (davyflix/.../aisubs); null hides the button.
+    davyFlixDutchAiLabel: String? = null,
+    onDavyFlixDutchAi: () -> Unit = {},
 ) {
     if (!isVisible) return
 
@@ -134,6 +137,17 @@ fun TracksSheet(
                         )
                     }
                     Spacer(Modifier.height(8.dp))
+                }
+                // DavyFlix: "AI-ondertiteling genereren (Nederlands)" above the footer.
+                if (davyFlixDutchAiLabel != null) {
+                    PlayerFooterButton(
+                        icon = Icons.Rounded.AutoAwesome,
+                        label = davyFlixDutchAiLabel,
+                        onClick = { controller.dismiss(then = onDavyFlixDutchAi) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 14.dp, end = 14.dp, top = 8.dp),
+                    )
                 }
                 if (showSearchAction || showTranslateAction || timingActions != null) {
                     Row(
