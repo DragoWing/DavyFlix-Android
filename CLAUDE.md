@@ -222,10 +222,14 @@ Nederlandse zoeken), ontbrak daardoor in de pop-up ONDERTITELS op de pagina van 
 
 - elke ondertitel die de server voor het bestand bewaart (`GET /subtitles/{media_file_id}`), opnieuw
   geladen zodra `DutchAutoSubtitles.prefetch` klaar is;
+- de zoekresultaten van "Ondertitels zoeken" (OpenSubtitles, SubDL, SubSource) in het Nederlands en de
+  taal van het profiel, gezocht zodra de pagina opent (`DetailSubtitles.search`, één keer per bestand
+  per app-proces, gedeeld met de automatische Nederlandse download), hoogstens 8 per taal; kies je er
+  een, dan downloadt de server hem en zet de speler hem aan (ook als de download pas klaar is na de start);
 - als de catalogus geen sporen heeft: elk spoor dat de speler eerder in deze app-sessie voor het
   bestand toonde (ingebouwd, extern, gedownload), bijgehouden door `DutchAutoSubtitlesEffect`.
 
-Kies je zo'n rij, dan start het afspelen op Automatisch en onthoudt de app de keuze per bestand; de
+Kies je een rij uit deze lijst, dan start het afspelen op Automatisch en onthoudt de app de keuze per bestand; de
 speler zet dat spoor aan zodra het geladen is (hooguit 30 seconden wachten). Kies je Uit op de pagina,
 dan zet de speler ook geen automatische Nederlandse ondertitels aan. Plekken (gemarkeerd met
 `// DavyFlix:`): `SubtitlePickerSheet` in `MediaSelectors.kt`, `MovieDetailContent` en
