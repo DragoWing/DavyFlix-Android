@@ -153,7 +153,11 @@ De upstream-speler biedt dat als formulier; DavyFlix voegt er één knop
 "AI Nederlands maken (synchroon)" aan toe (zelfde tekst als de website, `AI_DUTCH_SYNC_LABEL`).
 De knop maakt altijd een nieuwe, synchrone Nederlandse ondertitel, ook als er al een Nederlands spoor
 is (bijvoorbeeld een OpenSubtitles-bestand dat niet synchroon loopt): `plan(replaceExisting = true)`
-slaat stap 1 hieronder over.
+slaat stap 1 hieronder over. Kan de server vertalen, dan stuurt de knop precies wat de server-fork
+voor de Android-apps documenteert: `{"kind":"translate","source_index":-1,"target_language":"nl",
+"session_id":…}` (`DutchAiSubtitles.serverPickPlan`); de server kiest dan zelf de bron, embedded eerst.
+Weigert de server dat (een server zonder die functie, of geen tekstspoor), dan stuurt de app één keer
+zijn eigen plan (`plan()` hieronder). Het AI-vangnet stuurt meteen het eigen plan, zoals de website.
 
 - Keuze van het verzoek en de voortgangskaart: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAiSubtitles.kt`.
   Dezelfde route als de website (`web/src/player/components/davyflixAiSubtitles.ts` in de

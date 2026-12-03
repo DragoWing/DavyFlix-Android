@@ -2862,6 +2862,7 @@ fun TvPlayerScreen(
             startNonce = davyFlixDutchAiNonce,
             visible = !isInPictureInPictureMode && !state.hudOpen && !state.showAiTranslateDialog,
             preparing = davyFlixDutchAiAuto,
+            viewModel = viewModel,
             onFinished = { failed ->
                 davyFlixDutchAiNonce = null
                 davyFlixDutchAiAuto = false

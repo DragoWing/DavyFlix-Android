@@ -326,6 +326,17 @@ fun PlayerOverlay(
     var davyFlixDutchAiRequested by remember { mutableStateOf(false) }
     // DavyFlix: the job was started by the safety net (no Dutch subtitle found), not the button.
     var davyFlixDutchAiAuto by remember { mutableStateOf(false) }
+    // DavyFlix: the app's own plan, tried when the server refuses source_index -1.
+    var davyFlixDutchAiFallback by remember { mutableStateOf<DutchAiSubtitles.Plan?>(null) }
+    LaunchedEffect(subtitleTools.translateError) {
+        val fallback = davyFlixDutchAiFallback ?: return@LaunchedEffect
+        if (subtitleTools.translateError == null) return@LaunchedEffect
+        davyFlixDutchAiFallback = null
+        viewModel.startAiJob(fallback.kind, fallback.sourceIndex, fallback.sourceLanguage, fallback.targetLanguage)
+    }
+    LaunchedEffect(subtitleTools.jobJustCompleted) {
+        if (subtitleTools.jobJustCompleted) davyFlixDutchAiFallback = null
+    }
     // The server's audio source_index is the list position (web parity).
     val davyFlixAudioSources = state.audioTracks.mapIndexed { i, track ->
         DutchAiSubtitles.Source(i, track.language, isDefault = track.isDefault)
@@ -366,6 +377,7 @@ fun PlayerOverlay(
                 viewModel.onTranslateSheetClosed()
                 davyFlixDutchAiRequested = true
                 davyFlixDutchAiAuto = true
+                davyFlixDutchAiFallback = null
                 viewModel.startAiJob(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage)
             }
         },
@@ -811,7 +823,10 @@ fun PlayerOverlay(
                     viewModel.onTranslateSheetClosed()
                     davyFlixDutchAiRequested = true
                     davyFlixDutchAiAuto = false
-                    viewModel.startAiJob(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage)
+                    // The server picks the source (embedded first); the app's plan is the fallback.
+                    val request = if (plan.kind == "translate") DutchAiSubtitles.serverPickPlan() else plan
+                    davyFlixDutchAiFallback = plan.takeIf { request !== plan }
+                    viewModel.startAiJob(request.kind, request.sourceIndex, request.sourceLanguage, request.targetLanguage)
                 }
             },
         )
