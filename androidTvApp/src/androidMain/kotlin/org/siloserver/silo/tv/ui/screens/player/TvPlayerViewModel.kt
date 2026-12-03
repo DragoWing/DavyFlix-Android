@@ -6253,10 +6253,13 @@ class TvPlayerViewModel(
      * is what left the HUD reporting "Off" over subtitles plainly on screen.
      */
     private fun applyAutomaticSubtitleSelection(
-        identity: SubtitleIdentity,
+        requested: SubtitleIdentity,
         state: UiState,
         priority: TvSubtitleMountPriority = TvSubtitleMountPriority.Auto,
     ) {
+        // DavyFlix: play an embedded track from the stream when it carries one.
+        val identity = eu.dragowing.davyflix.aisubs.TvInBandSubtitles
+            .preferInBand(requested, state.subtitleUrls, state.subtitleTracks)
         // Provenance is recorded BEFORE the already-committed shortcut below,
         // which publishes no transaction and returns. Exit persistence reads
         // this marker to tell an app-made choice from the viewer's, so leaving
@@ -6315,7 +6318,7 @@ class TvPlayerViewModel(
      */
     private fun applyRestoredSubtitleSelection(identity: SubtitleIdentity) {
         applyAutomaticSubtitleSelection(
-            identity = identity,
+            requested = identity,
             state = _uiState.value,
             priority = TvSubtitleMountPriority.Restore,
         )
@@ -6493,7 +6496,10 @@ class TvPlayerViewModel(
         }
     }
 
-    fun selectSubtitleOption(identity: SubtitleIdentity) {
+    fun selectSubtitleOption(requested: SubtitleIdentity) {
+        // DavyFlix: play an embedded track from the stream when it carries one.
+        val identity = eu.dragowing.davyflix.aisubs.TvInBandSubtitles
+            .preferInBand(requested, _uiState.value.subtitleUrls, _uiState.value.subtitleTracks)
         manualSubtitleSelectionApplied = true
         subtitleChoiceGeneration += 1
         // The viewer is choosing: drop the automatic marker so this commit

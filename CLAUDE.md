@@ -286,6 +286,17 @@ telt daarom niet als besluit: `resolvePendingInitialSubtitle` in `TvPlayerViewMo
 gewone Auto-keuze van de speler beslissen over de sporen van de sessie (gemarkeerd met `// DavyFlix:`).
 Een expliciet gekozen "Uit" blijft uit.
 
+Ingebouwde ondertitels speelt de TV-speler uit de stream zelf, niet uit de kopie van de server. Bij een
+stream die de server niet als origineel bestand doorgeeft (AIOStreams, relay of remux) leest de server een
+ingebouwd spoor in tijdvensters uit het externe bestand; die liepen achter, dus de ondertitel viel weg na
+terugspoelen en kwam later terug. Media3 kent dezelfde sporen in de stream. `TvInBandSubtitles`
+(`davyflix/kotlin-tv/.../aisubs/`) koppelt elke ingebouwde sidecar-rij aan het streamspoor met dezelfde taal,
+forced, SDH en tekstformaat (de n-de met de n-de, alleen bij gelijke aantallen). Het menu toont dan één rij
+met de serverlabel die het streamspoor speelt (de Engelstalige dubbelingen onderaan verdwijnen), en elke keuze
+(Auto, hersteld, zelf gekozen, de Nederlandse keten) gaat naar dat streamspoor. Plekken, gemarkeerd met
+`// DavyFlix:`: `buildTvSubtitleHudOptions` in `TvSubtitleHudState`, `applyAutomaticSubtitleSelection` en
+`selectSubtitleOption` in `TvPlayerViewModel`.
+
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.
