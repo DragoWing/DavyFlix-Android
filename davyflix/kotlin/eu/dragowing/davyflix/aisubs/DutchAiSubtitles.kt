@@ -48,6 +48,20 @@ object DutchAiSubtitles {
     /** The button's text when no job is running. */
     fun buttonLabel(plan: Plan): String = if (plan.kind == KIND_EXISTING) SELECT_LABEL else BUTTON_LABEL
 
+    /**
+     * `source_index` -1 on a `translate` request: the server picks the text
+     * subtitle itself (embedded first, English first, never Dutch; DragoWing/DavyFlix
+     * `prefer_text_source.go`). Servers without that answer with an error.
+     */
+    const val SERVER_PICKS_SOURCE = -1
+
+    /**
+     * "AI Nederlands maken (synchroon)" as the server documents it for the
+     * Android apps: `{"kind":"translate","source_index":-1,"target_language":"nl"}`
+     * plus the session. [plan] stays the fallback when the server refuses it.
+     */
+    fun serverPickPlan(): Plan = Plan("translate", SERVER_PICKS_SOURCE, "", LANGUAGE)
+
     /** Plan kind for a Dutch track that already exists: select it, no job. */
     const val KIND_EXISTING = "existing"
 
