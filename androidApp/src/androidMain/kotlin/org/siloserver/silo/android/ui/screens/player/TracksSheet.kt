@@ -115,6 +115,17 @@ fun TracksSheet(
 
         when (tab) {
             TracksTab.Subtitles -> {
+                // DavyFlix: "AI Nederlands maken (synchroon)" at the top of the subtitle menu.
+                if (davyFlixDutchAiLabel != null) {
+                    PlayerFooterButton(
+                        icon = Icons.Rounded.AutoAwesome,
+                        label = davyFlixDutchAiLabel,
+                        onClick = { controller.dismiss(then = onDavyFlixDutchAi) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 14.dp, end = 14.dp, bottom = 8.dp),
+                    )
+                }
                 PlayerMenuScrollColumn {
                     PlayerTrackRow(
                         title = stringResource(CommonR.string.player_tracks_subtitlesOff),
@@ -137,17 +148,6 @@ fun TracksSheet(
                         )
                     }
                     Spacer(Modifier.height(8.dp))
-                }
-                // DavyFlix: "AI-ondertiteling genereren (Nederlands)" above the footer.
-                if (davyFlixDutchAiLabel != null) {
-                    PlayerFooterButton(
-                        icon = Icons.Rounded.AutoAwesome,
-                        label = davyFlixDutchAiLabel,
-                        onClick = { controller.dismiss(then = onDavyFlixDutchAi) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 14.dp, end = 14.dp, top = 8.dp),
-                    )
                 }
                 if (showSearchAction || showTranslateAction || timingActions != null) {
                     Row(

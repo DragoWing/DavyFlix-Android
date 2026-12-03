@@ -150,7 +150,14 @@ Het gebruikt alleen de bestaande admin-API van de server (DragoWing/DavyFlix,
 De server (DragoWing/DavyFlix) maakt ondertitels met Whisper (spraak naar tekst) en een LLM zoals
 Google Gemini (vertaling) via `POST /api/v2/subtitles/ai/translate` en `/subtitles/ai/jobs/{id}`.
 De upstream-speler biedt dat als formulier; DavyFlix voegt er één knop
-"AI-ondertiteling genereren (Nederlands)" aan toe.
+"AI Nederlands maken (synchroon)" aan toe (zelfde tekst als de website, `AI_DUTCH_SYNC_LABEL`).
+De knop maakt altijd een nieuwe, synchrone Nederlandse ondertitel, ook als er al een Nederlands spoor
+is (bijvoorbeeld een OpenSubtitles-bestand dat niet synchroon loopt): `plan(replaceExisting = true)`
+slaat stap 1 hieronder over. Kan de server vertalen, dan stuurt de knop precies wat de server-fork
+voor de Android-apps documenteert: `{"kind":"translate","source_index":-1,"target_language":"nl",
+"session_id":…}` (`DutchAiSubtitles.serverPickPlan`); de server kiest dan zelf de bron, embedded eerst.
+Weigert de server dat (een server zonder die functie, of geen tekstspoor), dan stuurt de app één keer
+zijn eigen plan (`plan()` hieronder). Het AI-vangnet stuurt meteen het eigen plan, zoals de website.
 
 - Keuze van het verzoek en de voortgangskaart: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAiSubtitles.kt`.
   Dezelfde route als de website (`web/src/player/components/davyflixAiSubtitles.ts` in de
@@ -158,7 +165,9 @@ De upstream-speler biedt dat als formulier; DavyFlix voegt er één knop
   1. bestaat er al een Nederlands spoor (ook een eerder door de server gemaakte), dan zet de knop
      dat aan ("Nederlandse ondertiteling aanzetten");
   2. anders vertaalt de tekstprovider (Gemini) een bestaande tekstondertitel (`translate`),
-     embedded of extern (Stremio/AIOStreams): Engels eerst, volledige sporen vóór forced;
+     embedded of extern (Stremio/AIOStreams): Engels eerst, volledige sporen vóór forced, embedded
+     vóór extern of gedownload (embedded zit in de video en loopt dus synchroon), nooit een spoor dat al
+     Nederlands is;
   3. alleen zonder bruikbare ondertitel transcribeert Whisper de audio (Engelse audio eerst, dan
      de standaard) en vertaalt het transcript (`transcribe_translate`).
   Kan de server geen van drieën, dan verschijnt de knop niet. Taalcodes worden genormaliseerd
@@ -176,8 +185,8 @@ De upstream-speler biedt dat als formulier; DavyFlix voegt er één knop
 - Versturen, pollen en de klare ondertitel aanzetten doen de upstream view models
   (`PlayerViewModel.startAiJob`, `TvPlayerViewModel.submitAiTranslate`), zodat de Nederlandse
   ondertitel vanzelf aangaat zodra de server klaar is.
-- Telefoon: knop boven de voettekst van het ondertitelmenu in `TracksSheet`, logica en kaart in
-  `PlayerOverlay`.
+- Telefoon: knop bovenaan het ondertitelmenu in `TracksSheet` (boven Uit en de sporen), logica en
+  kaart in `PlayerOverlay`.
 - TV: eerste rij van de ondertitellijst in `HudSubtitlesPane` (`TvPlayerHud`), één keer omhoog
   vanaf het huidige spoor, OK start hem. De rij toont het percentage. De TV-only code staat in
   `davyflix/kotlin-tv/eu/dragowing/davyflix/aisubs/TvDutchAiSubtitles.kt` (eigen `srcDir` in het
@@ -209,7 +218,23 @@ een bestaand spoor gebeurt zodra de sessie en de sporenlijst er zijn (hooguit 1 
 de lijst). Dit gebeurt één keer per bestand per spelerscherm; zet iemand daarna de ondertitels uit,
 dan blijven ze uit. Een gedownloade ondertitel blijft op de server staan, dus de volgende keer is
 het stap 1 en staat hij meteen aan. Zonder providers of zonder resultaat gebeurt er
-niets. Code: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAutoSubtitles.kt`
+niets, behalve het AI-vangnet hieronder.
+
+Stap 3, het AI-vangnet (zelfde keten als de website, `startAutoDutchAiSubtitles` in de server-fork):
+vindt de achtergrondzoektocht geen Nederlandse ondertitel (of mislukt hij), dan start de speler zelf een
+AI-job met `DutchAiSubtitles.plan` (vertaling van een tekstspoor, embedded eerst; anders Whisper +
+vertaling), via dezelfde route als de knop. Een kaartje "Nederlandse ondertitel wordt klaargezet…" met
+voortgang staat bovenin tot de upstream view model het klare spoor aanzet. Alleen een volledig
+Nederlands spoor telt als "er is al Nederlands" (forced niet); bij meerdere wint embedded, daarna het
+spoor waarvan de naam het best bij de afspelende release past (releasegroep 4, bron zoals WEB-DL/BluRay 2,
+resolutie 1; `DutchAutoSubtitles.releaseMatchScore`, zoals `refinePreferredMatch` op de website). Staat er al
+een Nederlands spoor aan, dan wisselt hij alleen naar embedded of naar een beter passend spoor van dezelfde
+bron. De releasenaam is `file_name` van de afspelende versie, anders `edition_raw`. Het matchen van
+zoekresultaten op releasenaam en hash doet de server (matchscore). Telefoon:
+`onAiPlan` in `PlayerOverlay`; TV: `TvDutchAutoSubtitles(viewModel, state, aiTranslate) { … }` in
+`TvPlayerScreen`, met `preparing` op `TvDutchAiSubtitleOverlay`.
+
+Code: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAutoSubtitles.kt`
 (`DutchAutoSubtitlesEffect`), aangeroepen uit `PlayerOverlay` (telefoon) en via `TvDutchAutoSubtitles`
 in `TvDutchAiSubtitles.kt` uit `TvPlayerScreen` (TV), gemarkeerd met `// DavyFlix:`.
 
