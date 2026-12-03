@@ -6377,6 +6377,12 @@ class TvPlayerViewModel(
         val autoResolved = pendingInitialSubtitleAutoResolved
         if (index == -1) {
             pendingInitialSubtitleIndex = null
+            // DavyFlix: an "Auto - None" preview is not a decision. The detail
+            // page only knows the catalog's tracks, and a stream resolved at play
+            // time (AIOStreams, virtual://) has none there, so the preview is
+            // always None and subtitles stayed off all session. Let the auto
+            // fallback decide over the session's real inventory instead.
+            if (autoResolved) return
             // Off from the detail page is a resolved decision — the row showed
             // it — so it suppresses the auto fallback. Only an EXPLICIT Off is
             // also a manual selection; an "Auto - None" preview is not.

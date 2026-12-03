@@ -277,6 +277,15 @@ dan zet de speler ook geen automatische Nederlandse ondertitels aan. Plekken (ge
 `// DavyFlix:`): `SubtitlePickerSheet` in `MediaSelectors.kt`, `MovieDetailContent` en
 `SeriesDetailContent` (telefoon), `TvPlaybackActionSelectors` in `TvPlaybackSelectorRow.kt` (TV).
 
+## Automatische ondertitels op TV (alle talen)
+
+De detailpagina geeft de speler zijn Auto-keuze mee. Die kent alleen de sporen uit de catalogus, en een
+stream die pas bij het afspelen wordt opgezocht (AIOStreams, `virtual://`) heeft daar geen, dus Auto
+was altijd "Geen" en de ondertitels bleven de hele film uit. Een Auto-keuze "Geen" (`autoResolved`, -1)
+telt daarom niet als besluit: `resolvePendingInitialSubtitle` in `TvPlayerViewModel` laat dan de
+gewone Auto-keuze van de speler beslissen over de sporen van de sessie (gemarkeerd met `// DavyFlix:`).
+Een expliciet gekozen "Uit" blijft uit.
+
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.
