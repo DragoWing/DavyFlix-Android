@@ -229,7 +229,7 @@ Nederlands spoor telt als "er is al Nederlands" (forced niet); bij meerdere wint
 spoor waarvan de naam het best bij de afspelende release past (releasegroep 4, bron zoals WEB-DL/BluRay 2,
 resolutie 1; `DutchAutoSubtitles.releaseMatchScore`, zoals `refinePreferredMatch` op de website). Staat er al
 een Nederlands spoor aan, dan wisselt hij alleen naar embedded of naar een beter passend spoor van dezelfde
-bron. De releasenaam is `file_name` van de afspelende versie, anders `edition_raw`. Het matchen van
+bron. De releasenaam is `file_name` van de afspelende versie, anders `edition_raw`; bij een AIOStreams-versie (`virtual://`) altijd `edition_raw` (`DutchAutoSubtitles.playingRelease`). Het matchen van
 zoekresultaten op releasenaam en hash doet de server (matchscore). Telefoon:
 `onAiPlan` in `PlayerOverlay`; TV: `TvDutchAutoSubtitles(viewModel, state, aiTranslate) { … }` in
 `TvPlayerScreen`, met `preparing` op `TvDutchAiSubtitleOverlay`.
