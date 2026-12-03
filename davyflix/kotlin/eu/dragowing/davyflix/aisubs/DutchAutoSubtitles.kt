@@ -225,7 +225,9 @@ fun DutchSubtitlePrefetchEffect(detail: ItemDetail?) {
         d.versions.firstOrNull { it.fileId == d.userData?.lastFileId } ?: d.versions.firstOrNull()
     }
     val fileId = version?.fileId
-    val hasDutch = version?.subtitleTracks.orEmpty().any { DutchAiSubtitles.isDutch(it.language) }
+    // Only a full track counts, as on the website: a forced Dutch track covers
+    // foreign-language lines, not the dialogue.
+    val hasDutch = version?.subtitleTracks.orEmpty().any { !it.forced && DutchAiSubtitles.isDutch(it.language) }
     val detailLanguage = target?.effectiveSubtitleLanguage?.takeIf { it.isNotBlank() }
     LaunchedEffect(fileId, hasDutch, detailLanguage) {
         if (fileId == null || hasDutch) return@LaunchedEffect
