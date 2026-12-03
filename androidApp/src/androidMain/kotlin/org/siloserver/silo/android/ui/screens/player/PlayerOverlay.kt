@@ -324,6 +324,12 @@ fun PlayerOverlay(
     // The view model sends, polls and auto-selects; this picks the request and
     // keeps a progress card on screen until the Dutch track is on.
     var davyFlixDutchAiRequested by remember { mutableStateOf(false) }
+    // DavyFlix: the job was started by the safety net (no Dutch subtitle found), not the button.
+    var davyFlixDutchAiAuto by remember { mutableStateOf(false) }
+    // The server's audio source_index is the list position (web parity).
+    val davyFlixAudioSources = state.audioTracks.mapIndexed { i, track ->
+        DutchAiSubtitles.Source(i, track.language, isDefault = track.isDefault)
+    }
     val davyFlixDutchAiPlan = remember(subtitleTools.aiStatus, state.audioTracks, state.selectedAudioIndex, state.subtitleTracks) {
         val status = subtitleTools.aiStatus
         val playable = state.subtitleTracks.filterNot { it.unplayable }
@@ -332,10 +338,9 @@ fun PlayerOverlay(
             transcribeEnabled = status?.transcribeEnabled == true,
             subtitles = playable.map(DutchAiSubtitles::source),
             translatable = playable.filter(DutchAiSubtitles::isTextSource).map(DutchAiSubtitles::source),
-            // The server's audio source_index is the list position (web parity).
-            audio = state.audioTracks.mapIndexed { i, track ->
-                DutchAiSubtitles.Source(i, track.language, isDefault = track.isDefault)
-            },
+            audio = davyFlixAudioSources,
+            // "AI Nederlands maken (synchroon)" also replaces a Dutch track that runs out of sync.
+            replaceExisting = true,
         )
     }
     // DavyFlix: Dutch subtitles on by themselves when the profile prefers Dutch
@@ -353,6 +358,15 @@ fun PlayerOverlay(
         },
         onDownload = viewModel::downloadSubtitle,
         onStored = { subtitleId -> viewModel.refreshSubtitles(autoSelectSubtitleId = subtitleId) },
+        audio = davyFlixAudioSources,
+        onAiPlan = { plan ->
+            if (subtitleTools.activeJob == null && !subtitleTools.translateSubmitting) {
+                viewModel.onTranslateSheetClosed()
+                davyFlixDutchAiRequested = true
+                davyFlixDutchAiAuto = true
+                viewModel.startAiJob(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage)
+            }
+        },
     )
     // DavyFlix: a background download leaves the search sheet's "done" flag set; clear it.
     LaunchedEffect(subtitleTools.downloadCompleted, subtitleSearchVisible) {
@@ -371,9 +385,13 @@ fun PlayerOverlay(
             "done", "error" -> {
                 kotlinx.coroutines.delay(if (davyFlixDutchAiPhase == "done") 4_000L else AI_FAILURE_NOTICE_MS)
                 davyFlixDutchAiRequested = false
+                davyFlixDutchAiAuto = false
                 viewModel.onTranslateSheetClosed()
             }
-            null -> davyFlixDutchAiRequested = false
+            null -> {
+                davyFlixDutchAiRequested = false
+                davyFlixDutchAiAuto = false
+            }
         }
     }
 
@@ -790,6 +808,7 @@ fun PlayerOverlay(
                 } else if (plan != null && davyFlixDutchAiPhase == null) {
                     viewModel.onTranslateSheetClosed()
                     davyFlixDutchAiRequested = true
+                    davyFlixDutchAiAuto = false
                     viewModel.startAiJob(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage)
                 }
             },
@@ -806,6 +825,7 @@ fun PlayerOverlay(
                 // A failed job already shows the player's own notice.
                 error = if (davyFlixDutchAiPhase == "error") subtitleTools.translateError?.text(context) else null,
                 done = davyFlixDutchAiPhase == "done",
+                preparing = davyFlixDutchAiAuto,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
