@@ -73,10 +73,43 @@ internal object LiveTvSession {
     @Volatile
     var cachedCategories: IptvCategories? = null
 
+    /** Recently watched channel ids, newest first, as last loaded or recorded. */
+    @Volatile
+    var cachedRecents: List<String> = emptyList()
+
+    /** Moves [channelId] to the front of [cachedRecents]. */
+    fun noteWatched(channelId: String) {
+        cachedRecents = listOf(channelId) + cachedRecents.filter { it != channelId }.take(49)
+    }
+
+    /**
+     * Stream links fetched ahead for the channels next to the playing one, so a
+     * zap skips the server round trip. Links stay valid for hours; entries older
+     * than [STREAM_CACHE_MILLIS] are fetched again.
+     */
+    private val streams = java.util.concurrent.ConcurrentHashMap<String, Pair<IptvStream, Long>>()
+    private const val STREAM_CACHE_MILLIS = 20 * 60_000L
+
+    fun cachedStream(channelId: String): IptvStream? {
+        val (stream, at) = streams[channelId] ?: return null
+        return stream.takeIf { System.currentTimeMillis() - at < STREAM_CACHE_MILLIS }
+    }
+
+    fun putStream(stream: IptvStream) {
+        if (streams.size > 64) streams.clear()
+        streams[stream.channelId] = stream to System.currentTimeMillis()
+    }
+
+    fun forgetStream(channelId: String) {
+        streams.remove(channelId)
+    }
+
     fun clear() {
         zapList = emptyList()
         cachedChannels = emptyList()
         cachedCategories = null
+        cachedRecents = emptyList()
+        streams.clear()
     }
 }
 

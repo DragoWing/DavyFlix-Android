@@ -261,6 +261,44 @@ object IptvApi {
         )
     }
 
+    /**
+     * The channel ids the active profile watched last, newest first; the same
+     * list the web app shows. Empty on a server without this endpoint.
+     */
+    suspend fun recents(): List<String> {
+        val o = try {
+            call(HttpMethod.Get, "/api/v2/iptv/recent").json
+        } catch (e: IptvException) {
+            if (e.status == 404 || e.status == 405) return emptyList()
+            throw e
+        }
+        return o.optJSONArray("items").objects().mapNotNull { it.str("channel_id")?.takeIf(String::isNotBlank) }
+    }
+
+    /** Records that [channelId] was watched, after it played a few seconds. */
+    suspend fun markWatched(channelId: String) {
+        call(HttpMethod.Put, "/api/v2/iptv/recent/${encodePath(channelId)}")
+    }
+
+    /**
+     * The channel ids the active profile watched last, newest first; the same
+     * list the web app shows. Empty on a server without this endpoint.
+     */
+    suspend fun recents(): List<String> {
+        val o = try {
+            call(HttpMethod.Get, "/api/v2/iptv/recent").json
+        } catch (e: IptvException) {
+            if (e.status == 404 || e.status == 405) return emptyList()
+            throw e
+        }
+        return o.optJSONArray("items").objects().mapNotNull { it.str("channel_id")?.takeIf(String::isNotBlank) }
+    }
+
+    /** Records that [channelId] was watched, after it played a few seconds. */
+    suspend fun markWatched(channelId: String) {
+        call(HttpMethod.Put, "/api/v2/iptv/recent/${encodePath(channelId)}")
+    }
+
     // --- plumbing ------------------------------------------------------------
 
     private class CallResult(val scope: AuthScopeSnapshot, val json: JSONObject)
