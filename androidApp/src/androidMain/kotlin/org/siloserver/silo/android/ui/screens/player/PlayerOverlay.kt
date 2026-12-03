@@ -359,6 +359,8 @@ fun PlayerOverlay(
         onDownload = viewModel::downloadSubtitle,
         onStored = { subtitleId -> viewModel.refreshSubtitles(autoSelectSubtitleId = subtitleId) },
         audio = davyFlixAudioSources,
+        playingRelease = state.versions.firstOrNull { it.fileId == state.mediaFileId }
+            ?.let { it.fileName?.takeIf(String::isNotBlank) ?: it.editionRaw },
         onAiPlan = { plan ->
             if (subtitleTools.activeJob == null && !subtitleTools.translateSubmitting) {
                 viewModel.onTranslateSheetClosed()

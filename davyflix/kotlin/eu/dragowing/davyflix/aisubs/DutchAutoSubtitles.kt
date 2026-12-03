@@ -115,6 +115,75 @@ object DutchAutoSubtitles {
         runCatching { GlobalContext.get().getOrNull<ProfileRepository>()?.getActiveProfile()?.subtitleLanguage }
             .getOrNull()
 
+    // --- Release match (the website's davyflixPreferredSubtitle.ts) ---
+
+    private val sourceTags = listOf(
+        Regex("""\bremux\b""") to "remux",
+        Regex("""\b(blu-?ray|bdrip|brrip|bdremux|bd)\b""") to "bluray",
+        Regex("""\bweb-?dl\b""") to "webdl",
+        Regex("""\bweb-?rip\b""") to "webrip",
+        Regex("""\bweb\b""") to "webdl",
+        Regex("""\b(hdtv|pdtv)\b""") to "hdtv",
+        Regex("""\b(dvdrip|dvd)\b""") to "dvd",
+    )
+
+    /** Source, release group and resolution read from a release or file name. */
+    data class ReleaseTags(val source: String, val group: String, val resolution: String)
+
+    fun releaseTags(name: String?): ReleaseTags {
+        val base = name.orEmpty().trim()
+            .substringAfterLast('/').substringAfterLast('\\')
+            // A downloaded track's label is "release (provider)".
+            .replace(Regex("""\s*\([^)]*\)$"""), "")
+            .replace(Regex("""\.(srt|vtt|ass|ssa|sub|mkv|mp4|avi|m4v|ts)$""", RegexOption.IGNORE_CASE), "")
+        val lower = base.lowercase().replace(Regex("[._ ]+"), " ")
+        val source = sourceTags.firstOrNull { (pattern, _) -> pattern.containsMatchIn(lower) }?.second.orEmpty()
+        val resolution = Regex("""\b(2160p|1080p|720p|576p|480p)\b""").find(lower)?.groupValues?.get(1).orEmpty()
+        val group = Regex("""-([a-z0-9]+)(\[[^\]]*\])?$""", RegexOption.IGNORE_CASE).find(base)
+            ?.groupValues?.get(1)?.lowercase().orEmpty()
+        return ReleaseTags(source, group, resolution)
+    }
+
+    /**
+     * How well a subtitle's name matches the playing release: the group
+     * outweighs the source (WEB-DL, BluRay…), which outweighs the resolution.
+     * A subtitle timed for the same release is in sync; 0 means no evidence.
+     */
+    fun releaseMatchScore(subtitleName: String?, playingRelease: String?): Int {
+        if (playingRelease.isNullOrBlank()) return 0
+        val sub = releaseTags(subtitleName)
+        val play = releaseTags(playingRelease)
+        var score = 0
+        if (sub.group.isNotEmpty() && sub.group == play.group) score += 4
+        if (sub.source.isNotEmpty() && sub.source == play.source) score += 2
+        if (sub.resolution.isNotEmpty() && sub.resolution == play.resolution) score += 1
+        return score
+    }
+
+    private fun trackName(track: PlayerSubtitleInfo): String? = track.label ?: track.catalogLabel
+
+    /**
+     * The Dutch track to show: embedded first (muxed with the video, so in
+     * sync), then the one whose name best matches [playingRelease].
+     */
+    fun bestTrack(tracks: List<PlayerSubtitleInfo>, playingRelease: String?): PlayerSubtitleInfo? =
+        tracks.sortedWith(
+            compareBy<PlayerSubtitleInfo> { it.source != "embedded" }
+                .thenByDescending { releaseMatchScore(trackName(it), playingRelease) },
+        ).firstOrNull()
+
+    /**
+     * Whether [best] should replace the Dutch track [current] that is on: only
+     * a track of the same source whose name matches the release better, as the
+     * website refines its pick, or an embedded one over a download.
+     */
+    fun shouldReplace(current: PlayerSubtitleInfo, best: PlayerSubtitleInfo, playingRelease: String?): Boolean {
+        if (current.index == best.index) return false
+        if (best.source == "embedded" && current.source != "embedded") return true
+        return best.source == current.source &&
+            releaseMatchScore(trackName(best), playingRelease) > releaseMatchScore(trackName(current), playingRelease)
+    }
+
     /** Searches the server's subtitle providers for Dutch subtitles for [mediaFileId]. */
     suspend fun search(mediaFileId: Int): List<SubtitleResult> {
         val repository = repository() ?: return emptyList()
@@ -152,6 +221,8 @@ fun DutchAutoSubtitlesEffect(
     onStored: (Int) -> Unit,
     audio: List<DutchAiSubtitles.Source> = emptyList(),
     onAiPlan: ((DutchAiSubtitles.Plan) -> Unit)? = null,
+    /** The playing release (file or release name), to prefer a subtitle timed for it. */
+    playingRelease: String? = null,
 ) {
     val latestSession by rememberUpdatedState(sessionId)
     val latestTracks by rememberUpdatedState(tracks)
@@ -161,6 +232,7 @@ fun DutchAutoSubtitlesEffect(
     val latestStored by rememberUpdatedState(onStored)
     val latestAudio by rememberUpdatedState(audio)
     val latestAiPlan by rememberUpdatedState(onAiPlan)
+    val latestRelease by rememberUpdatedState(playingRelease)
     val wantsDutch = DutchAiSubtitles.isDutch(preferredLanguage)
 
     // The page's subtitle pop-up lists what the player loaded.
@@ -212,10 +284,11 @@ fun DutchAutoSubtitlesEffect(
         val dutch = fullDutch()
         if (dutch.isNotEmpty()) {
             search.cancel()
-            val selected = latestSelected
-            if (selected == null || dutch.none { it.index == selected }) {
-                // Embedded first: it is muxed with the video, so it is in sync.
-                latestSelect((dutch.firstOrNull { it.source == "embedded" } ?: dutch.first()).index)
+            // Embedded first, then the best match with the playing release.
+            val best = DutchAutoSubtitles.bestTrack(dutch, latestRelease) ?: return@LaunchedEffect
+            val current = dutch.firstOrNull { it.index == latestSelected }
+            if (current == null || DutchAutoSubtitles.shouldReplace(current, best, latestRelease)) {
+                latestSelect(best.index)
             }
             return@LaunchedEffect
         }

@@ -221,7 +221,12 @@ vindt de achtergrondzoektocht geen Nederlandse ondertitel (of mislukt hij), dan 
 AI-job met `DutchAiSubtitles.plan` (vertaling van een tekstspoor, embedded eerst; anders Whisper +
 vertaling), via dezelfde route als de knop. Een kaartje "Nederlandse ondertitel wordt klaargezet…" met
 voortgang staat bovenin tot de upstream view model het klare spoor aanzet. Alleen een volledig
-Nederlands spoor telt als "er is al Nederlands" (forced niet); bij meerdere wint embedded. Telefoon:
+Nederlands spoor telt als "er is al Nederlands" (forced niet); bij meerdere wint embedded, daarna het
+spoor waarvan de naam het best bij de afspelende release past (releasegroep 4, bron zoals WEB-DL/BluRay 2,
+resolutie 1; `DutchAutoSubtitles.releaseMatchScore`, zoals `refinePreferredMatch` op de website). Staat er al
+een Nederlands spoor aan, dan wisselt hij alleen naar embedded of naar een beter passend spoor van dezelfde
+bron. De releasenaam is `file_name` van de afspelende versie, anders `edition_raw`. Het matchen van
+zoekresultaten op releasenaam en hash doet de server (matchscore). Telefoon:
 `onAiPlan` in `PlayerOverlay`; TV: `TvDutchAutoSubtitles(viewModel, state, aiTranslate) { … }` in
 `TvPlayerScreen`, met `preparing` op `TvDutchAiSubtitleOverlay`.
 
