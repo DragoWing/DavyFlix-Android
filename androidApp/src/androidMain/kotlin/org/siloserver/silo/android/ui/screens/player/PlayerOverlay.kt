@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import eu.dragowing.davyflix.aisubs.DutchAiSubtitleProgressCard
 import eu.dragowing.davyflix.aisubs.DutchAiSubtitles
+import eu.dragowing.davyflix.aisubs.DutchAutoSubtitles
 import eu.dragowing.davyflix.aisubs.DutchAutoSubtitlesEffect
 import org.siloserver.silo.common.ui.LanguageNames
 import org.siloserver.silo.common.player.allowsAudioDelay
@@ -370,8 +371,9 @@ fun PlayerOverlay(
         onDownload = viewModel::downloadSubtitle,
         onStored = { subtitleId -> viewModel.refreshSubtitles(autoSelectSubtitleId = subtitleId) },
         audio = davyFlixAudioSources,
-        playingRelease = state.versions.firstOrNull { it.fileId == state.mediaFileId }
-            ?.let { it.fileName?.takeIf(String::isNotBlank) ?: it.editionRaw },
+        playingRelease = DutchAutoSubtitles.playingRelease(
+            state.versions.firstOrNull { it.fileId == state.mediaFileId },
+        ),
         onAiPlan = { plan ->
             if (subtitleTools.activeJob == null && !subtitleTools.translateSubmitting) {
                 viewModel.onTranslateSheetClosed()
