@@ -69,10 +69,24 @@ authority `${applicationId}.davyflix.updates`).
 - Vergelijking: de workflow zet `<!-- davyflix-version-code: N -->` in de release-notes. De
   release is nieuwer als N groter is dan de geïnstalleerde `versionCode / 2` (telefoon ×2,
   TV ×2+1). Zonder die regel vergelijkt hij de tag (`v1.2.3`) met `versionName` als semver.
-- Bij een nieuwere versie toont hij "Nieuwe update voor DavyFlix beschikbaar", downloadt
-  `DavyFlix-phone-<versie>.apk` of `DavyFlix-tv-<versie>.apk` naar `cacheDir/davyflix-updates/`
-  en opent de systeeminstaller (`ACTION_VIEW`). Zonder toestemming voor onbekende apps opent hij
-  eerst dat instellingenscherm en start de installatie zodra je terugkomt.
+- Geforceerd, zonder keuzescherm: bij een nieuwere versie opent hij meteen het schermvullende,
+  niet-wegklikbare `DavyFlixUpdateActivity` ("DavyFlix wordt bijgewerkt… 0–100%", Terug doet niets) en
+  downloadt `DavyFlix-phone-<versie>.apk` of `DavyFlix-tv-<versie>.apk` naar `cacheDir/davyflix-updates/`
+  (een al volledig gedownloade versie wordt hergebruikt). "Sluiten" verschijnt alleen als downloaden
+  mislukt of de update niet over de app heen past; een geannuleerde installatie moet opnieuw.
+- Toestemming: staat "Onbekende apps installeren" (`canRequestPackageInstalls`) uit, dan legt het scherm
+  dat uit en opent één knop `ACTION_MANAGE_UNKNOWN_APP_SOURCES` voor DavyFlix; bij terugkeer start de
+  installatie vanzelf.
+- Installeren: Android 12+ via een `PackageInstaller`-sessie met `USER_ACTION_NOT_REQUIRED`
+  (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`); Android slaat de bevestiging over zodra DavyFlix zijn eigen
+  installer of record is, anders toont `DavyFlixInstallStatusReceiver` het bevestigingsscherm van Android.
+  Android 11 en ouder (o.a. NVIDIA Shield) via `ACTION_INSTALL_PACKAGE`, met de knop "Openen" aan het eind.
+  Een gesideloade app kan de bevestiging van Android niet altijd overslaan.
+- Herstart: `DavyFlixPackageReplacedReceiver` (`MY_PACKAGE_REPLACED`) en de status-receiver openen de app
+  opnieuw, alleen na een update die de updater startte (`restart_after_update_at` in de prefs). Android 10+
+  blokkeert activity-starts vanuit de achtergrond vaak; dan opent de melding "DavyFlix is bijgewerkt" de app.
+  Code: `updater/DavyFlixUpdateActivity.kt` en `updater/DavyFlixUpdateReceivers.kt`, ingeschreven in
+  `davyflix/AndroidManifest.xml`.
 - Debug-builds controleren nooit vanzelf.
 - De knoptekst staat in `DavyFlixUpdater.CHECK_LABEL`; de rijen zelf staan in `SettingsScreen`
   (telefoon) en `TvSettingsScreen` (TV), gemarkeerd met `// DavyFlix:`.
