@@ -49,6 +49,13 @@ object DutchAutoSubtitles {
     const val TRACKS_WAIT_MS = 1_000L
 
     /**
+     * How long a selection gets to show up as the player's committed track
+     * before it is sent once more. A request that reached the player while it
+     * was still attaching or remounting could be dropped without a trace.
+     */
+    const val SELECT_CONFIRM_MS = 5_000L
+
+    /**
      * The best Dutch search result: the highest match score (the server scores
      * release name and file hash), then not hearing-impaired, then the most
      * downloads. Null when no result is Dutch.
@@ -238,6 +245,11 @@ fun DutchAutoSubtitlesEffect(
     onAiPlan: ((DutchAiSubtitles.Plan) -> Unit)? = null,
     /** The playing release (file or release name), to prefer a subtitle timed for it. */
     playingRelease: String? = null,
+    /**
+     * False until the player shows its first frame. Selections wait for it:
+     * the TV player can drop a mount asked for before its backend is attached.
+     */
+    playerReady: Boolean = true,
 ) {
     val latestSession by rememberUpdatedState(sessionId)
     val latestTracks by rememberUpdatedState(tracks)
@@ -248,6 +260,7 @@ fun DutchAutoSubtitlesEffect(
     val latestAudio by rememberUpdatedState(audio)
     val latestAiPlan by rememberUpdatedState(onAiPlan)
     val latestRelease by rememberUpdatedState(playingRelease)
+    val latestReady by rememberUpdatedState(playerReady)
     val wantsDutch = DutchAiSubtitles.isDutch(preferredLanguage)
 
     // The page's subtitle pop-up lists what the player loaded.
@@ -288,6 +301,7 @@ fun DutchAutoSubtitlesEffect(
         }
         // Offline playback has no session, so nothing gets loaded.
         snapshotFlow { latestSession }.first { it != null }
+        snapshotFlow { latestReady }.first { it }
         withTimeoutOrNull(DutchAutoSubtitles.TRACKS_WAIT_MS) {
             snapshotFlow { latestTracks }.first { it.isNotEmpty() }
         }
@@ -304,6 +318,11 @@ fun DutchAutoSubtitlesEffect(
             val current = dutch.firstOrNull { it.index == latestSelected }
             if (current == null || DutchAutoSubtitles.shouldReplace(current, best, latestRelease)) {
                 latestSelect(best.index)
+                // Not on after a while (the request got lost in a remount): ask once more.
+                val confirmed = withTimeoutOrNull(DutchAutoSubtitles.SELECT_CONFIRM_MS) {
+                    snapshotFlow { latestSelected }.first { it == best.index }
+                }
+                if (confirmed == null && latestSelected == null) latestSelect(best.index)
             }
             return@LaunchedEffect
         }

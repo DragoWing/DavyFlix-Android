@@ -182,6 +182,7 @@ fun TvDutchAutoSubtitles(
         playingRelease = DutchAutoSubtitles.playingRelease(
             state.fileVersions.firstOrNull { it.fileId == (state.selectedFileId ?: state.mediaFileId) },
         ),
+        playerReady = !state.awaitingFirstFrame,
         onAiPlan = { plan ->
             val current = latestAi
             if (current != null && current.phase !is AiJobPhase.Submitting && current.phase !is AiJobPhase.Running) {
