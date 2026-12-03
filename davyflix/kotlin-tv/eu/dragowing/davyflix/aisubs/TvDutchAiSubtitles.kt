@@ -164,6 +164,9 @@ fun TvDutchAutoSubtitles(
     val selected = when (val identity = state.committedSubtitleIdentity) {
         is SubtitleIdentity.ServerSidecar -> identity.serverIndex
         is SubtitleIdentity.ServerBurnIn -> identity.serverIndex
+        // The stream's own copy of an embedded row (TvInBandSubtitles) is that row.
+        is SubtitleIdentity.LocalMedia3 -> TvInBandSubtitles.twins(state.subtitleUrls, state.subtitleTracks)
+            .entries.firstOrNull { (_, track) -> track.trackId != null && track.trackId == identity.media.trackId }?.key
         else -> null
     }
     val scope = rememberCoroutineScope()
