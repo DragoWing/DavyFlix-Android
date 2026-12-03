@@ -186,12 +186,16 @@ internal fun buildTvSubtitleHudOptions(
     // embedded track) still names the original file's track that Media3 lists,
     // so that track is the row, not another choice.
     val sourceTrackIds = subtitleUrls.mapNotNull(PlayerSubtitleInfo::menuSourceTrackId)
+    // DavyFlix: an embedded track the stream itself carries plays from there,
+    // under the server row's name, instead of from the server's lagging copy.
+    val inBandTwins = eu.dragowing.davyflix.aisubs.TvInBandSubtitles.twins(subtitleUrls, subtitleTracks)
     val playerOnlyTracks = if (subtitleUrls.isEmpty()) {
         subtitleTracks
     } else {
         subtitleTracks.filterNot { track ->
             track.index in mountedTrackIndexes ||
-                sourceTrackIds.any { trackIdDenotes(track.trackId, it) }
+                sourceTrackIds.any { trackIdDenotes(track.trackId, it) } ||
+                inBandTwins.values.any { it.index == track.index } // DavyFlix
         }
     }
     return buildList {
@@ -199,7 +203,7 @@ internal fun buildTvSubtitleHudOptions(
         subtitleUrls.forEachIndexed { position, row ->
             add(
                 tvSubtitleHudOption(
-                    tvSubtitleIdentity(row),
+                    inBandTwins[row.index]?.let(::tvSubtitleIdentity) ?: tvSubtitleIdentity(row), // DavyFlix
                     subtitleChoiceLabel(row, position, resources),
                     unplayable = row.unplayable,
                     sourceTrackId = row.menuSourceTrackId(),
