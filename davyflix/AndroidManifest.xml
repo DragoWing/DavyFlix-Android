@@ -6,6 +6,12 @@
 
     <!-- The in-app updater hands the downloaded APK to the package installer. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 12+: lets a PackageInstaller self-update skip the confirmation
+         once DavyFlix is its own installer of record. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- "DavyFlix is bijgewerkt" notification when Android blocks the automatic
+         restart (the phone app already declares it; the TV app did not). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application>
         <provider
@@ -17,6 +23,23 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/davyflix_update_paths" />
         </provider>
+        <!-- Forced update screen and restart after the update (davyflix/kotlin/eu/dragowing/davyflix/updater). -->
+        <activity
+            android:name="eu.dragowing.davyflix.updater.DavyFlixUpdateActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+        <receiver
+            android:name="eu.dragowing.davyflix.updater.DavyFlixInstallStatusReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="eu.dragowing.davyflix.updater.DavyFlixPackageReplacedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- DavyFlix Live TV / IPTV (davyflix/kotlin/eu/dragowing/davyflix/livetv). -->
         <activity
             android:name="eu.dragowing.davyflix.livetv.LiveTvActivity"

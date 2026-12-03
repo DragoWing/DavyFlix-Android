@@ -1,13 +1,18 @@
 package eu.dragowing.davyflix.updater
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.Application
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -16,10 +21,9 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.Log
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.TextView
 import android.widget.Toast
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import eu.dragowing.davyflix.DavyFlixDefaults
 import org.json.JSONObject
@@ -30,8 +34,9 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * Checks GitHub for a newer DavyFlix release once per app start and offers to
- * download and install it.
+ * Checks GitHub for a newer DavyFlix release once per app start and installs it
+ * without asking: there is no "Later". A newer release opens the full-screen,
+ * non-dismissable [DavyFlixUpdateActivity] ("DavyFlix wordt bijgewerkt… 0–100%").
  *
  * - Source: `GET /repos/DragoWing/DavyFlix-Android/releases/latest`, which only
  *   returns published, non-prerelease releases. The rolling `nightly`
@@ -46,9 +51,19 @@ import java.util.concurrent.Executors
  *   matching [Flavor]. Each app passes its own flavor, so the phone app always
  *   fetches the phone APK and the TV app the TV APK (they have different
  *   applicationIds and could not install over each other anyway).
- * - Install: the APK is saved in cacheDir/davyflix-updates and handed to the
- *   system installer through [DavyFlixUpdateFileProvider]. Android installs it
- *   over the current app only when both are signed with the same key.
+ * - Permission: before installing, "Onbekende apps installeren"
+ *   (canRequestPackageInstalls) must be on. If not, the update screen explains
+ *   it and opens ACTION_MANAGE_UNKNOWN_APP_SOURCES; the install resumes as soon
+ *   as the user comes back.
+ * - Install: the APK is saved in cacheDir/davyflix-updates. Android 12+ uses a
+ *   PackageInstaller session with USER_ACTION_NOT_REQUIRED (silent once
+ *   DavyFlix is its own installer of record), older Android the system
+ *   installer screen (ACTION_INSTALL_PACKAGE). Android installs it over the
+ *   current app only when both are signed with the same key. A sideloaded app
+ *   cannot skip Android's own confirmation when Android asks for one.
+ * - Restart: [DavyFlixPackageReplacedReceiver] (MY_PACKAGE_REPLACED) and
+ *   [DavyFlixInstallStatusReceiver] reopen the app after an update the updater
+ *   started; see [relaunchAfterUpdate].
  *
  * Debuggable builds never check on launch, so local debug installs are left
  * alone; [checkNow] (Settings → Controleer op updates) works in every build.
@@ -62,7 +77,6 @@ object DavyFlixUpdater {
     private const val TAG = "DavyFlixUpdater"
     private const val APK_MIME = "application/vnd.android.package-archive"
     private const val UPDATE_DIR = "davyflix-updates"
-    private const val UPDATE_FILE = "DavyFlix-update.apk"
 
     /** Label of the settings row that calls [checkNow] (phone and TV). */
     const val CHECK_LABEL = "Controleer op updates"
@@ -98,13 +112,15 @@ object DavyFlixUpdater {
         if (checkedThisProcess) return
         checkedThisProcess = true
         trackForeground(activity.application)
+        cancelUpdatedNotification(activity)
         if (activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) return
         check(activity, flavor, manual = false)
     }
 
     /**
      * Settings → "Controleer op updates": checks right away and always reports
-     * the outcome, also when there is nothing new.
+     * the outcome, also when there is nothing new. A newer release starts the
+     * same forced update as on launch.
      */
     fun checkNow(context: Context, flavor: Flavor) {
         val activity = context.findActivity() ?: return
@@ -115,7 +131,6 @@ object DavyFlixUpdater {
 
     private fun check(activity: Activity, flavor: Flavor, manual: Boolean) {
         val installed = installedVersion(activity) ?: return
-        val appContext = activity.applicationContext
         io.execute {
             val result = try {
                 val release = fetchLatest(flavor)
@@ -133,7 +148,7 @@ object DavyFlixUpdater {
                 val host = foreground ?: activity
                 if (host.isFinishing || host.isDestroyed) return@post
                 when (result) {
-                    is CheckResult.Available -> offer(host, appContext, result.release, installed.versionName)
+                    is CheckResult.Available -> startUpdate(host, result.release)
                     is CheckResult.UpToDate -> info(
                         host,
                         "Je hebt de nieuwste versie",
@@ -276,7 +291,49 @@ object DavyFlixUpdater {
 
     // endregion
 
-    // region UI
+    // region Forced update flow
+
+    /** What the update screen ([DavyFlixUpdateActivity]) shows. */
+    internal sealed interface UpdateState {
+        val version: String
+
+        /** [percent] is null while the size is unknown. */
+        data class Downloading(override val version: String, val percent: Int?) : UpdateState
+        data class NeedsPermission(override val version: String) : UpdateState
+        data class Installing(override val version: String) : UpdateState
+        data class Failed(
+            override val version: String,
+            val message: String,
+            /** True when the APK is on disk and only the install has to be retried. */
+            val canRetryInstall: Boolean,
+        ) : UpdateState
+    }
+
+    @Volatile
+    internal var state: UpdateState? = null
+        private set
+
+    private var listener: ((UpdateState?) -> Unit)? = null
+
+    @Volatile
+    private var currentRelease: Release? = null
+
+    @Volatile
+    private var downloadedApk: File? = null
+
+    internal fun observe(listener: ((UpdateState?) -> Unit)?) {
+        this.listener = listener
+        listener?.invoke(state)
+    }
+
+    private fun setState(next: UpdateState?) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            main.post { setState(next) }
+            return
+        }
+        state = next
+        listener?.invoke(next)
+    }
 
     private fun dialogTheme() = android.R.style.Theme_DeviceDefault_Dialog_Alert
 
@@ -290,78 +347,246 @@ object DavyFlixUpdater {
             ?.requestFocus() // D-pad focus on TV
     }
 
-    private fun offer(activity: Activity, appContext: Context, release: Release, installed: String) {
+    /**
+     * Starts the forced update: no choice dialog, straight to the full-screen,
+     * non-dismissable [DavyFlixUpdateActivity] while the APK downloads.
+     */
+    private fun startUpdate(activity: Activity, release: Release) {
+        val running = state
+        if (running != null && running !is UpdateState.Failed && currentRelease?.version == release.version) {
+            openUpdateScreen(activity)
+            return
+        }
+        val appContext = activity.applicationContext
         val version = release.version.removePrefix("v")
-        val notes = release.notes.take(600).let { if (release.notes.length > 600) "$it…" else it }
-        val message = buildString {
-            append("Versie $version staat klaar. Je gebruikt nu versie $installed.")
-            if (notes.isNotBlank()) append("\n\n").append(notes)
-        }
-        AlertDialog.Builder(activity, dialogTheme())
-            .setTitle("Nieuwe update voor DavyFlix beschikbaar")
-            .setMessage(message)
-            .setPositiveButton("Downloaden en installeren") { _, _ -> download(activity, appContext, release) }
-            .setNegativeButton("Later", null)
-            .show()
-            .getButton(AlertDialog.BUTTON_POSITIVE)
-            ?.requestFocus() // D-pad focus on TV
-    }
-
-    private fun download(activity: Activity, appContext: Context, release: Release) {
-        val progress = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
-            isIndeterminate = true
-            max = 100
-        }
-        val label = TextView(activity).apply { text = "Bezig met downloaden…" }
-        val padding = (24 * activity.resources.displayMetrics.density).toInt()
-        val content = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(padding, padding / 2, padding, 0)
-            addView(label)
-            addView(progress)
-        }
-        val dialog = AlertDialog.Builder(activity, dialogTheme())
-            .setTitle("DavyFlix ${release.version.removePrefix("v")}")
-            .setView(content)
-            .setCancelable(false)
-            .show()
-
+        currentRelease = release
+        downloadedApk = null
+        setState(UpdateState.Downloading(version, null))
+        openUpdateScreen(activity)
         io.execute {
             val result = runCatching {
-                downloadApk(appContext, release.apkUrl) { percent ->
-                    main.post {
-                        progress.isIndeterminate = false
-                        progress.progress = percent
-                        label.text = "Bezig met downloaden… $percent%"
-                    }
-                }
+                downloadApk(appContext, release) { percent -> setState(UpdateState.Downloading(version, percent)) }
             }
             main.post {
-                runCatching { dialog.dismiss() }
-                val host = foreground ?: activity
                 result.fold(
-                    onSuccess = { apk -> install(host, apk) },
+                    onSuccess = { apk ->
+                        downloadedApk = apk
+                        proceedToInstall(foreground ?: activity)
+                    },
                     onFailure = { error ->
                         Log.w(TAG, "Update download failed", error)
-                        if (!host.isFinishing && !host.isDestroyed) {
-                            AlertDialog.Builder(host, dialogTheme())
-                                .setTitle("Update mislukt")
-                                .setMessage("De update kon niet worden gedownload. Probeer het later opnieuw.")
-                                .setPositiveButton(android.R.string.ok, null)
-                                .show()
-                        }
+                        setState(
+                            UpdateState.Failed(
+                                version,
+                                "De update kon niet worden gedownload (${error.message ?: error.javaClass.simpleName}). " +
+                                    "Controleer de internetverbinding en probeer het opnieuw.",
+                                canRetryInstall = false,
+                            ),
+                        )
                     },
                 )
             }
         }
     }
 
-    private fun downloadApk(context: Context, url: String, onProgress: (Int) -> Unit): File {
+    private fun openUpdateScreen(activity: Activity) {
+        if (activity is DavyFlixUpdateActivity) return
+        activity.startActivity(
+            Intent(activity, DavyFlixUpdateActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
+        )
+    }
+
+    /** "Opnieuw proberen" / "Installatie opnieuw starten" on the update screen. */
+    internal fun retry(activity: Activity) {
+        val current = state
+        val apk = downloadedApk
+        val installAgain = when (current) {
+            is UpdateState.Installing, is UpdateState.NeedsPermission -> true
+            is UpdateState.Failed -> current.canRetryInstall
+            else -> false
+        }
+        if (installAgain && apk != null && apk.isFile) {
+            proceedToInstall(activity)
+            return
+        }
+        val release = currentRelease ?: run { setState(null); return }
+        // startUpdate restarts the download because the state is not a running one.
+        if (current !is UpdateState.Failed) setState(UpdateState.Failed(release.version.removePrefix("v"), "", false))
+        startUpdate(activity, release)
+    }
+
+    /** "Sluiten" on the update screen, only offered when the update cannot go on. */
+    internal fun dismiss() = setState(null)
+
+    /** Called by [DavyFlixUpdateActivity.onResume]: resumes right after the permission screen. */
+    internal fun onUpdateScreenResumed(activity: Activity) {
+        if (state is UpdateState.NeedsPermission && canInstall(activity)) proceedToInstall(activity)
+    }
+
+    private fun canInstall(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+
+    /** Checks "Onbekende apps installeren" and starts the installer when it is on. */
+    private fun proceedToInstall(activity: Activity) {
+        val version = state?.version ?: currentRelease?.version?.removePrefix("v") ?: return
+        val apk = downloadedApk
+        if (apk == null || !apk.isFile) {
+            setState(UpdateState.Failed(version, "Het updatebestand ontbreekt. Download het opnieuw.", canRetryInstall = false))
+            return
+        }
+        if (!canInstall(activity)) {
+            setState(UpdateState.NeedsPermission(version))
+            return
+        }
+        setState(UpdateState.Installing(version))
+        markRestartAfterUpdate(activity)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            installWithSession(activity.applicationContext, apk, version) {
+                // The session could not be created or written: use the plain installer instead.
+                launchInstallerIntent(foreground ?: activity, apk)
+            }
+        } else {
+            launchInstallerIntent(activity, apk)
+        }
+    }
+
+    /** "Instellingen openen": the per-app "Onbekende apps installeren" switch. */
+    internal fun openUnknownSourcesSettings(activity: Activity) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val perApp = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}"))
+        val general = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+        for (intent in listOf(perApp, general)) {
+            try {
+                activity.startActivity(intent)
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Some Android TV builds lack the per-app screen; try the next one.
+            }
+        }
+        // No settings screen at all: the system installer asks for the permission itself.
+        val apk = downloadedApk ?: return
+        setState(UpdateState.Installing(state?.version ?: ""))
+        markRestartAfterUpdate(activity)
+        launchInstallerIntent(activity, apk)
+    }
+
+    /**
+     * Android 12+: installs through a [PackageInstaller] session that asks for
+     * no user action. Android skips the confirmation when DavyFlix updates
+     * itself and is its own installer of record (true after the first update
+     * through this session); otherwise [DavyFlixInstallStatusReceiver] gets
+     * STATUS_PENDING_USER_ACTION and shows the system confirmation.
+     */
+    private fun installWithSession(context: Context, apk: File, version: String, fallback: () -> Unit) {
+        io.execute {
+            val installer = context.packageManager.packageInstaller
+            var sessionId = -1
+            try {
+                val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+                    setAppPackageName(context.packageName)
+                    setSize(apk.length())
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                    }
+                }
+                sessionId = installer.createSession(params)
+                installer.openSession(sessionId).use { session ->
+                    apk.inputStream().use { input ->
+                        session.openWrite("base.apk", 0, apk.length()).use { output ->
+                            input.copyTo(output, 64 * 1024)
+                            session.fsync(output)
+                        }
+                    }
+                    val status = Intent(context, DavyFlixInstallStatusReceiver::class.java)
+                        .setAction(DavyFlixInstallStatusReceiver.ACTION)
+                        .setPackage(context.packageName)
+                    val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+                    val pending = PendingIntent.getBroadcast(context, sessionId, status, flags)
+                    session.commit(pending.intentSender)
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "PackageInstaller session failed for $version", e)
+                if (sessionId >= 0) runCatching { installer.abandonSession(sessionId) }
+                main.post(fallback)
+            }
+        }
+    }
+
+    /** Android 11 and older (or when the session fails): the system installer screen. */
+    private fun launchInstallerIntent(activity: Activity, apk: File) {
+        val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.davyflix.updates", apk)
+        @Suppress("DEPRECATION") // ACTION_INSTALL_PACKAGE still works and ends with an "Openen" button.
+        val install = Intent(Intent.ACTION_INSTALL_PACKAGE)
+            .setDataAndType(uri, APK_MIME)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        val view = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, APK_MIME)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        for (intent in listOf(install, view)) {
+            try {
+                activity.startActivity(intent)
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Try the next action.
+            }
+        }
+        Log.w(TAG, "No package installer")
+        setState(
+            UpdateState.Failed(
+                state?.version ?: "",
+                "Dit apparaat heeft geen installatieprogramma voor apps.",
+                canRetryInstall = false,
+            ),
+        )
+    }
+
+    /** From [DavyFlixInstallStatusReceiver]: Android wants the user to confirm the install. */
+    internal fun onUserActionRequired(context: Context, confirm: Intent?) {
+        if (confirm == null) {
+            onInstallFailed("Android gaf geen installatiescherm terug.", canRetry = true)
+            return
+        }
+        val host = foreground
+        try {
+            if (host != null) {
+                host.startActivity(confirm)
+            } else {
+                context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not show the install confirmation", e)
+            onInstallFailed("Het installatiescherm kon niet worden geopend.", canRetry = true)
+        }
+    }
+
+    /** From [DavyFlixInstallStatusReceiver]: the install failed or was cancelled. */
+    internal fun onInstallFailed(message: String, canRetry: Boolean) {
+        val version = state?.version ?: currentRelease?.version?.removePrefix("v") ?: return
+        setState(UpdateState.Failed(version, message, canRetryInstall = canRetry && downloadedApk?.isFile == true))
+    }
+
+    // endregion
+
+    // region Download
+
+    /**
+     * Downloads the release APK, or reuses it when this version was already
+     * downloaded completely (for example before the app was closed on the
+     * permission screen).
+     */
+    private fun downloadApk(context: Context, release: Release, onProgress: (Int) -> Unit): File {
         val dir = File(context.cacheDir, UPDATE_DIR).apply { mkdirs() }
-        dir.listFiles()?.forEach { it.delete() }
-        val target = File(dir, UPDATE_FILE)
-        val partial = File(dir, "$UPDATE_FILE.part")
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+        val fileName = "DavyFlix-update-${release.version.replace(Regex("[^A-Za-z0-9._-]"), "_")}.apk"
+        val target = File(dir, fileName)
+        dir.listFiles()?.forEach { if (it.name != fileName) it.delete() }
+        if (target.isFile && target.length() > 0) {
+            onProgress(100)
+            return target
+        }
+        val partial = File(dir, "$fileName.part")
+        val connection = (URL(release.apkUrl).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
             instanceFollowRedirects = true
@@ -400,63 +625,96 @@ object DavyFlixUpdater {
         return target
     }
 
-    private fun install(activity: Activity, apk: File) {
-        if (activity.isFinishing || activity.isDestroyed) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            !activity.packageManager.canRequestPackageInstalls()
-        ) {
-            AlertDialog.Builder(activity, dialogTheme())
-                .setTitle("Toestemming nodig")
-                .setMessage(
-                    "Sta DavyFlix toe om apps te installeren. Zet de schakelaar aan en ga terug; " +
-                        "de installatie start dan vanzelf.",
-                )
-                .setPositiveButton("Instellingen openen") { _, _ ->
-                    pendingInstall = apk
-                    try {
-                        activity.startActivity(
-                            Intent(
-                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                Uri.parse("package:${activity.packageName}"),
-                            ),
-                        )
-                    } catch (_: ActivityNotFoundException) {
-                        // Some TV builds lack the per-app screen; fall back to the installer,
-                        // which asks for the permission itself.
-                        pendingInstall = null
-                        launchInstaller(activity, apk)
-                    }
-                }
-                .setNegativeButton("Later", null)
-                .show()
-                .getButton(AlertDialog.BUTTON_POSITIVE)
-                ?.requestFocus() // D-pad focus on TV
-            return
-        }
-        launchInstaller(activity, apk)
+    // endregion
+
+    // region Restart after the update
+
+    private const val PREFS = "davyflix_updater"
+    private const val KEY_RESTART_AT = "restart_after_update_at"
+    private const val RESTART_WINDOW_MS = 60 * 60 * 1000L
+    private const val CHANNEL_ID = "davyflix_updates"
+    private const val NOTIFICATION_ID = 0x0DF1
+
+    /** Remembers that this install came from the updater, so only those updates relaunch the app. */
+    private fun markRestartAfterUpdate(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putLong(KEY_RESTART_AT, System.currentTimeMillis())
+            .commit() // The process is killed during the install; write synchronously.
     }
 
-    private fun launchInstaller(activity: Activity, apk: File) {
-        val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.davyflix.updates", apk)
-        val intent = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uri, APK_MIME)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    /**
+     * Called after Android replaced the app (MY_PACKAGE_REPLACED, or a session
+     * STATUS_SUCCESS). Opens DavyFlix again when the update came from the updater.
+     *
+     * Android 10+ blocks activity starts from the background, so the direct
+     * start can be dropped silently. A notification "DavyFlix is bijgewerkt"
+     * then opens the app with one tap. On Android 9 and older, and on Android
+     * 11 and older through the installer's own "Openen" button, the app comes
+     * back without that.
+     */
+    internal fun relaunchAfterUpdate(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val markedAt = prefs.getLong(KEY_RESTART_AT, 0L)
+        if (markedAt == 0L) return
+        prefs.edit().remove(KEY_RESTART_AT).commit()
+        if (System.currentTimeMillis() - markedAt > RESTART_WINDOW_MS) return
+
+        val pm = context.packageManager
+        val launch = (pm.getLeanbackLaunchIntentForPackage(context.packageName) ?: pm.getLaunchIntentForPackage(context.packageName))
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            ?: return
         try {
-            activity.startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            Log.w(TAG, "No package installer", e)
+            context.startActivity(launch)
+        } catch (e: Exception) {
+            Log.i(TAG, "Relaunch after update failed: ${e.message}")
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) showUpdatedNotification(context, launch)
+    }
+
+    private fun showUpdatedNotification(context: Context, launch: Intent) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, "DavyFlix-updates", NotificationManager.IMPORTANCE_HIGH),
+            )
+        }
+        val open = PendingIntent.getActivity(
+            context,
+            0,
+            launch,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle("DavyFlix is bijgewerkt")
+            .setContentText("Tik om DavyFlix weer te openen.")
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        try {
+            manager.notify(NOTIFICATION_ID, notification)
+        } catch (e: SecurityException) {
+            Log.i(TAG, "Update notification not allowed: ${e.message}")
+        }
+    }
+
+    private fun cancelUpdatedNotification(context: Context) {
+        runCatching { context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID) }
     }
 
     // endregion
 
-    // region Foreground tracking (resume an install after the permission screen)
+    // region Foreground tracking
 
     @Volatile
     private var foreground: Activity? = null
-
-    @Volatile
-    private var pendingInstall: File? = null
 
     private var tracking = false
 
@@ -466,13 +724,6 @@ object DavyFlixUpdater {
         application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) {
                 foreground = activity
-                val apk = pendingInstall ?: return
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-                    activity.packageManager.canRequestPackageInstalls()
-                ) {
-                    pendingInstall = null
-                    if (apk.isFile) launchInstaller(activity, apk)
-                }
             }
 
             override fun onActivityPaused(activity: Activity) {
