@@ -35,9 +35,13 @@ import org.siloserver.silo.model.playback.PlayerSubtitleInfo
  */
 object DutchAiSubtitles {
     const val LANGUAGE = "nl"
-    const val BUTTON_LABEL = "AI-ondertiteling genereren (Nederlands)"
+    /** The website's label (`AI_DUTCH_SYNC_LABEL` in davyflixAiSubtitles.ts). */
+    const val BUTTON_LABEL = "AI Nederlands maken (synchroon)"
     const val STARTING_LABEL = "AI-ondertiteling wordt gestart…"
     const val READY_LABEL = "Nederlandse AI-ondertiteling staat aan"
+
+    /** Shown while the automatic safety net (no Dutch subtitle found) makes one. */
+    const val PREPARING_LABEL = "Nederlandse ondertitel wordt klaargezet…"
 
     const val SELECT_LABEL = "Nederlandse ondertiteling aanzetten"
 
@@ -53,6 +57,8 @@ object DutchAiSubtitles {
         val language: String?,
         val forced: Boolean = false,
         val isDefault: Boolean = false,
+        /** Muxed with the video, so a translation of it is in sync. */
+        val embedded: Boolean = false,
     )
 
     /**
@@ -100,7 +106,7 @@ object DutchAiSubtitles {
 
     /** A subtitle track as a plan source. */
     fun source(track: PlayerSubtitleInfo): Source =
-        Source(track.index, track.language, forced = track.forced == true)
+        Source(track.index, track.language, forced = track.forced == true, embedded = track.source == "embedded")
 
     /**
      * The same route as the website (DragoWing/DavyFlix,
@@ -109,13 +115,19 @@ object DutchAiSubtitles {
      * 1. A Dutch track already exists (also one the server made earlier and
      *    stored): select it.
      * 2. Translate a text subtitle with the text model (Gemini): English
-     *    first, full tracks before forced ones. This takes seconds.
+     *    first, full tracks before forced ones, and an embedded track before a
+     *    sidecar or download (it is muxed with the video, so the translation
+     *    is in sync; an OpenSubtitles file can be timed for another release).
+     *    Never a track that is already Dutch. This takes seconds.
      * 3. Only without any usable subtitle: transcribe the audio (Whisper),
      *    English audio first, then the default track, and translate the
      *    transcript to Dutch.
      *
      * [subtitles] is every playable track; [translatable] the ones the server
-     * can read as text. Returns null when the server can't make Dutch subtitles.
+     * can read as text. [replaceExisting] skips step 1: "AI Nederlands maken
+     * (synchroon)" makes a fresh track even when a Dutch one (for example an
+     * OpenSubtitles file that runs out of sync) exists. Returns null when the
+     * server can't make Dutch subtitles.
      */
     fun plan(
         translateEnabled: Boolean,
@@ -123,12 +135,17 @@ object DutchAiSubtitles {
         subtitles: List<Source>,
         translatable: List<Source>,
         audio: List<Source>,
+        replaceExisting: Boolean = false,
     ): Plan? {
-        subtitles.firstOrNull { isDutch(it.language) }?.let {
-            return Plan(KIND_EXISTING, it.index, LANGUAGE, LANGUAGE)
+        if (!replaceExisting) {
+            subtitles.firstOrNull { isDutch(it.language) && !it.forced }?.let {
+                return Plan(KIND_EXISTING, it.index, LANGUAGE, LANGUAGE)
+            }
         }
         if (translateEnabled) {
-            val full = translatable.filterNot { it.forced }
+            val full = translatable
+                .filterNot { it.forced || isDutch(it.language) }
+                .sortedBy { !it.embedded }
             val source = full.firstOrNull { normalize(it.language) == "en" }
                 ?: full.firstOrNull { normalize(it.language).isNotEmpty() }
                 ?: full.firstOrNull()
@@ -171,6 +188,8 @@ fun DutchAiSubtitleProgressCard(
     error: String? = null,
     done: Boolean = false,
     modifier: Modifier = Modifier,
+    /** Started by itself because no Dutch subtitle was found: a calmer title. */
+    preparing: Boolean = false,
 ) {
     Surface(
         color = Color(0xE6141519),
@@ -190,6 +209,7 @@ fun DutchAiSubtitleProgressCard(
                     text = when {
                         error != null -> "AI-ondertiteling mislukt"
                         done -> DutchAiSubtitles.READY_LABEL
+                        preparing -> DutchAiSubtitles.PREPARING_LABEL
                         progress == null -> DutchAiSubtitles.STARTING_LABEL
                         else -> DutchAiSubtitles.progressLabel(progress, null)
                     },

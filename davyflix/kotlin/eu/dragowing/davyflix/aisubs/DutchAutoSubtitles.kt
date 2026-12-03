@@ -104,6 +104,12 @@ object DutchAutoSubtitles {
     /** The [prefetch] job for [mediaFileId], when a page started one. */
     fun prefetched(mediaFileId: Int): Deferred<Int?>? = prefetches[mediaFileId]
 
+    /** The server's AI subtitle features, or null when it can't say. */
+    suspend fun aiStatus(): org.siloserver.silo.model.subtitles.SubtitleAiStatus? {
+        val repository = repository() ?: return null
+        return (runCatching { repository.aiStatus() }.getOrNull() as? ApiResult.Success)?.data
+    }
+
     /** The active profile's subtitle language, for pages whose detail carries none. */
     suspend fun profileSubtitleLanguage(): String? =
         runCatching { GlobalContext.get().getOrNull<ProfileRepository>()?.getActiveProfile()?.subtitleLanguage }
@@ -127,6 +133,12 @@ object DutchAutoSubtitles {
  * index; [onDownload] hands a search result to the player's download path,
  * which loads and selects it; [onStored] reloads the track list and selects
  * the subtitle the server stored with that id (from a page's [DutchAutoSubtitles.prefetch]).
+ *
+ * The safety net (step 3 of the server's Dutch chain): when no provider has a
+ * Dutch subtitle, [onAiPlan] gets the AI job to start without a click, the
+ * same plan as the website's `startAutoDutchAiSubtitles` (translate a text
+ * subtitle, embedded first, else transcribe and translate the audio [audio]).
+ * The player's own AI path then selects the track when the server is done.
  */
 @Composable
 fun DutchAutoSubtitlesEffect(
@@ -138,6 +150,8 @@ fun DutchAutoSubtitlesEffect(
     onSelect: (Int) -> Unit,
     onDownload: (SubtitleResult) -> Unit,
     onStored: (Int) -> Unit,
+    audio: List<DutchAiSubtitles.Source> = emptyList(),
+    onAiPlan: ((DutchAiSubtitles.Plan) -> Unit)? = null,
 ) {
     val latestSession by rememberUpdatedState(sessionId)
     val latestTracks by rememberUpdatedState(tracks)
@@ -145,6 +159,8 @@ fun DutchAutoSubtitlesEffect(
     val latestSelect by rememberUpdatedState(onSelect)
     val latestDownload by rememberUpdatedState(onDownload)
     val latestStored by rememberUpdatedState(onStored)
+    val latestAudio by rememberUpdatedState(audio)
+    val latestAiPlan by rememberUpdatedState(onAiPlan)
     val wantsDutch = DutchAiSubtitles.isDutch(preferredLanguage)
 
     // The page's subtitle pop-up lists what the player loaded.
@@ -189,27 +205,47 @@ fun DutchAutoSubtitlesEffect(
             snapshotFlow { latestTracks }.first { it.isNotEmpty() }
         }
 
-        val playable = latestTracks.filterNot { it.unplayable }
-        val dutch = playable.filter { DutchAiSubtitles.isDutch(it.language) }
+        // Forced tracks only cover foreign lines, so only a full track counts.
+        fun fullDutch() = latestTracks.filter {
+            !it.unplayable && it.forced != true && DutchAiSubtitles.isDutch(it.language)
+        }
+        val dutch = fullDutch()
         if (dutch.isNotEmpty()) {
             search.cancel()
             val selected = latestSelected
             if (selected == null || dutch.none { it.index == selected }) {
-                // Full tracks before forced ones, which only cover foreign lines.
-                latestSelect((dutch.firstOrNull { it.forced != true } ?: dutch.first()).index)
+                // Embedded first: it is muxed with the video, so it is in sync.
+                latestSelect((dutch.firstOrNull { it.source == "embedded" } ?: dutch.first()).index)
             }
             return@LaunchedEffect
         }
+
+        // No Dutch subtitle at any provider: let the server's AI make one.
+        suspend fun safetyNet() {
+            val start = latestAiPlan ?: return
+            if (fullDutch().isNotEmpty()) return
+            val status = DutchAutoSubtitles.aiStatus() ?: return
+            val playable = latestTracks.filterNot { it.unplayable }
+            val plan = DutchAiSubtitles.plan(
+                translateEnabled = status.enabled,
+                transcribeEnabled = status.transcribeEnabled,
+                subtitles = playable.map(DutchAiSubtitles::source),
+                translatable = playable.filter(DutchAiSubtitles::isTextSource).map(DutchAiSubtitles::source),
+                audio = latestAudio,
+            ) ?: return
+            if (plan.kind != DutchAiSubtitles.KIND_EXISTING) start(plan)
+        }
+
         if (prefetch != null) {
-            val storedId = prefetch.await() ?: return@LaunchedEffect
-            if (latestTracks.any { !it.unplayable && DutchAiSubtitles.isDutch(it.language) }) return@LaunchedEffect
-            latestStored(storedId)
+            val storedId = prefetch.await()
+            if (fullDutch().isNotEmpty()) return@LaunchedEffect
+            if (storedId == null) safetyNet() else latestStored(storedId)
             return@LaunchedEffect
         }
-        val result = search.await() ?: return@LaunchedEffect
+        val result = search.await()
         // A Dutch track may have appeared while the search ran (another device, the AI button).
-        if (latestTracks.any { !it.unplayable && DutchAiSubtitles.isDutch(it.language) }) return@LaunchedEffect
-        latestDownload(result)
+        if (fullDutch().isNotEmpty()) return@LaunchedEffect
+        if (result == null) safetyNet() else latestDownload(result)
     }
 }
 
