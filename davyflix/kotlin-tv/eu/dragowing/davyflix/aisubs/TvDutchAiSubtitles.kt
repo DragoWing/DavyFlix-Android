@@ -179,8 +179,9 @@ fun TvDutchAutoSubtitles(
             scope.launch { viewModel.refreshSubtitles(subtitleId, TvSubtitleRefreshSource.Download) }
         },
         audio = TvDutchAiSubtitles.audioSources(state),
-        playingRelease = state.fileVersions.firstOrNull { it.fileId == (state.selectedFileId ?: state.mediaFileId) }
-            ?.let { it.fileName?.takeIf(String::isNotBlank) ?: it.editionRaw },
+        playingRelease = DutchAutoSubtitles.playingRelease(
+            state.fileVersions.firstOrNull { it.fileId == (state.selectedFileId ?: state.mediaFileId) },
+        ),
         onAiPlan = { plan ->
             val current = latestAi
             if (current != null && current.phase !is AiJobPhase.Submitting && current.phase !is AiJobPhase.Running) {

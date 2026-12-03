@@ -14,6 +14,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.context.GlobalContext
+import org.siloserver.silo.model.catalog.FileVersion
 import org.siloserver.silo.model.catalog.ItemDetail
 import org.siloserver.silo.model.playback.PlayerSubtitleInfo
 import org.siloserver.silo.model.subtitles.SubtitleDownloadRequest
@@ -142,6 +143,20 @@ object DutchAutoSubtitles {
         val group = Regex("""-([a-z0-9]+)(\[[^\]]*\])?$""", RegexOption.IGNORE_CASE).find(base)
             ?.groupValues?.get(1)?.lowercase().orEmpty()
         return ReleaseTags(source, group, resolution)
+    }
+
+    /**
+     * The release name to match subtitles against. A virtual (AIOStreams)
+     * version's file name is only the tail of its `virtual://` path (an IMDb
+     * id, say), so its `edition_raw`, the resolved release name, is used
+     * instead; a local file uses its own name, as the website does.
+     */
+    fun playingRelease(version: FileVersion?): String? {
+        if (version == null) return null
+        val virtual = version.filePath?.trim()?.startsWith("virtual://", ignoreCase = true) == true
+        val fileName = version.fileName?.takeIf(String::isNotBlank)
+        val edition = version.editionRaw?.takeIf(String::isNotBlank)
+        return if (virtual) edition else fileName ?: edition
     }
 
     /**
