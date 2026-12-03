@@ -425,6 +425,8 @@ fun TvPlayerScreen(
     val aiTranslate by viewModel.aiTranslate.collectAsState()
     // DavyFlix: completion counter when "AI-ondertiteling genereren (Nederlands)" was pressed; null when idle.
     var davyFlixDutchAiNonce by remember { mutableStateOf<Int?>(null) }
+    // DavyFlix: the job was started by the safety net (no Dutch subtitle found), not the HUD row.
+    var davyFlixDutchAiAuto by remember { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestOnExit by rememberUpdatedState(onExit)
     val context = LocalContext.current
@@ -2623,7 +2625,10 @@ fun TvPlayerScreen(
                             davyFlixDutchAiLabel = TvDutchAiSubtitles.label(state, aiTranslate),
                             onDavyFlixDutchAi = {
                                 viewModel.closeHUD()
-                                TvDutchAiSubtitles.start(viewModel, state, aiTranslate)?.let { davyFlixDutchAiNonce = it }
+                                TvDutchAiSubtitles.start(viewModel, state, aiTranslate)?.let {
+                                    davyFlixDutchAiNonce = it
+                                    davyFlixDutchAiAuto = false
+                                }
                             },
                             hdrEnabled = hdrEnabled,
                             onHdrEnabledChanged = viewModel::onSetHdrEnabled,
@@ -2847,14 +2852,20 @@ fun TvPlayerScreen(
             )
         }
         // DavyFlix: Dutch subtitles on by themselves when the profile prefers Dutch.
-        TvDutchAutoSubtitles(viewModel, state)
+        TvDutchAutoSubtitles(viewModel, state, aiTranslate) { nonce ->
+            davyFlixDutchAiNonce = nonce
+            davyFlixDutchAiAuto = true
+        }
         // DavyFlix: progress card for the Dutch AI subtitle.
         TvDutchAiSubtitleOverlay(
             ai = aiTranslate,
             startNonce = davyFlixDutchAiNonce,
             visible = !isInPictureInPictureMode && !state.hudOpen && !state.showAiTranslateDialog,
+            preparing = davyFlixDutchAiAuto,
+            viewModel = viewModel,
             onFinished = { failed ->
                 davyFlixDutchAiNonce = null
+                davyFlixDutchAiAuto = false
                 if (failed && !state.showAiTranslateDialog) viewModel.clearAiTranslateError()
             },
         )

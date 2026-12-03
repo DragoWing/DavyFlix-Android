@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,8 @@ object TvDutchAiSubtitles {
             subtitles = playable.map(DutchAiSubtitles::source),
             translatable = playable.filter(DutchAiSubtitles::isTextSource).map(DutchAiSubtitles::source),
             audio = audioSources(state),
+            // "AI Nederlands maken (synchroon)" also replaces a Dutch track that runs out of sync.
+            replaceExisting = true,
         )
     }
 
@@ -44,7 +47,7 @@ object TvDutchAiSubtitles {
      * index can name another track on the server. Those are the fallback when
      * the file's list is unknown.
      */
-    private fun audioSources(state: TvPlayerViewModel.UiState): List<DutchAiSubtitles.Source> {
+    internal fun audioSources(state: TvPlayerViewModel.UiState): List<DutchAiSubtitles.Source> {
         val fileId = state.selectedFileId ?: state.mediaFileId
         val serverTracks = state.fileVersions.firstOrNull { it.fileId == fileId }?.audioTracks.orEmpty()
         if (serverTracks.isNotEmpty()) {
@@ -78,8 +81,23 @@ object TvDutchAiSubtitles {
         }
         if (ai.phase is AiJobPhase.Submitting || ai.phase is AiJobPhase.Running) return null
         if (ai.phase is AiJobPhase.Failed) viewModel.clearAiTranslateError()
-        viewModel.submitAiTranslate(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage)
+        // The server picks the source (embedded first); the app's plan is the fallback.
+        val request = if (plan.kind == "translate") DutchAiSubtitles.serverPickPlan() else plan
+        fallback = plan.takeIf { request !== plan }
+        viewModel.submitAiTranslate(request.kind, request.sourceIndex, request.sourceLanguage, request.targetLanguage)
         return ai.completedNonce
+    }
+
+    /** The app's own plan, tried once when the server refuses source_index -1. */
+    internal var fallback: DutchAiSubtitles.Plan? = null
+
+    /** Sends [fallback] after a failure; true when it did. */
+    internal fun retryWithFallback(viewModel: TvPlayerViewModel): Boolean {
+        val plan = fallback ?: return false
+        fallback = null
+        viewModel.clearAiTranslateError()
+        viewModel.submitAiTranslate(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage)
+        return true
     }
 }
 
@@ -94,6 +112,10 @@ fun BoxScope.TvDutchAiSubtitleOverlay(
     startNonce: Int?,
     visible: Boolean,
     onFinished: (failed: Boolean) -> Unit,
+    /** Started by the safety net (no Dutch subtitle found), not the HUD row. */
+    preparing: Boolean = false,
+    /** Lets a refused `source_index` -1 request fall back to the app's own plan. */
+    viewModel: TvPlayerViewModel? = null,
 ) {
     if (startNonce == null) return
     val phase = ai.phase
@@ -102,8 +124,11 @@ fun BoxScope.TvDutchAiSubtitleOverlay(
     val cancelled = phase is AiJobPhase.Idle && !done
     LaunchedEffect(done, failed, cancelled) {
         when {
-            done -> { delay(4_000); onFinished(false) }
-            failed -> { delay(10_000); onFinished(true) }
+            done -> { TvDutchAiSubtitles.fallback = null; delay(4_000); onFinished(false) }
+            failed -> {
+                if (viewModel != null && !preparing && TvDutchAiSubtitles.retryWithFallback(viewModel)) return@LaunchedEffect
+                delay(10_000); onFinished(true)
+            }
             cancelled -> onFinished(false)
         }
     }
@@ -113,6 +138,7 @@ fun BoxScope.TvDutchAiSubtitleOverlay(
         message = (phase as? AiJobPhase.Running)?.message,
         error = (phase as? AiJobPhase.Failed)?.message,
         done = done,
+        preparing = preparing,
         modifier = Modifier
             .align(Alignment.TopCenter)
             .padding(top = 40.dp, start = 48.dp, end = 48.dp)
@@ -123,10 +149,18 @@ fun BoxScope.TvDutchAiSubtitleOverlay(
 /**
  * [DutchAutoSubtitlesEffect] for the TV player: switches on an existing Dutch
  * track, or downloads and selects the best "Ondertitels zoeken" result, when
- * the profile prefers Dutch.
+ * the profile prefers Dutch. Without any Dutch subtitle at the providers it
+ * starts the AI job itself and reports its completion counter to [onAutoAi],
+ * so the screen shows "Nederlandse ondertitel wordt klaargezet…".
  */
 @Composable
-fun TvDutchAutoSubtitles(viewModel: TvPlayerViewModel, state: TvPlayerViewModel.UiState) {
+fun TvDutchAutoSubtitles(
+    viewModel: TvPlayerViewModel,
+    state: TvPlayerViewModel.UiState,
+    ai: AiTranslateUiState? = null,
+    onAutoAi: (Int) -> Unit = {},
+) {
+    val latestAi by androidx.compose.runtime.rememberUpdatedState(ai)
     val selected = when (val identity = state.committedSubtitleIdentity) {
         is SubtitleIdentity.ServerSidecar -> identity.serverIndex
         is SubtitleIdentity.ServerBurnIn -> identity.serverIndex
@@ -143,6 +177,18 @@ fun TvDutchAutoSubtitles(viewModel: TvPlayerViewModel, state: TvPlayerViewModel.
         onDownload = viewModel::downloadSubtitle,
         onStored = { subtitleId ->
             scope.launch { viewModel.refreshSubtitles(subtitleId, TvSubtitleRefreshSource.Download) }
+        },
+        audio = TvDutchAiSubtitles.audioSources(state),
+        playingRelease = state.fileVersions.firstOrNull { it.fileId == (state.selectedFileId ?: state.mediaFileId) }
+            ?.let { it.fileName?.takeIf(String::isNotBlank) ?: it.editionRaw },
+        onAiPlan = { plan ->
+            val current = latestAi
+            if (current != null && current.phase !is AiJobPhase.Submitting && current.phase !is AiJobPhase.Running) {
+                if (current.phase is AiJobPhase.Failed) viewModel.clearAiTranslateError()
+                TvDutchAiSubtitles.fallback = null
+                viewModel.submitAiTranslate(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage)
+                onAutoAi(current.completedNonce)
+            }
         },
     )
 }
