@@ -229,7 +229,10 @@ de eerste). De speler vindt het dan als bestaand spoor; is de download nog bezig
 laadt de sporenlijst opnieuw en zet hem aan. Aangeroepen uit `ItemDetailScreen` (telefoon) en
 `TvItemDetailScreen` (TV), gemarkeerd met `// DavyFlix:`. Zonder zo'n paginabezoek start het zoeken direct bij het openen van de speler, parallel aan het opstarten, en de controle op
 een bestaand spoor gebeurt zodra de sessie en de sporenlijst er zijn (hooguit 1 seconde wachten op
-de lijst). Dit gebeurt één keer per bestand per spelerscherm; zet iemand daarna de ondertitels uit,
+de lijst). Het aanzetten wacht tot de speler zijn eerste beeld toont (`playerReady`, TV:
+`!awaitingFirstFrame`), omdat de TV-speler een keuze van vóór het koppelen van de speler kon laten vallen;
+staat het spoor na 5 seconden nog niet aan en is er niets anders gekozen, dan vraagt hij het één keer
+opnieuw (`SELECT_CONFIRM_MS`). Dit gebeurt één keer per bestand per spelerscherm; zet iemand daarna de ondertitels uit,
 dan blijven ze uit. Een gedownloade ondertitel blijft op de server staan, dus de volgende keer is
 het stap 1 en staat hij meteen aan. Zonder providers of zonder resultaat gebeurt er
 niets, behalve het AI-vangnet hieronder.
