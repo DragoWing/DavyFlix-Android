@@ -290,6 +290,13 @@ zoekresultaten op releasenaam en hash doet de server (matchscore). Telefoon:
 `onAiPlan` in `PlayerOverlay`; TV: `TvDutchAutoSubtitles(viewModel, state, aiTranslate) { … }` in
 `TvPlayerScreen`, met `preparing` op `TvDutchAiSubtitleOverlay`.
 
+Stap 1 en 2 gelden voor elke voorkeurstaal, niet alleen Nederlands (Engels profiel: Engels spoor aan of
+Engelse ondertitel downloaden); prefetch op de pagina en het AI-vangnet zijn alleen voor Nederlands. Alleen
+een volledig spoor met een echte taalcode in de voorkeurstaal telt (`DutchAutoSubtitles.targetLanguage`,
+`DutchAiSubtitles.normalize`): een naamloos of onbekend spoor ("Subtitle 2", `und`) houdt het zoeken niet
+tegen. Meldt de TV-speler binnen 5 seconden na het aanzetten dat het spoor niet laadt (`subtitleFailureId`,
+`failureNonce`), dan telt het niet en zoekt hij alsnog. Modus "Uit" (`subtitleMode`) slaat alles over.
+
 Code: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAutoSubtitles.kt`
 (`DutchAutoSubtitlesEffect`), aangeroepen uit `PlayerOverlay` (telefoon) en via `TvDutchAutoSubtitles`
 in `TvDutchAiSubtitles.kt` uit `TvPlayerScreen` (TV), gemarkeerd met `// DavyFlix:`.

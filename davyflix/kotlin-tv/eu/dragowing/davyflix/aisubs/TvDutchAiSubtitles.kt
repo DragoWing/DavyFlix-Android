@@ -186,6 +186,8 @@ fun TvDutchAutoSubtitles(
             state.fileVersions.firstOrNull { it.fileId == (state.selectedFileId ?: state.mediaFileId) },
         ),
         playerReady = !state.awaitingFirstFrame,
+        failureNonce = state.subtitleFailureId,
+        subtitleMode = state.preferredSubtitleMode,
         onAiPlan = { plan ->
             val current = latestAi
             if (current != null && current.phase !is AiJobPhase.Submitting && current.phase !is AiJobPhase.Running) {
