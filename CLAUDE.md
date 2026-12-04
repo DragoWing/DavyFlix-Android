@@ -102,7 +102,8 @@ DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert all
   `LiveTvScreen.kt` (zenders en gids op één scherm: per zender een rij met de programma's
   op een tijdlijn; favorieten, categorieën, regio's, zoeken),
   `LiveTvActivity.kt` (TV: het scherm als eigen activity), `LiveTvPlayerActivity.kt`
-  (ExoPlayer, HLS met TS als terugval, zappen met Channel Up/Down en D-pad, mini-overlay),
+  (ExoPlayer, HLS met TS als terugval, bediening als een IPTV-box: zie hieronder),
+  `LiveTvPlayerPanels.kt` (zenderlijst links en tv-gids met live preview in de speler),
   `LiveTvSubtitles.kt` (CC-paneel, ondertitelingssporen, tekststijl) en `LiveCaptions.kt`
   (Live Captions: spraak naar tekst op het geluid van de stream, Android 13+),
   `IptvSettingsActivity.kt` (Xtream Codes of M3U + EPG bekijken, invoeren, testen, opslaan,
@@ -122,6 +123,18 @@ DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert all
 - De TV-app krijgt `ktor-client-core` via het DavyFlix-blok in `androidTvApp/build.gradle.kts`.
 - Wachtwoord en playlist-adres komen nooit terug van de server; een leeg veld bij opslaan
   houdt de opgeslagen waarde.
+- Afstandsbediening in de speler (TiviMate-stijl, eigen DavyFlix-design): omhoog/omlaag zapt naar
+  de vorige/volgende zender (Channel Up/Down naar het volgende/vorige nummer), links of Terug opent de
+  halfdoorzichtige zender- en groepenlijst links (Favorieten, Recent bekeken, Alle zenders, de groepen
+  van de provider; de lijst volgt de gefocuste groep), OK of Guide opent de tv-gids met de stream als
+  live preview rechtsboven (dezelfde PlayerView, verkleind), rechts of Info toont de info-balk onderin.
+  Terug in de lijst sluit hem; nog een keer Terug binnen 2,5 s verlaat de speler. Menu/Captions of de
+  rij in de lijst opent de ondertiteling. Telefoon: knoppen Zenderlijst en Gids in de overlay.
+- Snel zappen: de streamlinks van de zenders erboven en eronder worden vooraf opgehaald
+  (`LiveTvSession.cachedStream`), en ExoPlayer start na 1 s buffer (`DefaultLoadControl`).
+- Recent bekeken: na 8 s afspelen `PUT /api/v2/iptv/recent/{id}`; de lijst komt van
+  `GET /api/v2/iptv/recent` (per profiel, gedeeld met de website). Een oudere server zonder die
+  endpoints geeft gewoon een lege lijst.
 - Favorieten staan op de server per profiel (`/api/v2/iptv/favorites`, `is_favorite` in de
   zenderlijst), dezelfde lijst als de website. Hartje links van elke zender; op TV ook lang
   OK op de zender.
