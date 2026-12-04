@@ -9,6 +9,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -20,6 +23,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -57,6 +61,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -74,20 +81,13 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.annotation.OptIn
-import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.DefaultLoadControl
-import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.audio.AudioSink
-import androidx.media3.exoplayer.audio.DefaultAudioSink
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.ui.PlayerView
 import org.koin.core.context.GlobalContext
 import org.siloserver.silo.common.player.SubtitleManager
@@ -126,10 +126,14 @@ import kotlinx.coroutines.launch
  *   style (CaptioningManager) when the viewer picks that.
  */
 @OptIn(markerClass = [UnstableApi::class])
-class LiveTvPlayerActivity : ComponentActivity() {
+open class LiveTvPlayerActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_CHANNEL_ID = "eu.dragowing.davyflix.livetv.CHANNEL_ID"
+        /** Opened from the TV's Live TV preview: zoom from [EXTRA_FROM_RECT] and back. */
+        const val EXTRA_FROM_RECT = "eu.dragowing.davyflix.livetv.FROM_RECT"
+        private const val ZOOM_IN_MILLIS = 320
+        private const val ZOOM_OUT_MILLIS = 260
         private const val OVERLAY_MILLIS = 4_000L
         private const val TUNE_DEBOUNCE_MILLIS = 200L
         /** Playback this long counts as watched; zapping past a channel does not. */
@@ -151,6 +155,11 @@ class LiveTvPlayerActivity : ComponentActivity() {
     private var player: ExoPlayer? = null
     private var isTv = false
     private var wasStopped = false
+    /** The preview's place on screen when opened from it (TV), else null. */
+    private var fromRect: android.graphics.Rect? = null
+    private var exiting by mutableStateOf(false)
+    /** TV: the info bar's buttons have the D-pad (Right or Info). */
+    private var actionsOpen by mutableStateOf(false)
 
     private var channels by mutableStateOf<List<IptvChannel>>(emptyList())
     private var index by mutableIntStateOf(0)
@@ -294,8 +303,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         isTv = LiveTv.isTv(this)
-        // One stream at a time: the full-screen player takes over from the preview.
-        LiveTvPreview.stop()
+        fromRect = if (isTv) intent.getParcelableExtraCompat(EXTRA_FROM_RECT) else null
         if (!isTv) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -304,35 +312,10 @@ class LiveTvPlayerActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
 
-        // The audio sink taps decoded PCM for Live Captions; TS streams expose
-        // CEA-608 captions even without a caption descriptor in the PMT.
-        val renderers = object : DefaultRenderersFactory(this) {
-            override fun buildAudioSink(
-                context: Context,
-                enableFloatOutput: Boolean,
-                enableAudioOutputPlaybackParams: Boolean,
-            ): AudioSink = DefaultAudioSink.Builder(context)
-                .setEnableFloatOutput(enableFloatOutput)
-                .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
-                .setAudioProcessors(arrayOf(captions.processor))
-                .build()
-        }
-        val extractors = DefaultExtractorsFactory().setTsSubtitleFormats(
-            listOf(Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).build()),
-        )
-        // Start a live channel after one second of buffer (two after a stall)
-        // instead of the default 2.5 / 5 seconds, so zapping feels instant.
-        val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(15_000, 50_000, 1_000, 2_000)
-            .build()
-        player = ExoPlayer.Builder(this, renderers)
-            .setLoadControl(loadControl)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(this, extractors))
-            .build()
-            .also {
-                it.playWhenReady = true
-                it.addListener(listener)
-            }
+        // The same player as the Live TV preview: what plays there goes on
+        // here without loading again (and back again after Back).
+        bindPlayer()
+        LiveTvPreview.audioTap = captions.tap
 
         captionChoice = LiveTvCaptionPrefs.choice(this)
         liveLanguage = LiveTvCaptionPrefs.liveLanguage(this)
@@ -372,7 +355,15 @@ class LiveTvPlayerActivity : ComponentActivity() {
                 }
             }
         } else {
-            tune(channels.indexOfFirst { it.id == channelId }.coerceAtLeast(0), debounce = false)
+            val target = channels.indexOfFirst { it.id == channelId }.coerceAtLeast(0)
+            val adopted = LiveTvPreview.currentStream()
+            if (fromRect != null && adopted != null && adopted.channelId == channelId &&
+                LiveTvPreview.channel?.id == channelId && player?.playbackState != Player.STATE_IDLE
+            ) {
+                adopt(target, adopted)
+            } else {
+                tune(target, debounce = false)
+            }
         }
 
         // Keep now/next in the overlay current.
@@ -398,6 +389,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
         super.onStart()
         if (wasStopped) {
             wasStopped = false
+            bindPlayer()
             if (captionChoice == CaptionChoice.Live) captions.start(liveLanguage)
             // Fresh token and back to the live edge.
             tune(index, debounce = false)
@@ -413,7 +405,8 @@ class LiveTvPlayerActivity : ComponentActivity() {
         stableJob?.cancel()
         watchJob?.cancel()
         prefetchJob?.cancel()
-        player?.stop()
+        // Handed back to the preview: the picture goes on there.
+        if (!handOverToPreview) player?.stop()
     }
 
     override fun onDestroy() {
@@ -424,11 +417,52 @@ class LiveTvPlayerActivity : ComponentActivity() {
         reconnectJob?.cancel()
         stableJob?.cancel()
         player?.removeListener(listener)
-        player?.release()
         player = null
-        if (handOverToPreview) {
-            channels.getOrNull(index)?.let { LiveTvPreview.play(applicationContext, it, channels) }
+        if (LiveTvPreview.audioTap === captions.tap) LiveTvPreview.audioTap = null
+        // The shared player goes back to the preview, or stops.
+        LiveTvPreview.release(handBack = handOverToPreview)
+    }
+
+    /** Takes the shared player (again, after the app was in the background). */
+    private fun bindPlayer() {
+        player?.removeListener(listener)
+        player = LiveTvPreview.takeOver(this).also {
+            it.playWhenReady = true
+            it.addListener(listener)
         }
+        playerView?.player = player
+    }
+
+    /** The preview already plays [stream] for channel [target]: go on with it. */
+    private fun adopt(target: Int, stream: IptvStream) {
+        index = target
+        currentStream = stream
+        usingTs = stream.hlsUrl == null
+        streamFromCache = false
+        everPlayed = player?.playbackState == Player.STATE_READY
+        buffering = player?.playbackState == Player.STATE_BUFFERING
+        errorText = null
+        showOverlay()
+        if (everPlayed) startWatchTimer()
+        prefetchNeighbours()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun android.content.Intent.getParcelableExtraCompat(name: String): android.graphics.Rect? =
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getParcelableExtra(name, android.graphics.Rect::class.java)
+        } else {
+            getParcelableExtra(name)
+        }
+
+    /**
+     * Back to the Live TV screen: the picture shrinks into the preview and
+     * keeps playing there.
+     */
+    private fun zoomBackToGuide() {
+        if (exiting) return
+        handOverToPreview = true
+        exiting = true
     }
 
     private fun chooseCaptions(choice: CaptionChoice) {
@@ -460,8 +494,8 @@ class LiveTvPlayerActivity : ComponentActivity() {
 
     /** Remote keys, read by the root of [PlayerScreen]; true when handled. */
     private fun handleKey(event: KeyEvent): Boolean {
-        // An open panel takes the D-pad.
-        if (panelOpen || panel != Panel.None) return false
+        // An open panel or the action row takes the D-pad.
+        if (panelOpen || panel != Panel.None || actionsOpen || exiting) return false
         if (event.action != KeyEvent.ACTION_DOWN) return false
         when (event.keyCode) {
             KeyEvent.KEYCODE_CAPTIONS, KeyEvent.KEYCODE_MENU -> {
@@ -480,7 +514,12 @@ class LiveTvPlayerActivity : ComponentActivity() {
             }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 if (event.repeatCount == 0) {
-                    if (errorText != null) tune(index, debounce = false) else openGuide()
+                    when {
+                        errorText != null -> tune(index, debounce = false)
+                        // Opened from the Live TV preview: OK zooms back into it.
+                        fromRect != null -> zoomBackToGuide()
+                        else -> openGuide()
+                    }
                 }
                 return true
             }
@@ -493,7 +532,8 @@ class LiveTvPlayerActivity : ComponentActivity() {
                 return true
             }
             KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_INFO -> {
-                showOverlay()
+                // The info bar with buttons the D-pad reaches: subtitles, list, guide.
+                if (isTv) actionsOpen = true else showOverlay()
                 return true
             }
             in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> {
@@ -517,9 +557,14 @@ class LiveTvPlayerActivity : ComponentActivity() {
         panel = Panel.Guide
     }
 
-    /** Back on the remote with no panel open: the list, or leave after closing it. */
+    /**
+     * Back on the remote with no panel open. Opened from the Live TV preview:
+     * zoom back into it. Otherwise the list, or leave after closing it.
+     */
     private fun onTvBack() {
-        if (System.currentTimeMillis() - lastBackMs < EXIT_BACK_MILLIS) {
+        if (fromRect != null) {
+            zoomBackToGuide()
+        } else if (System.currentTimeMillis() - lastBackMs < EXIT_BACK_MILLIS) {
             // Back on the Live TV screen, the channel keeps playing in the
             // preview, once this player let go of the stream (onDestroy).
             handOverToPreview = isTv
@@ -530,7 +575,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
     }
 
     private fun closePanel(byBack: Boolean) {
-        if (byBack && panel == Panel.List) {
+        if (byBack && panel == Panel.List && fromRect == null) {
             lastBackMs = System.currentTimeMillis()
             android.widget.Toast.makeText(this, "Druk nog een keer op Terug om Live TV te sluiten", android.widget.Toast.LENGTH_SHORT).show()
         }
@@ -721,6 +766,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
             return
         }
         val mime = if (url == stream.hlsUrl) MimeTypes.APPLICATION_M3U8 else MimeTypes.VIDEO_MP2T
+        channels.getOrNull(index)?.let { LiveTvPreview.follow(it, channels, stream, usingTs) }
         p.setMediaItem(MediaItem.Builder().setUri(url).setMimeType(mime).build())
         p.prepare()
         p.play()
@@ -751,12 +797,40 @@ class LiveTvPlayerActivity : ComponentActivity() {
             }
         }
         // TV remote: Back opens the channel list; see onTvBack.
-        BackHandler(enabled = isTv && panel == Panel.None && !panelOpen) { onTvBack() }
+        BackHandler(enabled = isTv && panel == Panel.None && !panelOpen && !actionsOpen) { onTvBack() }
+        BackHandler(enabled = actionsOpen) {
+            actionsOpen = false
+            runCatching { rootFocus.requestFocus() }
+        }
+
+        // Opened from the Live TV preview: the picture grows out of the
+        // preview's corner, and shrinks back into it on the way out.
+        val zoom = remember { Animatable(if (fromRect != null) 0f else 1f) }
+        var zoomRect by remember { mutableStateOf(fromRect) }
+        LaunchedEffect(Unit) {
+            if (fromRect != null) zoom.animateTo(1f, tween(ZOOM_IN_MILLIS, easing = FastOutSlowInEasing))
+        }
+        LaunchedEffect(exiting) {
+            if (!exiting) return@LaunchedEffect
+            panel = Panel.None
+            panelOpen = false
+            actionsOpen = false
+            val target = LiveTvPreview.previewBounds ?: fromRect
+            if (target != null) {
+                zoomRect = target
+                zoom.animateTo(0f, tween(ZOOM_OUT_MILLIS, easing = FastOutSlowInEasing))
+            }
+            finish()
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
+        val zoomed = zoom.value >= 1f
 
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black)
+                // Behind a zooming picture the Live TV screen shows through.
+                .drawBehind { drawRect(Color.Black.copy(alpha = zoom.value)) }
                 .focusRequester(rootFocus)
                 .focusable()
                 .onPreviewKeyEvent { handleKey(it.nativeKeyEvent) }
@@ -799,18 +873,31 @@ class LiveTvPlayerActivity : ComponentActivity() {
                 },
                 // With the guide open the same player shrinks into its
                 // top-right corner as a live preview; it never stops.
-                modifier = if (panel == Panel.Guide) {
-                    val (previewWidth, previewHeight) = guidePreviewSize(maxWidth)
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(GuidePreviewMargin)
-                        .size(previewWidth, previewHeight)
-                } else {
-                    Modifier.fillMaxSize()
+                modifier = when {
+                    panel == Panel.Guide -> {
+                        val (previewWidth, previewHeight) = guidePreviewSize(maxWidth)
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(GuidePreviewMargin)
+                            .size(previewWidth, previewHeight)
+                    }
+                    zoomRect != null -> Modifier.layout { measurable, constraints ->
+                        // Between the preview's rectangle (0) and full screen (1).
+                        val r = zoomRect!!
+                        val z = zoom.value
+                        fun lerp(a: Int, b: Int) = (a + (b - a) * z).toInt()
+                        val w = lerp(r.width(), constraints.maxWidth).coerceAtLeast(1)
+                        val h = lerp(r.height(), constraints.maxHeight).coerceAtLeast(1)
+                        val placeable = measurable.measure(Constraints.fixed(w, h))
+                        layout(constraints.maxWidth, constraints.maxHeight) {
+                            placeable.place(lerp(r.left, 0), lerp(r.top, 0))
+                        }
+                    }
+                    else -> Modifier.fillMaxSize()
                 },
             )
 
-            if (buffering && errorText == null) {
+            if (buffering && errorText == null && zoomed) {
                 CircularProgressIndicator(color = LiveTvAccent, modifier = Modifier.align(Alignment.Center))
             }
 
@@ -840,7 +927,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
 
             val channel = channels.getOrNull(index)
             AnimatedVisibility(
-                visible = overlayVisible && channel != null && panel == Panel.None,
+                visible = (overlayVisible || actionsOpen) && zoomed && !exiting && channel != null && panel == Panel.None,
                 enter = fadeIn(),
                 exit = fadeOut(),
                 modifier = Modifier.fillMaxSize(),
@@ -848,6 +935,26 @@ class LiveTvPlayerActivity : ComponentActivity() {
                 if (channel != null) {
                     ChannelOverlay(channel = channel, nowMs = nowMs)
                 }
+            }
+            if (isTv && actionsOpen && zoomed && panel == Panel.None && channel != null) {
+                TvActionRow(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 48.dp, bottom = 168.dp),
+                    onCaptions = {
+                        actionsOpen = false
+                        panelOpen = true
+                    },
+                    onList = {
+                        actionsOpen = false
+                        openList()
+                    },
+                    onGuide = {
+                        actionsOpen = false
+                        openGuide()
+                    },
+                    onBackToGuide = if (fromRect != null) ({ zoomBackToGuide() }) else null,
+                )
             }
 
             if (typedNumber.isNotEmpty()) {
@@ -1056,6 +1163,66 @@ class LiveTvPlayerActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * TV: the buttons on the info bar (Right or Info), so subtitles, the channel
+ * list and the guide are a D-pad press away. The first button takes focus.
+ */
+@Composable
+private fun TvActionRow(
+    modifier: Modifier,
+    onCaptions: () -> Unit,
+    onList: () -> Unit,
+    onGuide: () -> Unit,
+    onBackToGuide: (() -> Unit)?,
+) {
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        delay(50)
+        runCatching { first.requestFocus() }
+    }
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TvActionButton("Ondertiteling (CC)", Icons.Outlined.ClosedCaption, onCaptions, Modifier.focusRequester(first))
+        TvActionButton("Zenderlijst", Icons.AutoMirrored.Filled.List, onList)
+        TvActionButton("Tv-gids", Icons.Filled.DateRange, onGuide)
+        if (onBackToGuide != null) {
+            TvActionButton("Klein beeld", Icons.Filled.KeyboardArrowDown, onBackToGuide)
+        }
+    }
+}
+
+@Composable
+private fun TvActionButton(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        interactionSource = interaction,
+        shape = RoundedCornerShape(24.dp),
+        color = if (focused) Color.White else Color(0xCC16181F),
+        contentColor = if (focused) Color(0xFF111217) else Color.White,
+        border = if (focused) null else androidx.compose.foundation.BorderStroke(1.dp, Color(0x33FFFFFF)),
+        modifier = modifier,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
     }
 }

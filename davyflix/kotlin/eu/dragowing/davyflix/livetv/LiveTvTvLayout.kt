@@ -43,6 +43,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -126,7 +128,8 @@ internal fun LiveTvTvLayout(
 
     fun choose(channel: IptvChannel) {
         if (LiveTvPreview.channel?.id == channel.id && LiveTvPreview.errorText == null) {
-            LiveTv.play(context, channel, shown)
+            // Already playing: the preview grows to full screen, no reload.
+            LiveTv.playFromPreview(context, channel, shown)
         } else {
             LiveTvPreview.play(context, channel, shown)
         }
@@ -299,6 +302,15 @@ private fun PreviewBox(modifier: Modifier) {
     val channel = LiveTvPreview.channel
     Box(
         modifier
+            .onGloballyPositioned { coords ->
+                val b = coords.boundsInWindow()
+                LiveTvPreview.previewBounds = android.graphics.Rect(
+                    b.left.toInt(),
+                    b.top.toInt(),
+                    b.right.toInt(),
+                    b.bottom.toInt(),
+                )
+            }
             .clip(RoundedCornerShape(12.dp))
             .background(Color.Black)
             .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(12.dp)),

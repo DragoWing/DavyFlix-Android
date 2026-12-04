@@ -51,6 +51,13 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+        <!-- Opened from the TV's Live TV preview: translucent, so the picture zooms over the guide. -->
+        <activity
+            android:name="eu.dragowing.davyflix.livetv.LiveTvTvPlayerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
         <activity
             android:name="eu.dragowing.davyflix.livetv.IptvSettingsActivity"
             android:exported="false"

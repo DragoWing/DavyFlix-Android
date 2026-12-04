@@ -130,8 +130,11 @@ DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert all
   halfdoorzichtige zender- en groepenlijst links (Favorieten, Recent bekeken, Alle zenders, de groepen
   van de provider; de lijst volgt de gefocuste groep), OK of Guide opent de tv-gids met de stream als
   live preview rechtsboven (dezelfde PlayerView, verkleind), rechts of Info toont de info-balk onderin.
-  Terug in de lijst sluit hem; nog een keer Terug binnen 2,5 s verlaat de speler. Menu/Captions of de
-  rij in de lijst opent de ondertiteling. Telefoon: knoppen Zenderlijst en Gids in de overlay.
+  Terug in de lijst sluit hem; nog een keer Terug binnen 2,5 s verlaat de speler. Geopend vanuit de
+  preview van het TV-scherm gaan Terug en OK juist terug naar de gids (zie hieronder) en opent Guide
+  de gids in de speler. Rechts of Info opent op TV de info-balk met knoppen die de D-pad bereikt:
+  Ondertiteling (CC), Zenderlijst, Tv-gids en Klein beeld. Menu/Captions of de rij in de lijst opent
+  de ondertiteling ook. Telefoon: knoppen Zenderlijst, Gids en CC in de overlay.
 - Snel zappen: de streamlinks van de zenders erboven en eronder worden vooraf opgehaald
   (`LiveTvSession.cachedStream`), en ExoPlayer start na 1 s buffer (`DefaultLoadControl`).
 - Recent bekeken: na 8 s afspelen `PUT /api/v2/iptv/recent/{id}`; de lijst komt van
@@ -146,6 +149,12 @@ DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert all
   de groepen van de provider, instellingen); de gids volgt de gefocuste groep. Bovenaan de info van
   het gefocuste programma en rechts de live preview. OK op een zender speelt hem in de preview, nog
   een keer OK opent de volledige speler. Het scherm start de laatst bekeken zender in de preview.
+- Klein ↔ groot zonder herladen: de volledige speler gebruikt dezelfde ExoPlayer als de preview
+  (`LiveTvPreview.takeOver`/`release`). Vanuit de preview opent `LiveTv.playFromPreview` de
+  doorzichtige `LiveTvTvPlayerActivity` (zelfde code als `LiveTvPlayerActivity`, ander thema) met de
+  plek van de preview (`previewBounds`); het beeld zoomt van daar naar volledig scherm, zonder
+  opnieuw te tunen. Terug of OK zoomt terug in de preview, die gewoon doorspeelt. Live Captions
+  luisteren mee via `LiveTvPreview.audioTap`.
 - Preview en mini-speler (`LiveTvPreview`): één ExoPlayer voor het hele proces. Verlaat je Live TV,
   dan speelt de zender door als mini-speler rechtsonder in de TV-app (`LiveTvMiniPlayer`, niet
   focusbaar). Play/Pause of Stop sluit hem, Channel Up/Down zapt, Guide/TV opent Live TV
@@ -230,7 +239,9 @@ zijn eigen plan (`plan()` hieronder). Het AI-vangnet stuurt meteen het eigen pla
 - Telefoon: knop bovenaan het ondertitelmenu in `TracksSheet` (boven Uit en de sporen), logica en
   kaart in `PlayerOverlay`.
 - TV: eerste rij van de ondertitellijst in `HudSubtitlesPane` (`TvPlayerHud`), één keer omhoog
-  vanaf het huidige spoor, OK start hem. De rij toont het percentage. De TV-only code staat in
+  vanaf het huidige spoor, OK start hem. De knop Ondertiteling in de bedieningsbalk opent dat volledige
+  paneel (alle sporen, Ondertitels zoeken, AI), niet de korte lijst van upstream (`// DavyFlix:` bij
+  `onOpenQuickSubtitles` in `TvPlayerScreen`). De rij toont het percentage. De TV-only code staat in
   `davyflix/kotlin-tv/eu/dragowing/davyflix/aisubs/TvDutchAiSubtitles.kt` (eigen `srcDir` in het
   DavyFlix-blok van `androidTvApp/build.gradle.kts`, omdat hij TV-spelerklassen gebruikt) en wordt
   aangeroepen vanuit `TvPlayerScreen`.

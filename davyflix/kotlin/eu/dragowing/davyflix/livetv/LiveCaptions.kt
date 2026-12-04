@@ -49,7 +49,10 @@ class LiveCaptionEngine(
     private val main = Handler(Looper.getMainLooper())
 
     /** Install in the player's audio sink; it does nothing while captions are off. */
-    val processor = TeeAudioProcessor(PcmTap())
+    val processor: TeeAudioProcessor get() = TeeAudioProcessor(tap)
+
+    /** The PCM tap itself, for a player shared with other screens ([LiveTvPreview.audioTap]). */
+    val tap: TeeAudioProcessor.AudioBufferSink = PcmTap()
 
     @Volatile private var capturing = false
     private val queue = ArrayBlockingQueue<ByteArray>(64)
