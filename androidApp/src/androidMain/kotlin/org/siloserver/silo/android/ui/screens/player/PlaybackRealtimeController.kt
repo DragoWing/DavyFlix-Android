@@ -9,6 +9,7 @@ import org.siloserver.silo.playback.decodePlaybackSubtitleSyncUpdated
 import org.siloserver.silo.playback.decodePlaybackSubtitleTimingChanged
 import org.siloserver.silo.playback.decidePlaybackAction
 import org.siloserver.silo.playback.isTransport
+import eu.dragowing.davyflix.markers.DavyFlixMarkerCatchUp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -44,6 +45,14 @@ class PlaybackRealtimeController(
     }
 
     fun start() {
+        // DavyFlix: re-read the markers if TheIntroDB's intro arrives after start.
+        scope.launch {
+            DavyFlixMarkerCatchUp.run(
+                isEpisode = { viewModel.uiState.value.let { it.sessionId == sessionId && it.seriesId != null } },
+                hasIntro = { viewModel.uiState.value.intro != null },
+                reconcile = { viewModel.reconcileMarkers(sessionId) },
+            )
+        }
         scope.launch {
             var backoff = BACKOFF_START_MS
             while (isActive) {
