@@ -45,6 +45,25 @@ object LiveTv {
         )
     }
 
+    /**
+     * TV: [channel] already plays in the Live TV preview; the same player
+     * zooms from the preview to full screen, without loading again.
+     */
+    internal fun playFromPreview(context: Context, channel: IptvChannel, zapList: List<IptvChannel>) {
+        val bounds = LiveTvPreview.previewBounds
+        if (bounds == null) {
+            play(context, channel, zapList)
+            return
+        }
+        LiveTvSession.zapList = zapList.ifEmpty { listOf(channel) }
+        val intent = Intent(context, LiveTvTvPlayerActivity::class.java)
+            .putExtra(LiveTvPlayerActivity.EXTRA_CHANNEL_ID, channel.id)
+            .putExtra(LiveTvPlayerActivity.EXTRA_FROM_RECT, android.graphics.Rect(bounds))
+        // No window animation: the picture itself zooms.
+        val options = android.app.ActivityOptions.makeCustomAnimation(context, 0, 0).toBundle()
+        context.startActivity(intent, options)
+    }
+
     fun isTv(context: Context): Boolean {
         val uiMode = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
         return uiMode?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
