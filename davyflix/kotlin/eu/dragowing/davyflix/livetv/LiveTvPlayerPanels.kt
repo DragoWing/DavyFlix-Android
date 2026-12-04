@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -235,11 +236,11 @@ internal fun ChannelListPanel(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun PanelRow(
+internal fun PanelRow(
     selected: Boolean,
     onClick: () -> Unit,
     onFocused: (() -> Unit)? = null,
-    content: @Composable () -> Unit,
+    content: @Composable RowScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -414,7 +415,7 @@ internal fun GuideOverlay(
 }
 
 @Composable
-private fun InfoPanel(
+internal fun InfoPanel(
     channel: IptvChannel?,
     programme: IptvProgramme?,
     nowMs: Long,
