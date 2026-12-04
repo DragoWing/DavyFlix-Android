@@ -251,13 +251,20 @@ internal fun TvPartyButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
+    // DavyFlix: also follow the focus system directly, so the label always turns
+    // dark on the white focus capsule (white on white was unreadable on TV).
+    var hasFocus by remember { mutableStateOf(false) }
+    val focused = isFocused || hasFocus
     val shape = RoundedCornerShape(100.dp)
-    val (restFill, restContent, restBorder) = when (kind) {
+    // DavyFlix: a dimmed white pill turns its dark label into grey on grey, so an
+    // inactive primary button rests in the chrome style instead.
+    val restKind = if (kind == TvPartyButtonKind.Primary && !state.actionable) TvPartyButtonKind.Secondary else kind
+    val (restFill, restContent, restBorder) = when (restKind) {
         TvPartyButtonKind.Primary -> Triple(SiloOnSurface, DarkBackground, Color.Transparent)
         TvPartyButtonKind.Secondary -> Triple(PartyChromeFill, SiloOnSurface, PartyChromeBorder)
         TvPartyButtonKind.Outlined -> Triple(Color.Transparent, SiloOnSurface, SiloOnSurface.copy(alpha = 0.8f))
     }
-    val content = if (isFocused) FocusedContent else restContent
+    val content = if (focused) FocusedContent else restContent
     Surface(
         onClick = { state.perform(onClick) },
         enabled = state.focusable,
@@ -282,7 +289,9 @@ internal fun TvPartyButton(
             focusedGlow = Glow(elevationColor = Color.White.copy(alpha = 0.22f), elevation = 16.dp),
         ),
         modifier = modifier
-            .alpha(if (state.actionable) 1f else 0.45f)
+            .onFocusChanged { hasFocus = it.isFocused } // DavyFlix
+            // DavyFlix: never dim the focused capsule; its dark label must stay crisp.
+            .alpha(if (state.actionable || focused) 1f else 0.45f)
             .tvControlSemantics(state),
     ) {
         Row(
