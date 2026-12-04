@@ -336,6 +336,15 @@ met de serverlabel die het streamspoor speelt (de Engelstalige dubbelingen onder
 `// DavyFlix:`: `buildTvSubtitleHudOptions` in `TvSubtitleHudState`, `applyAutomaticSubtitleSelection` en
 `selectSubtitleOption` in `TvPlayerViewModel`.
 
+## Intro overslaan (TheIntroDB)
+
+De server zoekt de intro van een aflevering op bij TheIntroDB als het afspelen start; bij AIOStreams-streams
+komt dat antwoord pas na de stream-probe. De speler krijgt het via `markers_updated` of leest de markers opnieuw
+als de control-socket opent. `davyflix/kotlin/eu/dragowing/davyflix/markers/DavyFlixMarkerCatchUp.kt` leest ze
+bij een aflevering zonder intro daarnaast na 15, 40 en 90 seconden opnieuw (`reconcileMarkers`), zodat de knop
+"Intro overslaan" ook verschijnt als de socket laat of niet verbindt. Aangeroepen uit `start()` van
+`PlaybackRealtimeController` (telefoon) en `TvPlaybackRealtimeController` (TV), gemarkeerd met `// DavyFlix:`.
+
 ## Watch Party (protocolnaam)
 
 De DavyFlix-server erfde van kipsilabs/vio de room-socketnaam `vio.room.v2` in plaats van
