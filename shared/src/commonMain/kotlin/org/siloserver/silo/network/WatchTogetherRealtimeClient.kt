@@ -1,5 +1,6 @@
 package org.siloserver.silo.network
 
+import org.siloserver.silo.watchtogether.WATCH_PARTY_SOCKET_PROTOCOLS
 import org.siloserver.silo.network.localroute.stayOnSavedAddress
 import org.siloserver.silo.model.watchtogether.RoomPlaybackState
 import org.siloserver.silo.model.watchtogether.RoomSnapshot
@@ -137,7 +138,7 @@ private fun roomPath(roomId: String) = "/api/v2/watch-together/rooms/${roomId.en
  * see [RoomTicketExpiringException].
  */
 internal fun validRoomTicket(ticket: WsTicketResponse): Boolean =
-    ticket.protocol == ROOM_SOCKET_PROTOCOL && ticket.expiresIn in 0..30 &&
+    ticket.protocol in WATCH_PARTY_SOCKET_PROTOCOLS && ticket.expiresIn in 0..30 && // DavyFlix: silo or vio name
         ticket.maxConnectionSeconds in 1..300 && ticket.ticket.isNotEmpty() &&
         ticket.ticket.all { it.isLetterOrDigit() && it.code < 128 || it in "!#$%&'*+-.^_`|~" }
 
@@ -159,7 +160,7 @@ private class KtorWatchTogetherSocketConnector(
         check(validRoomTicket(ticket)) { "room_ticket_invalid" }
         if (ticket.expiresIn == 0) throw RoomTicketExpiringException()
         val session = client.webSocketSession { roomSocketUpgrade(request.authScope, request.roomId, ticket) }
-        if (session.call.response.headers[HttpHeaders.SecWebSocketProtocol] != ROOM_SOCKET_PROTOCOL) {
+        if (session.call.response.headers[HttpHeaders.SecWebSocketProtocol] != ticket.protocol) { // DavyFlix: the ticket's name
             runCatching { session.close() }
             throw IllegalStateException("room_socket_protocol_rejected")
         }
@@ -180,7 +181,8 @@ internal fun HttpRequestBuilder.roomSocketUpgrade(scope: AuthScopeSnapshot, room
     authScope(scope); skipSiloAuth(); singleAttempt()
     headers.remove(HttpHeaders.Authorization)
     headers.remove("X-Profile-Id"); headers.remove("X-Profile-Token")
-    header(HttpHeaders.SecWebSocketProtocol, "$ROOM_SOCKET_PROTOCOL, silo.ticket.${ticket.ticket}")
+    // DavyFlix: offer the protocol the ticket names (silo.room.v2, or vio.room.v2 on a vio-named server).
+    header(HttpHeaders.SecWebSocketProtocol, "${ticket.protocol}, silo.ticket.${ticket.ticket}")
 }
 
 private class KtorWatchTogetherSocketConnection(

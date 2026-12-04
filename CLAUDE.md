@@ -310,6 +310,17 @@ met de serverlabel die het streamspoor speelt (de Engelstalige dubbelingen onder
 `// DavyFlix:`: `buildTvSubtitleHudOptions` in `TvSubtitleHudState`, `applyAutomaticSubtitleSelection` en
 `selectSubtitleOption` in `TvPlayerViewModel`.
 
+## Watch Party (protocolnaam)
+
+De DavyFlix-server erfde van kipsilabs/vio de room-socketnaam `vio.room.v2` in plaats van
+`silo.room.v2`; daardoor meldde de app "Deze server ondersteunt Watch Party nog niet". De server
+zegt weer `silo.room.v2`, maar de app accepteert beide (`WATCH_PARTY_SOCKET_PROTOCOLS` in
+`WatchPartyCapabilities.kt`) en biedt bij het verbinden de naam aan die het ticket noemt
+(`WatchTogetherRealtimeClient`). Gemarkeerd met `// DavyFlix:`.
+
+TV-knoppen (`TvPartyButton` in `TvWatchPartyStyle.kt`): gefocust altijd witte capsule met donkere
+tekst op volle sterkte; een niet-bruikbare primaire knop rust in de donkere chrome-stijl.
+
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.

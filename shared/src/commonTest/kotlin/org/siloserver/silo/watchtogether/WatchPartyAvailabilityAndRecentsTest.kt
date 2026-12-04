@@ -53,6 +53,13 @@ class WatchPartyAvailabilityAndRecentsTest {
         assertTrue(repo.features!!.stagedSelection)
     }
 
+    // DavyFlix: the DavyFlix server once announced the vio name of the same room protocol.
+    @Test
+    fun `a server naming the room protocol vio is available`() {
+        assertIs<WatchPartyAvailability.Available>(watchPartyAvailability(roomCaps.copy(socketProtocol = "vio.room.v2"), playbackCaps))
+        assertIs<WatchPartyAvailability.Unsupported>(watchPartyAvailability(roomCaps.copy(socketProtocol = "x.room.v9"), playbackCaps))
+    }
+
     @Test
     fun `a failed probe keeps a known answer and reports failure only when nothing is known`() = runTest {
         val probe = Probe(ApiResult.NetworkError(RuntimeException("offline")), ApiResult.Success(playbackCaps))

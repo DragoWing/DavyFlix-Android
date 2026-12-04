@@ -110,6 +110,7 @@ class WatchPartyWireTest {
         assertFalse(validRoomTicket(ok.copy(maxConnectionSeconds = 0)))
         assertFalse(validRoomTicket(ok.copy(maxConnectionSeconds = 301)))
         assertFalse(validRoomTicket(ok.copy(protocol = "silo.events.v2")))
+        assertTrue(validRoomTicket(ok.copy(protocol = "vio.room.v2"))) // DavyFlix: the server's vio name
         assertFalse(validRoomTicket(ok.copy(ticket = "")))
         assertFalse(validRoomTicket(ok.copy(ticket = "a b")))
     }

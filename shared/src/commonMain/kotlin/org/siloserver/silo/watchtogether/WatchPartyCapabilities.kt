@@ -13,6 +13,10 @@ object WatchPartyPlaybackFeatures {
 /** The v2 room socket protocol a server must serve for native Watch Party. */
 const val WATCH_PARTY_SOCKET_PROTOCOL = "silo.room.v2"
 
+// DavyFlix: the DavyFlix server inherited "vio.room.v2" from kipsilabs/vio. Same
+// protocol, other name; accept both so Watch Party works on either server build.
+val WATCH_PARTY_SOCKET_PROTOCOLS = setOf(WATCH_PARTY_SOCKET_PROTOCOL, "vio.room.v2")
+
 /**
  * Optional behaviour, each gated by its own server flag. A missing flag hides
  * the matching control; it never substitutes a different operation.
@@ -55,7 +59,7 @@ fun watchPartyAvailability(
 ): WatchPartyAvailability {
     val missing = buildList {
         if (room.state != STATE_AVAILABLE) add("rooms")
-        if (room.socketProtocol != WATCH_PARTY_SOCKET_PROTOCOL) add("room_socket")
+        if (room.socketProtocol !in WATCH_PARTY_SOCKET_PROTOCOLS) add("room_socket") // DavyFlix: both names
         if (!room.connectionReplaced) add("connection_replaced")
         if (playback.state != STATE_AVAILABLE) add("playback")
         if (WatchPartyPlaybackFeatures.Coordinator !in playback.features) add(WatchPartyPlaybackFeatures.Coordinator)
