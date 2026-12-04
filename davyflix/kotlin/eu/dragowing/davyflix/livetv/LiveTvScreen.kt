@@ -129,6 +129,8 @@ private fun LiveTvContent(
     var categoryId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var favoritesOnly by rememberSaveable { mutableStateOf(false) }
+    var recentOnly by rememberSaveable { mutableStateOf(false) }
+    var recents by remember { mutableStateOf(LiveTvSession.cachedRecents) }
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     // Favourite changes not yet confirmed by a reload, so the heart flips at once.
     val favoriteOverrides = remember { mutableStateMapOf<String, Boolean>() }
@@ -141,6 +143,13 @@ private fun LiveTvContent(
             val loadedChannels = IptvApi.channels()
             categories = loadedCategories
             channels = loadedChannels
+            recents = try {
+                IptvApi.recents().also { LiveTvSession.cachedRecents = it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                LiveTvSession.cachedRecents
+            }
             favoriteOverrides.clear()
             LiveTvSession.cachedCategories = loadedCategories
             LiveTvSession.cachedChannels = loadedChannels
@@ -198,9 +207,13 @@ private fun LiveTvContent(
         }
     }
     val favoriteCount = remember(withFavorites) { withFavorites.count { it.isFavorite } }
-    val filtered = remember(withFavorites, categoryById, region, categoryId, query, favoritesOnly) {
+    val recentChannels = remember(withFavorites, recents) {
+        val byId = withFavorites.associateBy { it.id }
+        recents.mapNotNull { byId[it] }
+    }
+    val filtered = remember(withFavorites, recentChannels, categoryById, region, categoryId, query, favoritesOnly, recentOnly) {
         val q = query.trim()
-        withFavorites.filter { channel ->
+        (if (recentOnly) recentChannels else withFavorites).filter { channel ->
             (!favoritesOnly || channel.isFavorite) &&
                 (categoryId == null || channel.categoryId == categoryId) &&
                 (region == null || categoryById[channel.categoryId]?.region == region) &&
@@ -281,7 +294,21 @@ private fun LiveTvContent(
                             label = "Favorieten ($favoriteCount)",
                             selected = favoritesOnly,
                             leadingIcon = if (favoritesOnly) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                        ) { favoritesOnly = !favoritesOnly }
+                        ) {
+                            favoritesOnly = !favoritesOnly
+                            if (favoritesOnly) recentOnly = false
+                        }
+                    }
+                    if (recentChannels.isNotEmpty() || recentOnly) {
+                        item {
+                            LiveChip(
+                                label = "Recent bekeken (${recentChannels.size})",
+                                selected = recentOnly,
+                            ) {
+                                recentOnly = !recentOnly
+                                if (recentOnly) favoritesOnly = false
+                            }
+                        }
                     }
                     if (regions.size > 1) {
                         item {
@@ -500,14 +527,23 @@ internal fun ChannelLogo(channel: IptvChannel, size: Dp) {
  * and the first screen shows quickly. Until a row's guide arrives it shows
  * the now/next the channel list already carries.
  */
+/**
+ * The guide: per channel a row with its programmes on a shared timeline and a
+ * red line at the current time. Also used by the player's guide overlay, which
+ * passes [playingId] (marked with a red bar), [focusChannelId] (focused and
+ * scrolled to when shown) and [onFocusItem] (fills the info panel).
+ */
 @Composable
-private fun GuideGrid(
+internal fun GuideGrid(
     channels: List<IptvChannel>,
     isTv: Boolean,
     nowMs: Long,
     sidePadding: Dp,
     onPlay: (IptvChannel) -> Unit,
     onToggleFavorite: (IptvChannel) -> Unit,
+    playingId: String? = null,
+    focusChannelId: String? = null,
+    onFocusItem: ((IptvChannel, IptvProgramme?) -> Unit)? = null,
 ) {
     // A new hour moves the window, so the rows are fetched again.
     val hour = nowMs / 3_600_000L
@@ -573,7 +609,17 @@ private fun GuideGrid(
 
     val firstFocus = remember { FocusRequester() }
     var focusedOnce by rememberSaveable { mutableStateOf(false) }
-    if (isTv) {
+    val focusIndex = remember(channels, focusChannelId) {
+        channels.indexOfFirst { it.id == focusChannelId }.coerceAtLeast(0)
+    }
+    if (focusChannelId != null) {
+        // The player's guide opens on the playing channel.
+        LaunchedEffect(focusChannelId) {
+            listState.scrollToItem((focusIndex - 2).coerceAtLeast(0))
+            delay(100)
+            runCatching { firstFocus.requestFocus() }
+        }
+    } else if (isTv) {
         // On TV, land on the first channel instead of the back button.
         LaunchedEffect(Unit) {
             if (!focusedOnce) {
@@ -628,9 +674,11 @@ private fun GuideGrid(
                         channel = channel,
                         width = channelColumn,
                         isTv = isTv,
-                        modifier = if (index == 0) Modifier.focusRequester(firstFocus) else Modifier,
+                        modifier = if (index == focusIndex) Modifier.focusRequester(firstFocus) else Modifier,
+                        playing = channel.id == playingId,
                         onClick = { onPlay(channel) },
                         onLongClick = { onToggleFavorite(channel) },
+                        onFocused = onFocusItem?.let { cb -> { cb(channel, null) } },
                     )
                     Box(
                         Modifier
@@ -666,11 +714,13 @@ private fun GuideGrid(
                                     ProgrammeCell(
                                         programme = programme,
                                         onAir = programme.isOnAir(nowMs),
+                                        progress = if (programme.isOnAir(nowMs)) programme.progress(nowMs) else 0f,
                                         modifier = Modifier
                                             .offset(x = left)
                                             .width(width)
                                             .fillMaxHeight(),
                                         onClick = { onPlay(channel) },
+                                        onFocused = onFocusItem?.let { cb -> { cb(channel, programme) } },
                                     )
                                 }
                             }
@@ -728,11 +778,16 @@ private fun GuideChannelCell(
     width: Dp,
     isTv: Boolean,
     modifier: Modifier,
+    playing: Boolean = false,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
+    onFocused: (() -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    if (onFocused != null) {
+        LaunchedEffect(focused) { if (focused) onFocused() }
+    }
     Box(
         modifier = modifier
             .width(width - 4.dp)
@@ -747,6 +802,15 @@ private fun GuideChannelCell(
                 onLongClick = onLongClick,
             ),
     ) {
+        if (playing) {
+            Box(
+                Modifier
+                    .align(Alignment.CenterStart)
+                    .width(4.dp)
+                    .fillMaxHeight()
+                    .background(LiveTvLive),
+            )
+        }
         Row(Modifier.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
             ChannelLogo(channel, size = if (isTv) 48.dp else 40.dp)
             Spacer(Modifier.width(8.dp))
@@ -755,7 +819,8 @@ private fun GuideChannelCell(
                     Text(
                         text = channel.number.toString(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (playing) LiveTvLive else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Text(
@@ -771,9 +836,19 @@ private fun GuideChannelCell(
 }
 
 @Composable
-private fun ProgrammeCell(programme: IptvProgramme, onAir: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun ProgrammeCell(
+    programme: IptvProgramme,
+    onAir: Boolean,
+    progress: Float,
+    modifier: Modifier,
+    onClick: () -> Unit,
+    onFocused: (() -> Unit)? = null,
+) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    if (onFocused != null) {
+        LaunchedEffect(focused) { if (focused) onFocused() }
+    }
     Surface(
         onClick = onClick,
         interactionSource = interaction,
@@ -786,20 +861,31 @@ private fun ProgrammeCell(programme: IptvProgramme, onAir: Boolean, modifier: Mo
         contentColor = if (focused) Color(0xFF111217) else Color.White,
         modifier = modifier,
     ) {
-        Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
-            Text(
-                text = programme.title.ifBlank { "Onbekend programma" },
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (onAir) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = LiveTv.timeRange(programme),
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                color = if (focused) Color(0xFF33363F) else Color(0xFF9DA2AE),
-            )
+        Box {
+            if (onAir && !focused && progress > 0f) {
+                // What has aired so far, as a slightly lighter band.
+                Box(
+                    Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(progress)
+                        .background(Color(0x14FFFFFF)),
+                )
+            }
+            Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+                Text(
+                    text = programme.title.ifBlank { "Onbekend programma" },
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (onAir) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = LiveTv.timeRange(programme),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    color = if (focused) Color(0xFF33363F) else Color(0xFF9DA2AE),
+                )
+            }
         }
     }
 }
