@@ -60,9 +60,9 @@ object DutchAutoSubtitles {
      * release name and file hash), then not hearing-impaired, then the most
      * downloads. Null when no result is Dutch.
      */
-    fun best(results: List<SubtitleResult>): SubtitleResult? =
+    fun best(results: List<SubtitleResult>, language: String = DutchAiSubtitles.LANGUAGE): SubtitleResult? =
         results
-            .filter { DutchAiSubtitles.isDutch(it.language) }
+            .filter { DutchAiSubtitles.normalize(it.language) == language }
             .sortedWith(
                 compareByDescending<SubtitleResult> { it.score }
                     .thenBy { it.hearingImpaired }
@@ -206,10 +206,17 @@ object DutchAutoSubtitles {
             releaseMatchScore(trackName(best), playingRelease) > releaseMatchScore(trackName(current), playingRelease)
     }
 
-    /** Searches the server's subtitle providers for Dutch subtitles for [mediaFileId]. */
-    suspend fun search(mediaFileId: Int): List<SubtitleResult> {
+    /**
+     * The profile's subtitle language as a real language code, or null: blank,
+     * `und` and other non-languages never start a search.
+     */
+    fun targetLanguage(preferred: String?): String? =
+        DutchAiSubtitles.normalize(preferred).takeIf { it.length in 2..3 && it.all(Char::isLetter) && it != "und" }
+
+    /** Searches the server's subtitle providers in [language] for [mediaFileId]. */
+    suspend fun search(mediaFileId: Int, language: String = DutchAiSubtitles.LANGUAGE): List<SubtitleResult> {
         val repository = repository() ?: return emptyList()
-        val request = SubtitleSearchRequest(mediaFileId = mediaFileId, languages = listOf(DutchAiSubtitles.LANGUAGE))
+        val request = SubtitleSearchRequest(mediaFileId = mediaFileId, languages = listOf(language))
         return when (val r = repository.search(request)) {
             is ApiResult.Success -> r.data.results
             else -> emptyList()
@@ -246,6 +253,14 @@ fun DutchAutoSubtitlesEffect(
     /** The playing release (file or release name), to prefer a subtitle timed for it. */
     playingRelease: String? = null,
     /**
+     * Changes each time the player reports a subtitle that failed to load
+     * (TV: `subtitleFailureId`). A preferred-language track that fails right
+     * after it was switched on does not count, and the search runs instead.
+     */
+    failureNonce: Long? = null,
+    /** The profile's subtitle mode; "off" means no automatic subtitles at all. */
+    subtitleMode: String? = null,
+    /**
      * False until the player shows its first frame. Selections wait for it:
      * the TV player can drop a mount asked for before its backend is attached.
      */
@@ -261,7 +276,11 @@ fun DutchAutoSubtitlesEffect(
     val latestAiPlan by rememberUpdatedState(onAiPlan)
     val latestRelease by rememberUpdatedState(playingRelease)
     val latestReady by rememberUpdatedState(playerReady)
-    val wantsDutch = DutchAiSubtitles.isDutch(preferredLanguage)
+    val latestFailure by rememberUpdatedState(failureNonce)
+    // Any preferred language gets the search; Dutch also gets the prefetch and the AI safety net.
+    val target = DutchAutoSubtitles.targetLanguage(preferredLanguage)
+        ?.takeUnless { subtitleMode?.trim()?.lowercase() == "off" }
+    val wantsDutch = target == DutchAiSubtitles.LANGUAGE
 
     // The page's subtitle pop-up lists what the player loaded.
     LaunchedEffect(mediaFileId, tracks) {
@@ -287,17 +306,21 @@ fun DutchAutoSubtitlesEffect(
         if (latestSelected != track.index) latestSelect(track.index)
     }
 
-    LaunchedEffect(mediaFileId, wantsDutch) {
+    LaunchedEffect(mediaFileId, target) {
         val fileId = mediaFileId ?: return@LaunchedEffect
-        if (!wantsDutch) return@LaunchedEffect
+        val language = target ?: return@LaunchedEffect
         // Off or another track picked on the page wins over the automatic Dutch ones.
         if (DetailSubtitles.isOff(fileId) || DetailSubtitles.pick(fileId) != null) return@LaunchedEffect
         // Search right away, in parallel with the player starting up. A file
         // that already has a Dutch track discards the result.
         // A page that opened this title may already be downloading one.
-        val prefetch = DutchAutoSubtitles.prefetched(fileId)
+        val prefetch = if (wantsDutch) DutchAutoSubtitles.prefetched(fileId) else null
         val search = async {
-            if (prefetch != null) null else DutchAutoSubtitles.best(DetailSubtitles.search(fileId).await())
+            if (prefetch != null) return@async null
+            // The page's search covers Dutch and the profile's language; ask
+            // for the language on its own when it found nothing in it.
+            DutchAutoSubtitles.best(DetailSubtitles.search(fileId).await(), language)
+                ?: DutchAutoSubtitles.best(DutchAutoSubtitles.search(fileId, language), language)
         }
         // Offline playback has no session, so nothing gets loaded.
         snapshotFlow { latestSession }.first { it != null }
@@ -307,28 +330,53 @@ fun DutchAutoSubtitlesEffect(
         }
 
         // Forced tracks only cover foreign lines, so only a full track counts.
+        // Only a real language code counts: "Subtitle 2" or `und` is not a
+        // subtitle in the preferred language, and neither is one that failed.
+        val failed = mutableSetOf<Int>()
         fun fullDutch() = latestTracks.filter {
-            !it.unplayable && it.forced != true && DutchAiSubtitles.isDutch(it.language)
+            !it.unplayable && it.forced != true && it.index !in failed &&
+                DutchAiSubtitles.normalize(it.language) == language
         }
         val dutch = fullDutch()
         if (dutch.isNotEmpty()) {
-            search.cancel()
             // Embedded first, then the best match with the playing release.
             val best = DutchAutoSubtitles.bestTrack(dutch, latestRelease) ?: return@LaunchedEffect
             val current = dutch.firstOrNull { it.index == latestSelected }
-            if (current == null || DutchAutoSubtitles.shouldReplace(current, best, latestRelease)) {
-                latestSelect(best.index)
-                // Not on after a while (the request got lost in a remount): ask once more.
-                val confirmed = withTimeoutOrNull(DutchAutoSubtitles.SELECT_CONFIRM_MS) {
+            if (current != null && !DutchAutoSubtitles.shouldReplace(current, best, latestRelease)) {
+                search.cancel()
+                return@LaunchedEffect
+            }
+            val failureBefore = latestFailure
+            latestSelect(best.index)
+            // Not on after a while (the request got lost in a remount): ask once more.
+            // Failed to load: it is no subtitle, so search instead.
+            // A failure can come after the track shows as selected, so wait the whole window for one.
+            if (failureBefore != null) {
+                withTimeoutOrNull(DutchAutoSubtitles.SELECT_CONFIRM_MS) {
+                    snapshotFlow { latestFailure }.first { it != failureBefore }
+                }
+            } else {
+                withTimeoutOrNull(DutchAutoSubtitles.SELECT_CONFIRM_MS) {
                     snapshotFlow { latestSelected }.first { it == best.index }
                 }
-                if (confirmed == null && latestSelected == null) latestSelect(best.index)
             }
-            return@LaunchedEffect
+            val loadFailed = failureBefore != null && latestFailure != failureBefore
+            if (!loadFailed) {
+                if (latestSelected == null) latestSelect(best.index)
+                search.cancel()
+                return@LaunchedEffect
+            }
+            failed += best.index
+            if (fullDutch().isNotEmpty()) {
+                search.cancel()
+                fullDutch().let { DutchAutoSubtitles.bestTrack(it, latestRelease) }?.let { latestSelect(it.index) }
+                return@LaunchedEffect
+            }
         }
 
         // No Dutch subtitle at any provider: let the server's AI make one.
         suspend fun safetyNet() {
+            if (!wantsDutch) return
             val start = latestAiPlan ?: return
             if (fullDutch().isNotEmpty()) return
             val status = DutchAutoSubtitles.aiStatus() ?: return
