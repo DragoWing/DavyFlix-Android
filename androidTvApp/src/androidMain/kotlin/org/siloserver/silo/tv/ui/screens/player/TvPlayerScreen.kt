@@ -442,6 +442,8 @@ fun TvPlayerScreen(
     var davyFlixDutchAiNonce by remember { mutableStateOf<Int?>(null) }
     // DavyFlix: the job was started by the safety net (no Dutch subtitle found), not the HUD row.
     var davyFlixDutchAiAuto by remember { mutableStateOf(false) }
+    // DavyFlix: the Live TV mini player stops when a video starts.
+    LaunchedEffect(Unit) { eu.dragowing.davyflix.livetv.LiveTvPreview.stop() }
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestOnExit by rememberUpdatedState(onExit)
     val context = LocalContext.current

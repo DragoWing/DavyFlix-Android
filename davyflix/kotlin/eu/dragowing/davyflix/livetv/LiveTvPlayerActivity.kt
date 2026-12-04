@@ -168,6 +168,7 @@ class LiveTvPlayerActivity : ComponentActivity() {
     private var recents by mutableStateOf(LiveTvSession.cachedRecents)
     private var listGroup by mutableStateOf<PlayerGroup>(PlayerGroup.All)
     private var lastBackMs = 0L
+    private var handOverToPreview = false
 
     // Subtitles and Live Captions.
     private var playerView: PlayerView? = null
@@ -293,6 +294,8 @@ class LiveTvPlayerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         isTv = LiveTv.isTv(this)
+        // One stream at a time: the full-screen player takes over from the preview.
+        LiveTvPreview.stop()
         if (!isTv) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -423,6 +426,9 @@ class LiveTvPlayerActivity : ComponentActivity() {
         player?.removeListener(listener)
         player?.release()
         player = null
+        if (handOverToPreview) {
+            channels.getOrNull(index)?.let { LiveTvPreview.play(applicationContext, it, channels) }
+        }
     }
 
     private fun chooseCaptions(choice: CaptionChoice) {
@@ -514,6 +520,9 @@ class LiveTvPlayerActivity : ComponentActivity() {
     /** Back on the remote with no panel open: the list, or leave after closing it. */
     private fun onTvBack() {
         if (System.currentTimeMillis() - lastBackMs < EXIT_BACK_MILLIS) {
+            // Back on the Live TV screen, the channel keeps playing in the
+            // preview, once this player let go of the stream (onDestroy).
+            handOverToPreview = isTv
             finish()
         } else {
             openList()

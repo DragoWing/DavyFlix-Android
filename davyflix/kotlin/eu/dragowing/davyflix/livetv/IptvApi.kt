@@ -280,6 +280,11 @@ object IptvApi {
         call(HttpMethod.Put, "/api/v2/iptv/recent/${encodePath(channelId)}")
     }
 
+    /** Empties the active profile's "Recent bekeken" list. */
+    suspend fun clearRecents() {
+        call(HttpMethod.Delete, "/api/v2/iptv/recent")
+    }
+
     // --- plumbing ------------------------------------------------------------
 
     private class CallResult(val scope: AuthScopeSnapshot, val json: JSONObject)

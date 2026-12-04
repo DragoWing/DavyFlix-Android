@@ -223,8 +223,11 @@ class MainTvActivity : ComponentActivity() {
                         // first frame after startup splash".
                         TvAppNavigation(
                             startDestination = resolvedRoute,
-                            modifier = Modifier.fillMaxSize(),
+                            // DavyFlix: remote keys for the Live TV mini player.
+                            modifier = Modifier.fillMaxSize().then(eu.dragowing.davyflix.livetv.liveTvMiniKeys()),
                         )
+                        // DavyFlix: the Live TV mini player while browsing.
+                        eu.dragowing.davyflix.livetv.LiveTvMiniPlayer(Modifier.align(Alignment.BottomEnd))
                     }
                     if (profileCoverVisible && !splashVisible) {
                         Box(modifier = Modifier.fillMaxSize().background(Color.Black))
