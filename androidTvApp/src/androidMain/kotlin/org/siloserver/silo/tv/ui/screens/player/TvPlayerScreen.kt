@@ -2692,9 +2692,11 @@ fun TvPlayerScreen(
                             requestedHudTab = HudTab.Video
                             viewModel.openHUD()
                         },
+                        // DavyFlix: the Subtitles (CC) button opens the full subtitle pane
+                        // (all tracks, Search subtitles, AI Nederlands maken), not the short picker.
                         onOpenQuickSubtitles = {
-                            showQuickSubtitlePicker = true
-                            viewModel.setControlsVisible(true)
+                            requestedHudTab = HudTab.Subtitles
+                            viewModel.openHUD()
                         },
                         // Only offered when there is something to advance to;
                         // the view model owns that predicate so the manual

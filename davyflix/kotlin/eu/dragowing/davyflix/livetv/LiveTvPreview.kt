@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -51,7 +52,12 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
+import androidx.media3.exoplayer.audio.TeeAudioProcessor
+import java.nio.ByteBuffer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -99,6 +105,39 @@ object LiveTvPreview {
     private var startedActivities = 0
     private var tracking = false
 
+    /** True while the full-screen player drives the shared player. */
+    private var fullscreenOwned = false
+
+    /** Where the preview sits on screen (window pixels), for the zoom to full screen. */
+    @Volatile
+    internal var previewBounds: android.graphics.Rect? = null
+
+    /**
+     * Receives the decoded PCM (Live Captions in the full-screen player). The
+     * last format is replayed to a sink that attaches later.
+     */
+    @Volatile
+    internal var audioTap: TeeAudioProcessor.AudioBufferSink? = null
+        set(value) {
+            field = value
+            val (rate, channels, encoding) = lastFormat
+            if (value != null && rate > 0) value.flush(rate, channels, encoding)
+        }
+
+    @Volatile
+    private var lastFormat = Triple(0, 0, C.ENCODING_INVALID)
+
+    private val forwardingTap = object : TeeAudioProcessor.AudioBufferSink {
+        override fun flush(sampleRateHz: Int, channelCount: Int, encoding: Int) {
+            lastFormat = Triple(sampleRateHz, channelCount, encoding)
+            audioTap?.flush(sampleRateHz, channelCount, encoding)
+        }
+
+        override fun handleBuffer(buffer: ByteBuffer) {
+            audioTap?.handleBuffer(buffer)
+        }
+    }
+
     val isActive: Boolean get() = channel != null
 
     /** The player, for a [PlayerView]; null while nothing plays. */
@@ -106,6 +145,7 @@ object LiveTvPreview {
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
+            if (fullscreenOwned) return
             buffering = playbackState == Player.STATE_BUFFERING
             when (playbackState) {
                 Player.STATE_READY -> {
@@ -118,6 +158,7 @@ object LiveTvPreview {
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            if (fullscreenOwned) return
             val p = player ?: return
             if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
                 p.seekToDefaultPosition()
@@ -159,8 +200,49 @@ object LiveTvPreview {
         play(context, next, list)
     }
 
+    /**
+     * The full-screen player takes over the same player, so the picture goes
+     * on without loading again. The preview stops handling errors meanwhile.
+     */
+    internal fun takeOver(context: Context): ExoPlayer {
+        track(context)
+        tuneJob?.cancel()
+        fullscreenOwned = true
+        return ensurePlayer(context)
+    }
+
+    /** The full-screen player tuned [channel]; the preview follows it. */
+    internal fun follow(channel: IptvChannel, list: List<IptvChannel>, stream: IptvStream, ts: Boolean) {
+        this.channel = channel
+        zapList = list.ifEmpty { listOf(channel) }
+        this.stream = stream
+        usingTs = ts
+        errorText = null
+    }
+
+    /** The stream the shared player plays, for a full-screen player that adopts it. */
+    internal fun currentStream(): IptvStream? = stream
+
+    /** The full-screen player let go: back to the preview, or stop. */
+    internal fun release(handBack: Boolean) {
+        if (!fullscreenOwned) return
+        fullscreenOwned = false
+        val p = player
+        if (!handBack || p == null || channel == null) {
+            stop()
+            return
+        }
+        buffering = p.playbackState == Player.STATE_BUFFERING
+        everPlayed = true
+        retries = 0
+        if (p.playbackState == Player.STATE_IDLE || p.playbackState == Player.STATE_ENDED) {
+            channel?.let { tune(it, fresh = true) }
+        }
+    }
+
     /** Stops the preview and frees the player. */
     fun stop() {
+        fullscreenOwned = false
         tuneJob?.cancel()
         player?.removeListener(listener)
         player?.release()
@@ -183,7 +265,19 @@ object LiveTvPreview {
         val loadControl = DefaultLoadControl.Builder()
             .setBufferDurationsMs(15_000, 50_000, 1_000, 2_000)
             .build()
-        return ExoPlayer.Builder(context.applicationContext)
+        // The audio sink taps decoded PCM for Live Captions.
+        val renderers = object : DefaultRenderersFactory(context.applicationContext) {
+            override fun buildAudioSink(
+                context: Context,
+                enableFloatOutput: Boolean,
+                enableAudioOutputPlaybackParams: Boolean,
+            ): AudioSink = DefaultAudioSink.Builder(context)
+                .setEnableFloatOutput(enableFloatOutput)
+                .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                .setAudioProcessors(arrayOf(TeeAudioProcessor(forwardingTap)))
+                .build()
+        }
+        return ExoPlayer.Builder(context.applicationContext, renderers)
             .setLoadControl(loadControl)
             .setMediaSourceFactory(DefaultMediaSourceFactory(context.applicationContext, extractors))
             .build()
