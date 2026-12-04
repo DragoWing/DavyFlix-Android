@@ -1,0 +1,433 @@
+package eu.dragowing.davyflix.livetv
+
+import android.app.Activity
+import android.app.Application
+import android.content.Context
+import android.os.Bundle
+import android.view.KeyEvent
+import androidx.annotation.OptIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.nativeKeyCode
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.media3.common.Format
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * The live preview of the Android TV app, like an IPTV box: one process-wide
+ * player that shows the chosen channel in the corner of the Live TV screen
+ * and keeps playing, as a mini player in the bottom-right corner, while the
+ * viewer browses the rest of the app ([LiveTvMiniPlayer]).
+ *
+ * It stops when the full-screen Live TV player or the app's own video player
+ * starts, when the app goes to the background, or on Play/Pause or Stop.
+ */
+@OptIn(markerClass = [UnstableApi::class])
+object LiveTvPreview {
+    /** The channel playing in the preview, or null when it is stopped. */
+    var channel by mutableStateOf<IptvChannel?>(null)
+        private set
+
+    var buffering by mutableStateOf(false)
+        private set
+
+    var errorText by mutableStateOf<String?>(null)
+        private set
+
+    /** The list the preview zaps through with Channel Up/Down. */
+    private var zapList: List<IptvChannel> = emptyList()
+
+    private var player: ExoPlayer? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var tuneJob: Job? = null
+    private var stream: IptvStream? = null
+    private var usingTs = false
+    private var fromCache = false
+    private var everPlayed = false
+    private var retries = 0
+    private var startedActivities = 0
+    private var tracking = false
+
+    val isActive: Boolean get() = channel != null
+
+    /** The player, for a [PlayerView]; null while nothing plays. */
+    internal fun player(): ExoPlayer? = player
+
+    private val listener = object : Player.Listener {
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            buffering = playbackState == Player.STATE_BUFFERING
+            when (playbackState) {
+                Player.STATE_READY -> {
+                    everPlayed = true
+                    errorText = null
+                    retries = 0
+                }
+                Player.STATE_ENDED -> retry()
+            }
+        }
+
+        override fun onPlayerError(error: PlaybackException) {
+            val p = player ?: return
+            if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                p.seekToDefaultPosition()
+                p.prepare()
+                return
+            }
+            val s = stream
+            if (!everPlayed && fromCache && s != null) {
+                fromCache = false
+                LiveTvSession.forgetStream(s.channelId)
+                channel?.let { tune(it, fresh = true) }
+                return
+            }
+            if (!everPlayed && !usingTs && s?.tsUrl != null) {
+                usingTs = true
+                start(s)
+                return
+            }
+            retry(error.message)
+        }
+    }
+
+    /** Plays [channel] in the preview; [list] is what Channel Up/Down walks through. */
+    fun play(context: Context, channel: IptvChannel, list: List<IptvChannel>) {
+        track(context)
+        zapList = list.ifEmpty { listOf(channel) }
+        if (this.channel?.id == channel.id && player != null && errorText == null) return
+        retries = 0
+        tune(channel, fresh = false, context = context)
+    }
+
+    /** Zaps the preview [delta] channels through its list. */
+    fun zap(context: Context, delta: Int) {
+        val current = channel ?: return
+        val list = zapList
+        if (list.isEmpty()) return
+        val index = list.indexOfFirst { it.id == current.id }.coerceAtLeast(0)
+        val next = list[((index + delta) % list.size + list.size) % list.size]
+        play(context, next, list)
+    }
+
+    /** Stops the preview and frees the player. */
+    fun stop() {
+        tuneJob?.cancel()
+        player?.removeListener(listener)
+        player?.release()
+        player = null
+        channel = null
+        stream = null
+        buffering = false
+        errorText = null
+    }
+
+    /** The list the preview was started from, for the full-screen player. */
+    fun zapList(): List<IptvChannel> = zapList
+
+    private fun ensurePlayer(context: Context): ExoPlayer {
+        player?.let { return it }
+        val extractors = DefaultExtractorsFactory().setTsSubtitleFormats(
+            listOf(Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).build()),
+        )
+        // Start after one second of buffer, like the full-screen player.
+        val loadControl = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(15_000, 50_000, 1_000, 2_000)
+            .build()
+        return ExoPlayer.Builder(context.applicationContext)
+            .setLoadControl(loadControl)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(context.applicationContext, extractors))
+            .build()
+            .also {
+                it.playWhenReady = true
+                it.addListener(listener)
+                player = it
+            }
+    }
+
+    private fun tune(target: IptvChannel, fresh: Boolean, context: Context? = null) {
+        val ctx = context
+        if (player == null && ctx == null) return
+        if (ctx != null) ensurePlayer(ctx)
+        channel = target
+        everPlayed = false
+        errorText = null
+        buffering = true
+        tuneJob?.cancel()
+        tuneJob = scope.launch {
+            try {
+                val cached = if (fresh) null else LiveTvSession.cachedStream(target.id)
+                if (fresh) LiveTvSession.forgetStream(target.id)
+                val s = cached ?: IptvApi.stream(target.id).also { LiveTvSession.putStream(it) }
+                fromCache = cached != null
+                stream = s
+                usingTs = s.hlsUrl == null
+                start(s)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                player?.stop()
+                buffering = false
+                errorText = e.message ?: "Deze zender afspelen lukt niet."
+            }
+        }
+    }
+
+    private fun start(s: IptvStream) {
+        val p = player ?: return
+        val url = if (usingTs) s.tsUrl else s.hlsUrl ?: s.tsUrl
+        if (url == null) {
+            p.stop()
+            buffering = false
+            errorText = "Deze zender heeft geen speelbare stream."
+            return
+        }
+        val mime = if (url == s.hlsUrl) MimeTypes.APPLICATION_M3U8 else MimeTypes.VIDEO_MP2T
+        p.setMediaItem(MediaItem.Builder().setUri(url).setMimeType(mime).build())
+        p.prepare()
+        p.play()
+    }
+
+    /** A dropped stream: tune again with a fresh link, a few times. */
+    private fun retry(message: String? = null) {
+        val target = channel ?: return
+        if (retries >= 3) {
+            buffering = false
+            errorText = "Afspelen mislukt" + (message?.let { ": $it" } ?: ".")
+            return
+        }
+        retries++
+        buffering = true
+        tuneJob?.cancel()
+        tuneJob = scope.launch {
+            delay(1_000L shl retries)
+            tune(target, fresh = true)
+        }
+    }
+
+    /** Stops the preview once no activity of the app is visible any more. */
+    private fun track(context: Context) {
+        if (tracking) return
+        val app = context.applicationContext as? Application ?: return
+        tracking = true
+        // The caller's activity is already started.
+        startedActivities = 1
+        app.registerActivityLifecycleCallbacks(
+            object : Application.ActivityLifecycleCallbacks {
+                override fun onActivityStarted(activity: Activity) {
+                    startedActivities++
+                }
+
+                override fun onActivityStopped(activity: Activity) {
+                    startedActivities = (startedActivities - 1).coerceAtLeast(0)
+                    if (startedActivities == 0) stop()
+                }
+
+                override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+                override fun onActivityResumed(activity: Activity) = Unit
+                override fun onActivityPaused(activity: Activity) = Unit
+                override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+                override fun onActivityDestroyed(activity: Activity) = Unit
+            },
+        )
+    }
+
+    /**
+     * Remote keys for the mini player while the rest of the app has focus:
+     * Play/Pause or Stop closes it, Channel Up/Down zaps, Guide or TV opens
+     * Live TV. Every other key goes to the app.
+     */
+    internal fun handleAppKey(context: Context, keyCode: Int): Boolean {
+        if (!isActive) return false
+        return when (keyCode) {
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+            KeyEvent.KEYCODE_MEDIA_PAUSE,
+            KeyEvent.KEYCODE_MEDIA_STOP,
+            -> {
+                stop()
+                true
+            }
+            KeyEvent.KEYCODE_CHANNEL_UP -> {
+                zap(context, 1)
+                true
+            }
+            KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                zap(context, -1)
+                true
+            }
+            KeyEvent.KEYCODE_GUIDE, KeyEvent.KEYCODE_TV -> {
+                LiveTv.open(context)
+                true
+            }
+            else -> false
+        }
+    }
+}
+
+/**
+ * Key handling for the mini player, applied to the TV app's root (see
+ * [LiveTvMiniPlayer]).
+ */
+@Composable
+fun liveTvMiniKeys(): Modifier {
+    val context = LocalContext.current
+    return Modifier.onPreviewKeyEvent { event ->
+        event.type == KeyEventType.KeyDown && LiveTvPreview.handleAppKey(context, event.key.nativeKeyCode)
+    }
+}
+
+/**
+ * The preview's video, for the corner of the Live TV screen. The player moves
+ * to whichever of these views is on the resumed screen.
+ */
+@OptIn(markerClass = [UnstableApi::class])
+@Composable
+internal fun LiveTvPreviewVideo(modifier: Modifier = Modifier) {
+    var view by remember { mutableStateOf<PlayerView?>(null) }
+    val channel = LiveTvPreview.channel
+    LifecycleResumeEffect(view, channel != null) {
+        view?.player = LiveTvPreview.player()
+        onPauseOrDispose { view?.player = null }
+    }
+    AndroidView(
+        factory = { context ->
+            PlayerView(context).apply {
+                useController = false
+                isFocusable = false
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                setShutterBackgroundColor(android.graphics.Color.BLACK)
+                setKeepContentOnPlayerReset(true)
+                view = this
+            }
+        },
+        modifier = modifier,
+    )
+}
+
+/**
+ * The mini player in the bottom-right corner of the TV app while a Live TV
+ * channel plays in the preview. Not focusable, so browsing works as before;
+ * the remote's Play/Pause or Stop closes it (see [liveTvMiniKeys]).
+ */
+@Composable
+fun LiveTvMiniPlayer(modifier: Modifier = Modifier) {
+    val channel = LiveTvPreview.channel ?: return
+    LiveTvTheme {
+        Column(
+            modifier = modifier
+                .padding(24.dp)
+                .width(320.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.Black)
+                .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(12.dp)),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 9f),
+            ) {
+                LiveTvPreviewVideo(Modifier.fillMaxSize())
+                if (LiveTvPreview.buffering && LiveTvPreview.errorText == null) {
+                    CircularProgressIndicator(
+                        color = LiveTvAccent,
+                        strokeWidth = 3.dp,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .size(32.dp),
+                    )
+                }
+                LiveTvPreview.errorText?.let {
+                    Text(
+                        it,
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(12.dp),
+                    )
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color(0xFF16181F), Color(0xFF0B0C10))))
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+            ) {
+                LiveBadge()
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(
+                        text = buildString {
+                            if (channel.number > 0) append(channel.number).append("  ")
+                            append(channel.name)
+                        },
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = "⏯ stoppen  ·  Live TV-tab: groot beeld",
+                        color = Color(0x99FFFFFF),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}

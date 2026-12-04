@@ -100,7 +100,9 @@ DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert all
 - Code staat in `davyflix/kotlin/eu/dragowing/davyflix/livetv/`:
   `IptvApi.kt` (endpoints en modellen, via de gedeelde Ktor-client met `authScope`),
   `LiveTvScreen.kt` (zenders en gids op één scherm: per zender een rij met de programma's
-  op een tijdlijn; favorieten, categorieën, regio's, zoeken),
+  op een tijdlijn; favorieten, categorieën, regio's, zoeken; telefoon),
+  `LiveTvTvLayout.kt` (TV: groepen links, info en live preview bovenaan, gids eronder),
+  `LiveTvPreview.kt` (de preview- en mini-speler van de TV-app, zie hieronder),
   `LiveTvActivity.kt` (TV: het scherm als eigen activity), `LiveTvPlayerActivity.kt`
   (ExoPlayer, HLS met TS als terugval, bediening als een IPTV-box: zie hieronder),
   `LiveTvPlayerPanels.kt` (zenderlijst links en tv-gids met live preview in de speler),
@@ -134,10 +136,23 @@ DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert all
   (`LiveTvSession.cachedStream`), en ExoPlayer start na 1 s buffer (`DefaultLoadControl`).
 - Recent bekeken: na 8 s afspelen `PUT /api/v2/iptv/recent/{id}`; de lijst komt van
   `GET /api/v2/iptv/recent` (per profiel, gedeeld met de website). Een oudere server zonder die
-  endpoints geeft gewoon een lege lijst.
+  endpoints geeft gewoon een lege lijst. Wissen: `DELETE /api/v2/iptv/recent` (telefoon: chip
+  "Wissen" naast Recent bekeken; TV: rij "Recent bekeken wissen" onder de groep).
 - Favorieten staan op de server per profiel (`/api/v2/iptv/favorites`, `is_favorite` in de
-  zenderlijst), dezelfde lijst als de website. Hartje links van elke zender; op TV ook lang
-  OK op de zender.
+  zenderlijst), dezelfde lijst als de website. Telefoon: hartje links van elke zender. TV: geen
+  hartjesknop (die zat steeds in de weg), lang OK op de zender zet hem aan of uit, met een melding;
+  een klein hartje achter de naam toont een favoriet.
+- TV-scherm (`LiveTvTvLayout`): links de groepen (Zoeken, Favorieten, Recent bekeken, Alle zenders,
+  de groepen van de provider, instellingen); de gids volgt de gefocuste groep. Bovenaan de info van
+  het gefocuste programma en rechts de live preview. OK op een zender speelt hem in de preview, nog
+  een keer OK opent de volledige speler. Het scherm start de laatst bekeken zender in de preview.
+- Preview en mini-speler (`LiveTvPreview`): één ExoPlayer voor het hele proces. Verlaat je Live TV,
+  dan speelt de zender door als mini-speler rechtsonder in de TV-app (`LiveTvMiniPlayer`, niet
+  focusbaar). Play/Pause of Stop sluit hem, Channel Up/Down zapt, Guide/TV opent Live TV
+  (`liveTvMiniKeys` op de root). Hij stopt als de volledige Live TV-speler start (die neemt het over
+  en geeft de zender bij Terug weer terug aan de preview, pas nadat hij zijn stream heeft losgelaten),
+  als de videospeler van de app start, of als de app naar de achtergrond gaat. Bedrading, gemarkeerd
+  met `// DavyFlix:`: `MainTvActivity` (mini-speler en toetsen) en `TvPlayerScreen` (stoppen).
 - Ondertiteling: de stijl is de gedeelde profielinstelling `playback.subtitle_appearance`
   (via `PlayerSettingsStore` en `SubtitleManager`), of de systeemstijl (CaptioningManager)
   als "Systeeminstellingen gebruiken" aan staat. TS-streams tonen CEA-608 ook zonder

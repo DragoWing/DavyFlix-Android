@@ -252,6 +252,56 @@ private fun LiveTvContent(
         }
     }
 
+    fun clearRecents() {
+        val previous = recents
+        recents = emptyList()
+        recentOnly = false
+        LiveTvSession.cachedRecents = emptyList()
+        scope.launch {
+            try {
+                IptvApi.clearRecents()
+                android.widget.Toast.makeText(context, "Recent bekeken is gewist", android.widget.Toast.LENGTH_SHORT).show()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                recents = previous
+                LiveTvSession.cachedRecents = previous
+                android.widget.Toast.makeText(
+                    context,
+                    "Wissen lukt niet: ${e.message ?: "onbekende fout"}",
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
+    }
+
+    // Android TV: groups on the left, info and live preview on top, guide below.
+    if (isTv && channels.isNotEmpty()) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(contentPadding),
+        ) {
+            LiveTvTvLayout(
+                channels = withFavorites,
+                categories = categories,
+                recents = recents,
+                nowMs = nowMs,
+                onToggleFavorite = { channel ->
+                    toggleFavorite(channel)
+                    android.widget.Toast.makeText(
+                        context,
+                        if (channel.isFavorite) "${channel.name} uit favorieten gehaald" else "${channel.name} toegevoegd aan favorieten",
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                },
+                onClearRecents = ::clearRecents,
+                onSettings = { LiveTv.openSettings(context) },
+            )
+        }
+        return
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -308,6 +358,16 @@ private fun LiveTvContent(
                                 recentOnly = !recentOnly
                                 if (recentOnly) favoritesOnly = false
                             }
+                        }
+                    }
+                    if (recentOnly && recentChannels.isNotEmpty()) {
+                        item {
+                            LiveChip(
+                                label = "Wissen",
+                                selected = false,
+                                leadingIcon = Icons.Filled.Clear,
+                                onClick = ::clearRecents,
+                            )
                         }
                     }
                     if (regions.size > 1) {
@@ -439,7 +499,7 @@ private fun ErrorState(error: IptvException, onRetry: () -> Unit, onSettings: ()
 }
 
 @Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier) {
+internal fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier) {
     val keyboard = LocalSoftwareKeyboardController.current
     OutlinedTextField(
         value = query,
@@ -544,6 +604,8 @@ internal fun GuideGrid(
     playingId: String? = null,
     focusChannelId: String? = null,
     onFocusItem: ((IptvChannel, IptvProgramme?) -> Unit)? = null,
+    showFavoriteButton: Boolean = true,
+    scrollResetKey: Any? = null,
 ) {
     // A new hour moves the window, so the rows are fetched again.
     val hour = nowMs / 3_600_000L
@@ -607,6 +669,16 @@ internal fun GuideGrid(
         hScroll.scrollTo(target)
     }
 
+    // A new group starts at its first channel.
+    var lastResetKey by remember { mutableStateOf(scrollResetKey) }
+    LaunchedEffect(scrollResetKey) {
+        if (scrollResetKey != lastResetKey) {
+            lastResetKey = scrollResetKey
+            listState.scrollToItem(0)
+        }
+    }
+    val favoriteColumn = if (showFavoriteButton) FAVORITE_BUTTON else 0.dp
+
     val firstFocus = remember { FocusRequester() }
     var focusedOnce by rememberSaveable { mutableStateOf(false) }
     val focusIndex = remember(channels, focusChannelId) {
@@ -640,7 +712,7 @@ internal fun GuideGrid(
         }
         // Time ruler, every half hour.
         Row(Modifier.padding(start = sidePadding).height(28.dp)) {
-            Spacer(Modifier.width(channelColumn + FAVORITE_BUTTON))
+            Spacer(Modifier.width(channelColumn + favoriteColumn))
             Box(
                 Modifier
                     .weight(1f)
@@ -669,7 +741,7 @@ internal fun GuideGrid(
         ) {
             itemsIndexed(channels, key = { _, channel -> channel.id }) { index, channel ->
                 Row(Modifier.height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
-                    FavoriteButton(channel) { onToggleFavorite(channel) }
+                    if (showFavoriteButton) FavoriteButton(channel) { onToggleFavorite(channel) }
                     GuideChannelCell(
                         channel = channel,
                         width = channelColumn,
@@ -711,7 +783,11 @@ internal fun GuideGrid(
                                 val left = x(programme.startMs)
                                 val width = x(programme.endMs) - left - 3.dp
                                 if (width > 4.dp) {
+                                    val leftPx = with(density) { left.roundToPx() }
+                                    val roomPx = with(density) { (width - 72.dp).coerceAtLeast(0.dp).roundToPx() }
                                     ProgrammeCell(
+                                        // Keep the title in view when the programme started off screen.
+                                        titleShift = { (hScroll.value - leftPx).coerceIn(0, roomPx) },
                                         programme = programme,
                                         onAir = programme.isOnAir(nowMs),
                                         progress = if (programme.isOnAir(nowMs)) programme.progress(nowMs) else 0f,
@@ -831,6 +907,14 @@ private fun GuideChannelCell(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (channel.isFavorite) {
+                Icon(
+                    Icons.Filled.Favorite,
+                    contentDescription = "Favoriet",
+                    tint = LiveTvLive,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
         }
     }
 }
@@ -843,6 +927,7 @@ private fun ProgrammeCell(
     modifier: Modifier,
     onClick: () -> Unit,
     onFocused: (() -> Unit)? = null,
+    titleShift: () -> Int = { 0 },
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -871,7 +956,11 @@ private fun ProgrammeCell(
                         .background(Color(0x14FFFFFF)),
                 )
             }
-            Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+            Column(
+                Modifier
+                    .offset { androidx.compose.ui.unit.IntOffset(titleShift(), 0) }
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+            ) {
                 Text(
                     text = programme.title.ifBlank { "Onbekend programma" },
                     style = MaterialTheme.typography.bodyMedium,

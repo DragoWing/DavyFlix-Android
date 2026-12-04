@@ -77,6 +77,10 @@ internal object LiveTvSession {
     @Volatile
     var cachedRecents: List<String> = emptyList()
 
+    /** The group last chosen on the TV's Live TV screen. */
+    @Volatile
+    var lastGroupKey: String? = null
+
     /** Moves [channelId] to the front of [cachedRecents]. */
     fun noteWatched(channelId: String) {
         cachedRecents = listOf(channelId) + cachedRecents.filter { it != channelId }.take(49)
