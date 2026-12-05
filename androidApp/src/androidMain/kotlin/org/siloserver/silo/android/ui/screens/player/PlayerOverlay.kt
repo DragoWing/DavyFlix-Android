@@ -57,6 +57,8 @@ import eu.dragowing.davyflix.aisubs.DutchAiSubtitleProgressCard
 import eu.dragowing.davyflix.aisubs.DutchAiSubtitles
 import eu.dragowing.davyflix.aisubs.DutchAutoSubtitles
 import eu.dragowing.davyflix.aisubs.DutchAutoSubtitlesEffect
+import eu.dragowing.davyflix.audio.PreferredAudioLanguage
+import eu.dragowing.davyflix.audio.PreferredAudioTrackEffect
 import org.siloserver.silo.common.ui.LanguageNames
 import org.siloserver.silo.common.player.allowsAudioDelay
 import org.siloserver.silo.common.player.video.markerSkipTarget
@@ -383,10 +385,27 @@ fun PlayerOverlay(
     // DavyFlix: Dutch subtitles on by themselves when the profile prefers Dutch
     // (davyflix/.../aisubs/DutchAutoSubtitles.kt): an existing Dutch track, or
     // the best "Ondertitels zoeken" result downloaded and selected.
+    // DavyFlix: the preferred audio language's track in a multi-audio stream,
+    // and without a dub, subtitles in that language
+    // (davyflix/.../audio/PreferredAudioLanguage.kt).
+    PreferredAudioTrackEffect(
+        mediaFileId = state.mediaFileId,
+        preferredLanguage = state.preferredAudioLanguage,
+        tracks = state.audioTracks.map {
+            PreferredAudioLanguage.Track(it.language, listOfNotNull(it.title, it.embeddedTitle).joinToString(" "))
+        },
+        selectedIndex = state.selectedAudioIndex,
+        playerReady = state.isPlaying,
+        onSelect = onSelectAudio,
+    )
     DutchAutoSubtitlesEffect(
         mediaFileId = state.mediaFileId,
         sessionId = state.sessionId,
-        preferredLanguage = state.preferredTextLanguage,
+        preferredLanguage = PreferredAudioLanguage.subtitleTarget(
+            subtitleLanguage = state.preferredTextLanguage,
+            audioPreference = state.preferredAudioLanguage,
+            playingAudioLanguage = state.audioTracks.getOrNull(state.selectedAudioIndex)?.language,
+        ),
         tracks = state.subtitleTracks,
         selectedServerIndex = state.subtitleTracks.getOrNull(state.selectedSubtitleIndex)?.index,
         onSelect = { serverIndex ->
