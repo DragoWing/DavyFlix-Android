@@ -110,15 +110,18 @@ class TvServerSetupViewModel(
 
     init {
         // DavyFlix: a build locked to one server connects to it at once.
-        if (eu.dragowing.davyflix.DavyFlixServer.isFixed) onConnectClick() else
-        viewModelScope.launch {
-            val saved = authRepository.getServerUrl()
-            // Skip the shared TokenManager's `http://localhost:8090` placeholder
-            // default — a TV device can't reach its own localhost, and showing
-            // that URL forces every user to delete it before typing their real
-            // server. The placeholder prop on the TextField gives better UX.
-            if (saved.isNotBlank() && saved != LOCALHOST_PLACEHOLDER) {
-                _uiState.update { it.copy(serverUrl = saved) }
+        if (eu.dragowing.davyflix.DavyFlixServer.isFixed) {
+            onConnectClick()
+        } else {
+            viewModelScope.launch {
+                val saved = authRepository.getServerUrl()
+                // Skip the shared TokenManager's `http://localhost:8090` placeholder
+                // default — a TV device can't reach its own localhost, and showing
+                // that URL forces every user to delete it before typing their real
+                // server. The placeholder prop on the TextField gives better UX.
+                if (saved.isNotBlank() && saved != LOCALHOST_PLACEHOLDER) {
+                    _uiState.update { it.copy(serverUrl = saved) }
+                }
             }
         }
     }
