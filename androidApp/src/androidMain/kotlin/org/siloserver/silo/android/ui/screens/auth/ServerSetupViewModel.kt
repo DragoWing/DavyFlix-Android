@@ -88,12 +88,13 @@ class ServerSetupViewModel(
         if (eu.dragowing.davyflix.DavyFlixServer.isFixed) {
             prefilled = true
             onConnectClick()
-        } else
-        // Pre-populate with previously saved server URL, if any.
-        viewModelScope.launch {
-            val saved = authRepository.getServerUrl()
-            if (saved.isNotBlank() && !prefilled) {
-                _uiState.update { it.copy(serverUrl = saved) }
+        } else {
+            // Pre-populate with previously saved server URL, if any.
+            viewModelScope.launch {
+                val saved = authRepository.getServerUrl()
+                if (saved.isNotBlank() && !prefilled) {
+                    _uiState.update { it.copy(serverUrl = saved) }
+                }
             }
         }
     }
