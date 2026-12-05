@@ -240,19 +240,22 @@ fun TvChangeAccountScreen(
                     width = RailWidth,
                     spacing = RailRowGap,
                     footer = {
-                        Spacer(Modifier.height(AddServerGap))
-                        RailRow(
-                            name = stringResource(CommonR.string.accounts_addServer),
-                            server = null,
-                            selected = false,
-                            modifier = Modifier
-                                .focusRequester(railRequester(AddServerKey))
-                                .focusProperties {
-                                    shown?.let { right = paneRequester(paneEntryKey(it)) }
-                                }
-                                .onFocusChanged { if (it.isFocused) focusedKey = AddServerKey },
-                            onClick = viewModel::onAddServer,
-                        )
+                        // DavyFlix: no other servers in a build locked to one server.
+                        if (!eu.dragowing.davyflix.DavyFlixServer.isFixed) {
+                            Spacer(Modifier.height(AddServerGap))
+                            RailRow(
+                                name = stringResource(CommonR.string.accounts_addServer),
+                                server = null,
+                                selected = false,
+                                modifier = Modifier
+                                    .focusRequester(railRequester(AddServerKey))
+                                    .focusProperties {
+                                        shown?.let { right = paneRequester(paneEntryKey(it)) }
+                                    }
+                                    .onFocusChanged { if (it.isFocused) focusedKey = AddServerKey },
+                                onClick = viewModel::onAddServer,
+                            )
+                        }
                     },
                 ) {
                     groups.forEach { group ->

@@ -294,7 +294,7 @@ internal fun AdminGeneralTab() {
             "Publieke URL",
             form.value("server.public_url"),
             { form.set("server.public_url", it.trim()) },
-            hint = "Adres van buitenaf, bijv. https://davyflix.dragowing.eu. Gebruikt in links en e-mails.",
+            hint = "Adres van buitenaf, bijv. https://media.example.com. Gebruikt in links en e-mails.",
             keyboard = KeyboardType.Uri,
         )
         AdminField(

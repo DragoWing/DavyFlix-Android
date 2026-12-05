@@ -110,6 +110,8 @@ fun LoginScreen(
     onNavigateToSignup: () -> Unit,
     onNavigateToProfiles: () -> Unit,
     onChangeServer: () -> Unit = {},
+    /** DavyFlix: false at the root of a build locked to one server (nowhere to go back to). */
+    canGoBack: Boolean = true,
     viewModel: LoginViewModel = koinViewModel(),
     brandingLoader: ServerBrandingLoader = koinInject(),
     serverRegistry: ServerRegistry = koinInject(),
@@ -219,24 +221,29 @@ fun LoginScreen(
     MarqueeStage(
         scrim = MarqueeScrimStyle.BottomDeep,
         frostStart = 0.40f,
-        onBack = onChangeServer,
+        onBack = onChangeServer.takeIf { canGoBack },
         blockBack = state.signInBusy,
         topBar = {
-            MarqueeIconButton(
-                icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(CommonR.string.common_changeServer),
-                onClick = onChangeServer,
-                enabled = !state.signInBusy,
-            )
+            if (canGoBack) {
+                MarqueeIconButton(
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(CommonR.string.common_changeServer),
+                    onClick = onChangeServer,
+                    enabled = !state.signInBusy,
+                )
+            }
             MarqueeTopBarSpacer()
-            MarqueeServerChip(
-                name = server.name,
-                hostLabel = server.hostLabel,
-                markUrl = server.branding?.markUrl,
-                actionLabel = stringResource(CommonR.string.signIn_useDifferentServer),
-                onAction = onChangeServer,
-                enabled = !state.signInBusy,
-            )
+            // DavyFlix: no "Use a different server" in a build locked to one server.
+            if (!eu.dragowing.davyflix.DavyFlixServer.isFixed) {
+                MarqueeServerChip(
+                    name = server.name,
+                    hostLabel = server.hostLabel,
+                    markUrl = server.branding?.markUrl,
+                    actionLabel = stringResource(CommonR.string.signIn_useDifferentServer),
+                    onAction = onChangeServer,
+                    enabled = !state.signInBusy,
+                )
+            }
         },
     ) {
         MarqueeHeadline(

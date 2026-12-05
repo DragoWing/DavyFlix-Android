@@ -393,7 +393,7 @@ fun TvLoginScreen(
                     TvMarqueeHeadline(stringResource(CommonR.string.tvSignIn_title, displayName), Modifier.padding(top = 22.dp))
                     network?.let { NetworkSignInButton(it, below = changeServerFocus, modifier = Modifier.padding(top = 20.dp)) }
                     TvMarqueeButton(
-                        text = stringResource(CommonR.string.common_changeServer),
+                        text = changeServerLabel(),
                         onClick = changeServer,
                         kind = TvMarqueeButtonKind.Plain,
                         focusRequester = changeServerFocus,
@@ -601,7 +601,7 @@ private fun CodeActions(
             )
         }
         TvMarqueeButton(
-            text = stringResource(CommonR.string.common_changeServer),
+            text = changeServerLabel(),
             onClick = onChangeServer,
             kind = TvMarqueeButtonKind.Plain,
             focusRequester = changeServerFocus,
@@ -997,7 +997,7 @@ private fun PasswordScreen(
                         )
                     }
                     TvMarqueeButton(
-                        text = stringResource(CommonR.string.common_changeServer),
+                        text = changeServerLabel(),
                         onClick = onChangeServer,
                         kind = TvMarqueeButtonKind.Plain,
                         focusRequester = changeServerFocus,
@@ -1023,3 +1023,16 @@ private val QrSize: Dp = 170.dp
 
 /** How long a finished sign-in waits for a nearby phone's session to wrap up before routing on. */
 private const val NEARBY_RESULT_WAIT_MS = 5_000L
+
+/**
+ * DavyFlix: a build locked to one server has no other server to pick, so the
+ * button reconnects to it instead (leaving goes through server setup, which
+ * connects straight back). Kept as a button so the screen's focus paths stay.
+ */
+@Composable
+private fun changeServerLabel(): String =
+    if (eu.dragowing.davyflix.DavyFlixServer.isFixed) {
+        "Opnieuw verbinden"
+    } else {
+        stringResource(CommonR.string.common_changeServer)
+    }

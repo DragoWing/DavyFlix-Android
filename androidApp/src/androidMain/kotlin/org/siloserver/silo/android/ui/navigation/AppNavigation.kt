@@ -889,6 +889,10 @@ fun AppNavigation(
                         popUpTo(0) { inclusive = true }
                     }
                 },
+                // DavyFlix: at the root of a build locked to one server there is no server to go back to.
+                canGoBack = !eu.dragowing.davyflix.DavyFlixServer.isFixed ||
+                    navController.previousBackStackEntry != null ||
+                    serverRegistry.hasOtherAccountsOrServers(),
                 onChangeServer = {
                     // Back to the screen this sign-in was opened from (Change
                     // Account, server setup); at the root, Change Account

@@ -2,7 +2,7 @@
 
 Android **phone** and **Android TV** clients for the DavyFlix media server, which runs the [Silo](https://github.com/Silo-Server/silo-server) self-hosted media server — stream and download your movies, shows, music, audiobooks, and ebooks, with quality-aware playback and multi-server/multi-profile support.
 
-DavyFlix is a fork of [Silo-Server/silo-android](https://github.com/Silo-Server/silo-android) by the Silo project, rebranded for one household. All credit for the app itself goes to the Silo developers; this fork only changes the name, logo, default server and update channel.
+DavyFlix is a fork of [Silo-Server/silo-android](https://github.com/Silo-Server/silo-android) by the Silo project, rebranded for one household. All credit for the app itself goes to the Silo developers; this fork only changes the name, logo, fixed server and update channel.
 
 > ### 📲 Voor vrienden en familie
 >
@@ -10,7 +10,7 @@ DavyFlix is a fork of [Silo-Server/silo-android](https://github.com/Silo-Server/
 > - 📱 Telefoon of tablet: [DavyFlix-phone.apk](https://github.com/DragoWing/DavyFlix-Android/releases/latest/download/DavyFlix-phone.apk)
 > - 📺 Android TV / NVIDIA Shield / Google TV: [DavyFlix-tv.apk](https://github.com/DragoWing/DavyFlix-Android/releases/latest/download/DavyFlix-tv.apk)
 >
-> **Inloggen:** het serveradres `https://davyflix.dragowing.eu` staat al ingevuld, dus je hoeft alleen je gebruikersnaam en wachtwoord in te voeren.
+> **Inloggen:** de app verbindt vanzelf met de DavyFlix-server, dus je hoeft alleen je gebruikersnaam en wachtwoord in te voeren.
 >
 > **Updates:** gaan automatisch. De app meldt een nieuwe versie bij het opstarten en installeert die met één klik. Zelf kijken kan via Instellingen → **Controleer op updates**.
 >

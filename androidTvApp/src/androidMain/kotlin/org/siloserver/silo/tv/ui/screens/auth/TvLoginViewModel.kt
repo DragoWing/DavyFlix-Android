@@ -857,7 +857,12 @@ class TvLoginViewModel(
             _uiState.update {
                 it.copy(
                     serverName = entry.displayName,
-                    serverHost = DeviceCodeFormat.host(entry.url),
+                    // DavyFlix: a build locked to one server never shows its host.
+                    serverHost = if (eu.dragowing.davyflix.DavyFlixServer.isFixed) {
+                        eu.dragowing.davyflix.DavyFlixServer.LABEL
+                    } else {
+                        DeviceCodeFormat.host(entry.url)
+                    },
                     serverActivateText = DeviceCodeFormat.activateText(entry.url.trimEnd('/') + "/activate", ""),
                 )
             }

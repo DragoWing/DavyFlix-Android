@@ -2281,7 +2281,8 @@ private fun TvServerSettingsPane(
                     label = stringResource(CommonR.string.settings_activeServer_server),
                     value = state.serverName.ifBlank { stringResource(CommonR.string.settings_activeServer_notConfigured) },
                 )
-                if (state.serverUrl.isNotBlank() && state.serverName != state.serverUrl) {
+                // DavyFlix: a build locked to one server never shows its address.
+                if (!eu.dragowing.davyflix.DavyFlixServer.isFixed && state.serverUrl.isNotBlank() && state.serverName != state.serverUrl) {
                     SettingsInfoRow(label = stringResource(CommonR.string.settings_activeServer_address), value = state.serverUrl, singleLine = false)
                 }
                 // Settings › Accounts: every saved server and its accounts
