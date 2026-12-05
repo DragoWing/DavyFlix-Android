@@ -25,13 +25,14 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import eu.dragowing.davyflix.DavyFlixDefaults
-import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
+import org.json.JSONObject
 
 /**
  * Checks GitHub for a newer DavyFlix release once per app start and installs it
@@ -222,13 +223,7 @@ object DavyFlixUpdater {
 
     private fun installedVersion(context: Context): Installed? = try {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            info.longVersionCode
-        } else {
-            @Suppress("DEPRECATION")
-            info.versionCode.toLong()
-        }
-        Installed(info.versionName.orEmpty(), code)
+        Installed(info.versionName.orEmpty(), PackageInfoCompat.getLongVersionCode(info))
     } catch (_: PackageManager.NameNotFoundException) {
         null
     }
