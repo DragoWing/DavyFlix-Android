@@ -34,6 +34,19 @@ class TvSeasonPresentationLabelTest {
         )
     }
 
+    // DavyFlix: anthology season names show; numbered stand-ins localize.
+    @Test
+    fun pickerShowsRealSeasonNameAndLocalizesNumberedStandIn() {
+        assertEquals(
+            "Murder House",
+            tvSeasonPickerLabel(resources, Season(contentId = "s1", seasonNumber = 1, title = "Murder House")),
+        )
+        assertEquals(
+            tvSeasonPickerLabel(resources, Season(contentId = "s2", seasonNumber = 2)),
+            tvSeasonPickerLabel(resources, Season(contentId = "s2", seasonNumber = 2, title = "Seizoen 2")),
+        )
+    }
+
     @Test
     fun explicitSpecialsEpisodeUsesSpecialsHeader() {
         val detail = ItemDetail(

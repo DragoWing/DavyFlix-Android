@@ -391,6 +391,16 @@ private fun TvSeasonChip(
 
 internal fun tvSeasonPickerLabel(resources: Resources, season: Season): String {
     if (season.isSpecialsForDisplay()) return resources.getString(CommonR.string.detail_specials)
-    return season.title?.takeIf { it.isNotBlank() }
+    // DavyFlix: a real name ("Murder House") shows as is; the server's numbered
+    // stand-in ("Season 3", "Seizoen 3") reads as the localized "Seizoen 3".
+    return season.title?.takeIf { it.isNotBlank() && !isNumberedSeasonStandIn(it, season.seasonNumber) }
         ?: resources.getString(CommonR.string.detail_season, LocaleFormat.integer(season.seasonNumber))
+}
+
+// DavyFlix: "Season 3" / "Seizoen 3" names the season only by its number.
+private fun isNumberedSeasonStandIn(title: String, seasonNumber: Int): Boolean {
+    val parts = title.trim().split(Regex("\\s+"))
+    return parts.size == 2 &&
+        parts[0].lowercase() in setOf("season", "seizoen") &&
+        parts[1].toIntOrNull() == seasonNumber
 }
