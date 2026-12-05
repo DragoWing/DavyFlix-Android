@@ -10,6 +10,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import eu.dragowing.davyflix.audio.PreferredAudioLanguage
+import eu.dragowing.davyflix.audio.PreferredAudioTrackEffect
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.siloserver.silo.model.playback.SubtitleIdentity
@@ -17,6 +19,7 @@ import org.siloserver.silo.tv.ui.screens.player.AiJobPhase
 import org.siloserver.silo.tv.ui.screens.player.AiTranslateUiState
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerViewModel
 import org.siloserver.silo.tv.ui.screens.player.TvSubtitleRefreshSource
+import org.siloserver.silo.tv.ui.screens.player.selectedServerAudioTrackIndex
 
 /**
  * The TV player's side of [DutchAiSubtitles] (TV app only; see the DavyFlix
@@ -170,10 +173,34 @@ fun TvDutchAutoSubtitles(
         else -> null
     }
     val scope = rememberCoroutineScope()
+    // DavyFlix: the preferred audio language's track in a multi-audio stream,
+    // and without a dub, subtitles in that language (audio/PreferredAudioLanguage.kt).
+    val audioFileId = state.selectedFileId ?: state.mediaFileId
+    val catalogAudio = state.fileVersions.firstOrNull { it.fileId == audioFileId }?.audioTracks.orEmpty()
+    val selectedAudio = state.desiredAudioOrdinal ?: selectedServerAudioTrackIndex(
+        selectedPlayerOrdinal = state.audioTracks.firstOrNull { it.isSelected }?.index,
+        catalogAudioTracks = catalogAudio,
+        currentPlanTrackIndex = state.playbackPlan?.selectedTracks?.audioIndex,
+    )
+    PreferredAudioTrackEffect(
+        mediaFileId = audioFileId,
+        preferredLanguage = state.preferredAudioLanguage,
+        tracks = catalogAudio.map {
+            PreferredAudioLanguage.Track(it.language, listOfNotNull(it.title, it.embeddedTitle).joinToString(" "))
+        },
+        selectedIndex = selectedAudio,
+        playerReady = !state.awaitingFirstFrame,
+        onSelect = viewModel::selectAudioOption,
+    )
     DutchAutoSubtitlesEffect(
         mediaFileId = state.mediaFileId,
         sessionId = state.sessionId,
-        preferredLanguage = state.preferredTextLanguage,
+        preferredLanguage = PreferredAudioLanguage.subtitleTarget(
+            subtitleLanguage = state.preferredTextLanguage,
+            audioPreference = state.preferredAudioLanguage,
+            playingAudioLanguage = selectedAudio?.let(catalogAudio::getOrNull)?.language
+                ?: state.audioTracks.firstOrNull { it.isSelected }?.language,
+        ),
         tracks = state.subtitleUrls,
         selectedServerIndex = selected,
         onSelect = viewModel::selectSubtitleOption,

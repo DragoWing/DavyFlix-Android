@@ -301,6 +301,23 @@ Code: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAutoSubtitles.kt`
 (`DutchAutoSubtitlesEffect`), aangeroepen uit `PlayerOverlay` (telefoon) en via `TvDutchAutoSubtitles`
 in `TvDutchAiSubtitles.kt` uit `TvPlayerScreen` (TV), gemarkeerd met `// DavyFlix:`.
 
+## Audiotaal bij AIOStreams-streams
+
+De server (DragoWing/DavyFlix) kiest bij een automatische start en als standaardversie op de detailpagina een
+stream in de voorkeurs-audiotaal van het profiel (`playback.audio_language`, bijv. Duits: German, Deutsch,
+GER/DEU, DL, Multi met Duits) en vraagt het passende audiospoor. De app doet de rest in
+`davyflix/kotlin/eu/dragowing/davyflix/audio/PreferredAudioLanguage.kt`:
+
+- `PreferredAudioTrackEffect`: speelt een multi-audio stream 1,5 s na het eerste beeld nog een spoor in een
+  andere taal terwijl er een in de voorkeurstaal is (ook herkend aan de titel, bijv. `und` met "Deutsch"), dan
+  zet hij dat spoor één keer per bestand per spelerscherm aan. Een latere keuze van de kijker blijft staan.
+- `subtitleTarget`: speelt er geen dub (het spelende spoor heeft een bekende andere taal) en heeft het profiel
+  geen eigen ondertiteltaal, dan krijgt `DutchAutoSubtitlesEffect` de audiotaal als ondertiteltaal: bestaand
+  spoor aan, anders zoeken en downloaden, en voor Nederlands het AI-vangnet. Zelfde regel als de webspeler
+  (`davyflixAudioFallbackSubtitle.ts`).
+- Plekken (gemarkeerd met `// DavyFlix:`): `PlayerOverlay` (telefoon, `onSelectAudio`) en `TvDutchAutoSubtitles`
+  in `TvDutchAiSubtitles.kt` (TV, `selectAudioOption`).
+
 ## Ondertitels op het detailscherm
 
 De catalogus kent alleen de sporen die de server in het bestand heeft gezien. Een stream die pas bij
