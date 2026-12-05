@@ -76,7 +76,10 @@ data class PlaybackBufferPolicy(
          */
         const val MAX_DEPTH_MS = 180_000
 
-        private const val START_MS = 2_000
+        // DavyFlix: start after 1 s of media instead of 2 s, so a Real-Debrid/
+        // AIOStreams stream shows its first frame sooner. A stall still
+        // rebuilds REBUFFER_MS before it resumes.
+        private const val START_MS = 1_000
 
         /**
          * After a stall the viewer is watching a spinner, so the cushion we
