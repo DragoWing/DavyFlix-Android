@@ -382,7 +382,7 @@ fun TvProfileSelectionScreen(
                     detail = stringResource(CommonR.string.profiles_addChoice_serverDetailTv),
                     icon = Icons.Outlined.Dns,
                     onClick = viewModel::onAddServerChosen,
-                ),
+                ).takeIf { !eu.dragowing.davyflix.DavyFlixServer.isFixed }, // DavyFlix: fixed server
             ),
             onDismiss = viewModel::onAddChoiceDismissed,
         )

@@ -456,6 +456,8 @@ private class SettingsSearch(query: String) {
 /** The host of [serverUrl], or null when there is no server. */
 private fun serverHost(serverUrl: String): String? {
     if (serverUrl.isBlank()) return null
+    // DavyFlix: a build locked to one server never shows its host.
+    if (eu.dragowing.davyflix.DavyFlixServer.isFixed) return eu.dragowing.davyflix.DavyFlixServer.LABEL
     return serverUrl
         .substringAfter("://", serverUrl)
         .substringBefore('/')

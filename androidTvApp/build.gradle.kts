@@ -359,6 +359,15 @@ android.sourceSets
         res.srcDirs(rootProject.file("davyflix/branding/res"), rootProject.file("davyflix/updater-res"))
         manifest.srcFile(rootProject.file("davyflix/AndroidManifest.xml"))
     }
+
+// Fixed server: the release workflow passes the GitHub secret DEFAULT_SERVER_URL
+// as an environment variable. The public source has no address; a build without
+// the variable keeps the normal server setup screen (see DavyFlixServer).
+android.defaultConfig.buildConfigField(
+    "String",
+    "DEFAULT_SERVER_URL",
+    "\"" + (System.getenv("DEFAULT_SERVER_URL") ?: "").trim().replace("\\", "\\\\").replace("\"", "\\\"") + "\"",
+)
 // Live TV (davyflix/kotlin/eu/dragowing/davyflix/livetv) calls the server through
 // the app's shared Ktor client; the phone app already has this dependency.
 kotlin.sourceSets.getByName("androidMain").dependencies {
