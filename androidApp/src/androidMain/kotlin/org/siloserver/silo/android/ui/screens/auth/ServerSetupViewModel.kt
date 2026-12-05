@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class ServerSetupUiState(
-    val serverUrl: String = eu.dragowing.davyflix.DavyFlixDefaults.SERVER_URL,
+    val serverUrl: String = eu.dragowing.davyflix.DavyFlixServer.url, // DavyFlix: fixed server
     val selectedScheme: ServerSetupScheme = ServerSetupScheme.Auto,
     val port: String = "",
     val isLoading: Boolean = false,
@@ -84,6 +84,11 @@ class ServerSetupViewModel(
     private var prefilled = false
 
     init {
+        // DavyFlix: a build locked to one server connects to it at once.
+        if (eu.dragowing.davyflix.DavyFlixServer.isFixed) {
+            prefilled = true
+            onConnectClick()
+        } else
         // Pre-populate with previously saved server URL, if any.
         viewModelScope.launch {
             val saved = authRepository.getServerUrl()

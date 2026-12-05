@@ -199,7 +199,8 @@ fun ChangeAccountScreen(
                             onAddAccount = { viewModel.onAddAccount(group.server.id) },
                         )
                     }
-                    item(key = "add-server") {
+                    // DavyFlix: no other servers in a build locked to one server.
+                    if (!eu.dragowing.davyflix.DavyFlixServer.isFixed) item(key = "add-server") {
                         Spacer(Modifier.height(28.dp))
                         AddRow(
                             label = stringResource(CommonR.string.accounts_addAServer),

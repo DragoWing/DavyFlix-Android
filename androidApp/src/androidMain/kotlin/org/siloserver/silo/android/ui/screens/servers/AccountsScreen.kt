@@ -114,7 +114,8 @@ fun AccountsScreen(
                 }
             }
         }
-        item(key = "add-server") {
+        // DavyFlix: no other servers in a build locked to one server.
+        if (!eu.dragowing.davyflix.DavyFlixServer.isFixed) item(key = "add-server") {
             SettingsSectionCard {
                 SettingsNavigationRow(
                     label = stringResource(CommonR.string.accounts_addAServer),

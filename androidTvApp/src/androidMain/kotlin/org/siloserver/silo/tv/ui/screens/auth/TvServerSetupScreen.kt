@@ -182,6 +182,18 @@ fun TvServerSetupScreen(
         }
     }
 
+    // DavyFlix: a build locked to one server shows no address, only progress.
+    if (eu.dragowing.davyflix.DavyFlixServer.isFixed) {
+        eu.dragowing.davyflix.DavyFlixServerConnecting(
+            isLoading = state.isLoading,
+            error = state.error?.text(),
+            needsCleartextConsent = state.pendingCleartextUrl != null,
+            onConfirmCleartext = viewModel::confirmCleartextConnection,
+            onRetry = viewModel::onConnectClick,
+        )
+        return
+    }
+
     state.pendingCleartextUrl?.let { origin ->
         AlertDialog(
             onDismissRequest = viewModel::cancelCleartextConnection,

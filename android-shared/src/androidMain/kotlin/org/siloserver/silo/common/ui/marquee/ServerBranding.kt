@@ -57,8 +57,16 @@ data class ServerBranding(
             return "$scheme://$host:$port"
         }
 
+        /**
+         * DavyFlix: set when the app is locked to one server, so no screen
+         * shows its host (see eu.dragowing.davyflix.DavyFlixServer).
+         */
+        @Volatile
+        var fixedHostLabel: String? = null
+
         /** `host` or `host:port`, for a server's address line. */
         fun hostLabel(serverUrl: String): String {
+            fixedHostLabel?.let { return it } // DavyFlix: fixed server
             val uri = runCatching { URI(serverUrl) }.getOrNull() ?: return serverUrl
             val host = uri.host ?: return serverUrl
             return if (uri.port > 0) "$host:${uri.port}" else host

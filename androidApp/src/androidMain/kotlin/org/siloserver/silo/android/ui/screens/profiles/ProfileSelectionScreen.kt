@@ -386,12 +386,15 @@ private fun AddChoiceSheet(
                 detail = stringResource(CommonR.string.picker_addAccountDetail),
                 onClick = onAddAccount,
             )
-            AddChoiceRow(
-                icon = Icons.Outlined.Dns,
-                title = stringResource(CommonR.string.picker_addServer),
-                detail = stringResource(CommonR.string.picker_addServerDetail),
-                onClick = onAddServer,
-            )
+            // DavyFlix: no other servers in a build locked to one server.
+            if (!eu.dragowing.davyflix.DavyFlixServer.isFixed) {
+                AddChoiceRow(
+                    icon = Icons.Outlined.Dns,
+                    title = stringResource(CommonR.string.picker_addServer),
+                    detail = stringResource(CommonR.string.picker_addServerDetail),
+                    onClick = onAddServer,
+                )
+            }
             Box(
                 Modifier
                     .padding(top = 8.dp)

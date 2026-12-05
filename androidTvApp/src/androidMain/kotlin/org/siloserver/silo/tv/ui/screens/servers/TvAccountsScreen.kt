@@ -295,7 +295,8 @@ private fun accountsRows(servers: List<TvAccountsServer>): List<AccountsRow> = b
         add(AccountsRow.Rename(group.server))
         add(AccountsRow.Remove(group.server))
     }
-    add(AccountsRow.AddServer)
+    // DavyFlix: no other servers in a build locked to one server.
+    if (!eu.dragowing.davyflix.DavyFlixServer.isFixed) add(AccountsRow.AddServer)
     add(AccountsRow.Footer)
 }
 
@@ -319,7 +320,10 @@ private fun accountValue(account: AccountEntry, current: Boolean): String {
 }
 
 /** The address without its scheme, as Rename Server's value shows it. */
-private fun serverHost(url: String): String = url.substringAfter("://").trimEnd('/')
+private fun serverHost(url: String): String =
+    // DavyFlix: a build locked to one server never shows its host.
+    if (eu.dragowing.davyflix.DavyFlixServer.isFixed) eu.dragowing.davyflix.DavyFlixServer.LABEL
+    else url.substringAfter("://").trimEnd('/')
 
 @Composable
 private fun accountPageMessage(account: AccountEntry, serverName: String): String {

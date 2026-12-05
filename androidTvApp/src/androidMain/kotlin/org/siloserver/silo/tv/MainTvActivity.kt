@@ -431,6 +431,12 @@ class MainTvActivity : ComponentActivity() {
 
         val activeEntry = registry.activeEntry.value
             ?: return TvRoute.ServerSetup.route
+        // DavyFlix: a build locked to one server reconnects to it when another is active.
+        if (eu.dragowing.davyflix.DavyFlixServer.isFixed &&
+            !eu.dragowing.davyflix.DavyFlixServer.matches(activeEntry.url)
+        ) {
+            return TvRoute.ServerSetup.route
+        }
 
         // Restored servers were probed by whichever build saved them (or never,
         // before the v2 pilot); re-establish the contract verdict once per launch.

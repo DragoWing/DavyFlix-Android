@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class TvServerSetupUiState(
-    val serverUrl: String = eu.dragowing.davyflix.DavyFlixDefaults.SERVER_URL,
+    val serverUrl: String = eu.dragowing.davyflix.DavyFlixServer.url, // DavyFlix: fixed server
     /** Advanced options: the protocol and port to try, as on Apple TV. */
     val selectedScheme: ServerSetupScheme = ServerSetupScheme.Auto,
     val port: String = "",
@@ -109,6 +109,8 @@ class TvServerSetupViewModel(
     private var pendingCleartextConnection: PendingTvCleartextConnection? = null
 
     init {
+        // DavyFlix: a build locked to one server connects to it at once.
+        if (eu.dragowing.davyflix.DavyFlixServer.isFixed) onConnectClick() else
         viewModelScope.launch {
             val saved = authRepository.getServerUrl()
             // Skip the shared TokenManager's `http://localhost:8090` placeholder

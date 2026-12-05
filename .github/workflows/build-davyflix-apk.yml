@@ -13,6 +13,11 @@ name: Build DavyFlix APKs
 # Every build is signed with the same release key from the repository secrets
 # KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD, so each APK
 # installs over the previous one without losing data. See CLAUDE.md.
+#
+# The server address comes from the repository secret DEFAULT_SERVER_URL and is
+# compiled into BuildConfig.DEFAULT_SERVER_URL; the apps then connect only to
+# that server and show no address field. A release needs the secret; a pull
+# request build without it keeps the normal server setup screen.
 
 on:
   push:
@@ -124,7 +129,17 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          KIND: ${{ steps.version.outputs.kind }}
+          # Read by androidApp/ and androidTvApp/build.gradle.kts (DavyFlix block).
+          DEFAULT_SERVER_URL: ${{ secrets.DEFAULT_SERVER_URL }}
         run: |
+          if [[ -z "${DEFAULT_SERVER_URL}" ]]; then
+            if [[ "${KIND}" == "release" ]]; then
+              echo "::error::Set the DEFAULT_SERVER_URL repository secret to the server address, like https://media.example.com (see CLAUDE.md)."
+              exit 1
+            fi
+            echo "::warning::DEFAULT_SERVER_URL is not set; this build shows the normal server setup screen."
+          fi
           ./gradlew \
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
             :androidApp:assembleRelease :androidTvApp:assembleRelease \

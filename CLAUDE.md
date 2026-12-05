@@ -45,8 +45,8 @@ zodat upstream-bestanden bijna ongewijzigd blijven en "Sync fork" zonder conflic
   `applicationId` (`eu.dragowing.davyflix` / `eu.dragowing.davyflix.tv`) en het
   DavyFlix-blok onderaan `androidApp/build.gradle.kts` en `androidTvApp/build.gradle.kts`;
   de updater-aanroep in `MainActivity.onCreate` en `MainTvActivity.onCreate`; de opstartsplash
-  in diezelfde twee activities (`DavyFlixStartupSplash` in plaats van `StartupSplashVideo`); de standaard
-  `serverUrl` in `ServerSetupUiState` en `TvServerSetupUiState`; "DavyFlix" in de versieregel
+  in diezelfde twee activities (`DavyFlixStartupSplash` in plaats van `StartupSplashVideo`); de vaste
+  server (zie "Vaste server" hieronder); "DavyFlix" in de versieregel
   van `TvSettingsScreen` en de logo-`contentDescription` in `AuthComponents` en
   `TvChangeAccountScreen`.
 
@@ -54,6 +54,30 @@ Nooit hernoemen: Kotlin-packages en imports (`org.siloserver.silo...`), Gradle-`
 API-endpoints en `X-Silo-*`-headers, database- en DataStore-namen, de deep-link-schema's
 `silo://` en `org.siloserver.silo:/auth/callback`, en `strings_catalog.xml` zelf (wordt bij
 elke sync overschreven).
+
+## Vaste server
+
+De apps verbinden altijd met één server en tonen nergens een serveradres. Het adres staat niet in de
+code: Gradle leest de omgevingsvariabele `DEFAULT_SERVER_URL` in `BuildConfig.DEFAULT_SERVER_URL`
+(DavyFlix-blok in `androidApp/build.gradle.kts` en `androidTvApp/build.gradle.kts`), en de workflow
+geeft daarvoor de repository-secret `DEFAULT_SERVER_URL` mee. Een release zonder die secret faalt;
+een pull-request- of lokale build zonder adres houdt het gewone serverscherm van upstream.
+
+- `davyflix/kotlin/eu/dragowing/davyflix/DavyFlixServer.kt`: `install` (vanuit `SiloApplication` en
+  `SiloTvApplication`), `isFixed`, `matches`. Zet ook `ServerBranding.fixedHostLabel`, zodat elke plek
+  die de host van een server toont "DavyFlix" toont.
+- Serverscherm (`ServerSetupScreen`, `TvServerSetupScreen`): verbindt direct met het vaste adres en
+  toont alleen `DavyFlixServerConnecting` (voortgang, of een fout met "Opnieuw proberen"); daarna het
+  inlogscherm. Uitloggen, een verlopen sessie of een verwijderde server komen hier ook langs.
+- `MainActivity`/`MainTvActivity`: staat er een andere server actief, dan eerst het serverscherm.
+- Weg in vaste modus: "Andere server"-chip en terugknop op het inlogscherm (telefoon), "Server
+  toevoegen" in Profielkeuze, Account wisselen en Accounts (telefoon en TV), het serveradres in
+  Instellingen. Op het TV-inlogscherm heet "Server wijzigen" "Opnieuw verbinden" (zelfde knop, zodat
+  de focuspaden blijven); hij verbindt opnieuw met dezelfde server.
+- De TV-inlogcode verwijst nog naar `<server>/activate` (tekst en QR-code): dat adres is nodig om met
+  een telefoon in te loggen.
+- Nooit een echt serveradres in de repository zetten, ook niet in documentatie of voorbeelden.
+- Alle plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`.
 
 ## Auto-updater
 

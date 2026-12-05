@@ -35,6 +35,8 @@ class SiloTvApplication : Application(), Configuration.Provider, SingletonImageL
     override fun onCreate() {
         super.onCreate()
         DiagnosticsStartup.installCrashCapture(this)
+        // DavyFlix: lock the app to the server baked in at build time.
+        eu.dragowing.davyflix.DavyFlixServer.install(BuildConfig.DEFAULT_SERVER_URL)
         // Before any request: v2 problem details show in the app's language.
         org.siloserver.silo.common.i18n.ServerText.install(this)
         org.siloserver.silo.common.i18n.LocaleFormat.refresh(this)
