@@ -430,7 +430,13 @@ internal fun LiveTvPreviewVideo(modifier: Modifier = Modifier) {
     val channel = LiveTvPreview.channel
     LifecycleResumeEffect(view, channel != null) {
         view?.player = LiveTvPreview.player()
-        onPauseOrDispose { view?.player = null }
+        // A channel in the preview or mini player keeps the TV awake, like
+        // the full player; no channel lets the screensaver start as usual.
+        view?.keepScreenOn = channel != null
+        onPauseOrDispose {
+            view?.player = null
+            view?.keepScreenOn = false
+        }
     }
     AndroidView(
         factory = { context ->

@@ -80,6 +80,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import eu.dragowing.davyflix.player.findDavyFlixActivity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -1744,9 +1745,21 @@ fun TvPlayerScreen(
     // rule: pause long enough and the screensaver takes over, resume and the
     // screen is held again). Buffering counts as playing so a rebuffer at a
     // scene boundary cannot blank the screen mid-watch.
-    val keepScreenAwake = !state.isPaused && (state.isPlaying || state.isBuffering)
+    //
+    // DavyFlix: the Android TV screensaver measures idle time from the last
+    // remote press, not from when the flag drops. A one-frame gap in
+    // isPlaying/isBuffering (episode switch, remount, rebuffer edge) after an
+    // hour without touching the remote started the screensaver at once.
+    // Hold the flag while playback is not paused, and only let it go once it
+    // has stayed not-playing for KEEP_AWAKE_GRACE_MS (error screen, end) or the
+    // viewer really paused. keepScreenOn on the root view backs up the window
+    // flag (DavyFlixKeepScreenOn).
+    val keepScreenAwake = eu.dragowing.davyflix.player.rememberDavyFlixKeepScreenOn(
+        paused = state.isPaused,
+        advancing = state.isPlaying || state.isBuffering,
+    )
     DisposableEffect(context, keepScreenAwake) {
-        val window = (context as? Activity)?.window
+        val window = context.findDavyFlixActivity()?.window
         if (keepScreenAwake) {
             window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
@@ -1780,19 +1793,12 @@ fun TvPlayerScreen(
                             }
                         }
                     }
-                    // A TV/Fire TV can stop delivering lifecycle callbacks to
-                    // the player while the process remains alive. Pausing
-                    // alone leaves the 10s progress reporter heartbeating a
-                    // dead server session indefinitely. Leave the player
-                    // destination too: the session cannot be resumed after
-                    // teardown, and keeping this route mounted would show a
-                    // stopped/black player when the activity resumes.
-                    //
-                    // Not in a Watch Party: the room needs this session, and
-                    // backgrounding must never leave the room.
-                    if (event == Lifecycle.Event.ON_STOP && !exitRequested && watchParty == null) {
-                        stopPlaybackAndExit()
-                    }
+                    // DavyFlix: never leave the player on ON_PAUSE/ON_STOP.
+                    // The Android TV screensaver, a system overlay or the Home
+                    // button all stop this activity; upstream closed the
+                    // episode here, so the screensaver ended playback. Pausing
+                    // is enough: coming back shows the player, paused at the
+                    // same position, and Play continues.
                 }
                 Lifecycle.Event.ON_RESUME -> if (watchParty != null) {
                     viewModel.releaseRoomPlayback(TvRoomHold.Background)
