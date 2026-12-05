@@ -393,6 +393,13 @@ bij een aflevering zonder intro daarnaast na 15, 40 en 90 seconden opnieuw (`rec
 "Intro overslaan" ook verschijnt als de socket laat of niet verbindt. Aangeroepen uit `start()` van
 `PlaybackRealtimeController` (telefoon) en `TvPlaybackRealtimeController` (TV), gemarkeerd met `// DavyFlix:`.
 
+## Seizoensnamen (anthologieseries)
+
+De server (DragoWing/DavyFlix) bewaart echte seizoensnamen zoals "Murder House" en laat ze niet meer
+overschrijven door "Season 1". De seizoenskiezer van de TV-app (`tvSeasonPickerLabel` in `TvSeasonPicker.kt`,
+gemarkeerd met `// DavyFlix:`) toont zo'n naam; een genummerde vervanger ("Season 3", "Seizoen 3") toont hij als
+het vertaalde "Seizoen 3".
+
 ## Watch Party (protocolnaam)
 
 De DavyFlix-server erfde van kipsilabs/vio de room-socketnaam `vio.room.v2` in plaats van
