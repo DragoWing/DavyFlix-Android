@@ -1010,7 +1010,12 @@ fun PlayerScreen(
     // screen mid-playback. Held during play and buffering, released the moment
     // playback pauses and when leaving the player, so it never keeps the screen
     // on during paused video or menus (user report: Pixel 8 Pro / S25 Ultra).
-    val keepScreenAwake = !uiState.isPaused && (uiState.isPlaying || uiState.isBuffering)
+    // DavyFlix: a short gap in isPlaying (episode switch, remount) no longer
+    // drops the flag; see DavyFlixKeepScreenOn.
+    val keepScreenAwake = eu.dragowing.davyflix.player.rememberDavyFlixKeepScreenOn(
+        paused = uiState.isPaused,
+        advancing = uiState.isPlaying || uiState.isBuffering,
+    )
     DisposableEffect(activity, keepScreenAwake) {
         val window = activity?.window
         if (keepScreenAwake) {

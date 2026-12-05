@@ -862,6 +862,8 @@ open class LiveTvPlayerActivity : ComponentActivity() {
                     PlayerView(context).apply {
                         useController = false
                         isFocusable = false
+                        // Backs up FLAG_KEEP_SCREEN_ON: no screensaver while live TV plays.
+                        keepScreenOn = true
                         player = this@LiveTvPlayerActivity.player
                         playerView = this
                         subtitleManager.applyAppearance(this, appearance)
