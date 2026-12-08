@@ -55,6 +55,12 @@ object DutchAutoSubtitles {
      */
     const val SELECT_CONFIRM_MS = 5_000L
 
+    /** How long [DutchAutoSubtitlesEffect] keeps making sure the track is really on. */
+    const val ENSURE_ON_MS = 120_000L
+
+    /** How often the guard asks again for a track that is still not on. */
+    const val ENSURE_ON_ATTEMPTS = 4
+
     /**
      * The best Dutch search result: the highest match score (the server scores
      * release name and file hash), then not hearing-impaired, then the most
@@ -304,6 +310,40 @@ fun DutchAutoSubtitlesEffect(
             snapshotFlow { latestTracks }.first { DetailSubtitles.match(pick, it) != null }
         }?.let { DetailSubtitles.match(pick, it) } ?: return@LaunchedEffect
         if (latestSelected != track.index) latestSelect(track.index)
+    }
+
+    // Guard: once a full track in the language exists, it must really end up on.
+    // The TV player could drop the selection (the next episode in the same player,
+    // a mount before the backend attached), and the subtitle then stayed off. Until
+    // the track is on, keep asking; once it is on, or the viewer picked another
+    // track, stop, so switching it off afterwards stays off.
+    LaunchedEffect(mediaFileId, target) {
+        val fileId = mediaFileId ?: return@LaunchedEffect
+        val language = target ?: return@LaunchedEffect
+        if (DetailSubtitles.isOff(fileId) || DetailSubtitles.pick(fileId) != null) return@LaunchedEffect
+        snapshotFlow { latestSession }.first { it != null }
+        snapshotFlow { latestReady }.first { it }
+        var asked = 0
+        withTimeoutOrNull(DutchAutoSubtitles.ENSURE_ON_MS) {
+            while (true) {
+                val full = latestTracks.filter {
+                    !it.unplayable && it.forced != true && DutchAiSubtitles.normalize(it.language) == language
+                }
+                val selected = latestSelected
+                if (selected != null) return@withTimeoutOrNull
+                val best = DutchAutoSubtitles.bestTrack(full, latestRelease)
+                if (best != null) {
+                    if (asked >= DutchAutoSubtitles.ENSURE_ON_ATTEMPTS) return@withTimeoutOrNull
+                    asked++
+                    latestSelect(best.index)
+                    withTimeoutOrNull(DutchAutoSubtitles.SELECT_CONFIRM_MS) {
+                        snapshotFlow { latestSelected }.first { it != null }
+                    }
+                } else {
+                    kotlinx.coroutines.delay(1_000)
+                }
+            }
+        }
     }
 
     LaunchedEffect(mediaFileId, target) {
