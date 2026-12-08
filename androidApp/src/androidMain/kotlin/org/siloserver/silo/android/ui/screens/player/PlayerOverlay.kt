@@ -564,7 +564,11 @@ fun PlayerOverlay(
                 .zIndex(9f),
             contentAlignment = Alignment.TopEnd,
         ) {
-            SubtitleSyncCard(notice = subtitleSyncNotice, onDismiss = viewModel::dismissSubtitleSyncNotice)
+            // DavyFlix: only a failed sync shows; progress and success stay out of sight.
+            SubtitleSyncCard(
+                notice = eu.dragowing.davyflix.aisubs.QuietSubtitleSync.visible(subtitleSyncNotice),
+                onDismiss = viewModel::dismissSubtitleSyncNotice,
+            )
         }
 
         // Remote-control "display_message" toast (top-center), shown for a few
