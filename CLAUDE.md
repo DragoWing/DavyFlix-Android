@@ -332,6 +332,14 @@ Code: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAutoSubtitles.kt`
 (`DutchAutoSubtitlesEffect`), aangeroepen uit `PlayerOverlay` (telefoon) en via `TvDutchAutoSubtitles`
 in `TvDutchAiSubtitles.kt` uit `TvPlayerScreen` (TV), gemarkeerd met `// DavyFlix:`.
 
+## Ondertitelsynchronisatie onzichtbaar
+
+De server synchroniseert gedownloade ondertitels vanzelf met het geluid (ook bij AIOStreams). De kaart
+rechtsboven met voortgang en "gesynchroniseerd" leidt dan alleen af: `QuietSubtitleSync.visible`
+(`davyflix/kotlin/eu/dragowing/davyflix/aisubs/QuietSubtitleSync.kt`) laat alleen een waarschuwing (sync
+mislukt) door. De rij Timing in het spelermenu toont nog alles. Plekken, gemarkeerd met `// DavyFlix:`:
+`SubtitleSyncCard` in `PlayerOverlay` (telefoon) en `TvSubtitleSyncCard` in `TvPlayerScreen` (TV).
+
 ## Audiotaal bij AIOStreams-streams
 
 De server (DragoWing/DavyFlix) kiest bij een automatische start en als standaardversie op de detailpagina een
