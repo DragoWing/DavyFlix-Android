@@ -32,6 +32,7 @@ import org.json.JSONObject
 import org.koin.compose.koinInject
 import org.koin.core.context.GlobalContext
 import org.siloserver.silo.common.player.ActivePlayerHolder
+import org.siloserver.silo.common.player.subtitle.SubtitleOffsetHolder
 import org.siloserver.silo.network.TokenManager
 import org.siloserver.silo.network.authScope
 
@@ -82,12 +83,23 @@ object AiLiveCues {
         return cues to job.optInt("live_cue_next", since + list.length())
     }
 
-    /** The text on screen at [positionMs]. */
+    /** The text on screen at media position [positionMs]; a line that arrived twice shows once. */
     fun textAt(cues: List<AiLiveCue>, positionMs: Long): String? =
         cues.filter { positionMs >= it.startMs && positionMs < it.endMs }
             .sortedBy { it.startMs }
-            .joinToString("\n") { it.text }
+            .map { it.text }
+            .distinct()
+            .joinToString("\n")
             .ifEmpty { null }
+
+    /**
+     * Media position for the player's position. The cues carry media times;
+     * the player's clock is shifted by the server's playback timeline (a
+     * transcode that starts mid-file) and the viewer's subtitle delay, which
+     * [SubtitleOffsetHolder] applies to every other subtitle the same way.
+     */
+    fun mediaPositionMs(playerPositionMs: Long, offsets: SubtitleOffsetHolder): Long =
+        playerPositionMs - offsets.getOffsetUs() / 1_000L
 
     internal suspend fun poll(jobId: Long, onCues: (List<AiLiveCue>) -> Unit) {
         var since = 0
@@ -113,6 +125,7 @@ fun AiLiveCueOverlay(
     fontSize: TextUnit = TextUnit.Unspecified,
 ) {
     val holder: ActivePlayerHolder = koinInject()
+    val offsets: SubtitleOffsetHolder = koinInject()
     val cues = remember(jobId) { mutableStateListOf<AiLiveCue>() }
     var text by remember(jobId) { mutableStateOf<String?>(null) }
     if (jobId == null) return
@@ -120,7 +133,7 @@ fun AiLiveCueOverlay(
     LaunchedEffect(jobId) {
         while (true) {
             val position = holder.player.value?.currentPosition
-            text = if (position == null) null else AiLiveCues.textAt(cues, position)
+            text = if (position == null) null else AiLiveCues.textAt(cues, AiLiveCues.mediaPositionMs(position, offsets))
             delay(150)
         }
     }
