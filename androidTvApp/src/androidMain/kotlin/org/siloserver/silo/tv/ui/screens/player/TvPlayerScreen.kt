@@ -87,6 +87,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
@@ -3043,6 +3044,15 @@ fun TvPlayerScreen(
             davyFlixDutchAiNonce = nonce
             davyFlixDutchAiAuto = true
         }
+        // DavyFlix: the AI job's lines while it runs, until the finished track is on.
+        eu.dragowing.davyflix.aisubs.AiLiveCueOverlay(
+            jobId = (aiTranslate.phase as? AiJobPhase.Running)?.jobId,
+            visible = !isInPictureInPictureMode,
+            fontSize = 30.sp,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(start = 96.dp, end = 96.dp, bottom = if (state.hudOpen) 200.dp else 56.dp),
+        )
         // DavyFlix: progress card for the Dutch AI subtitle.
         TvDutchAiSubtitleOverlay(
             ai = aiTranslate,

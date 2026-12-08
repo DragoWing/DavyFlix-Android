@@ -915,7 +915,8 @@ data class SubtitleSearchUiState(
 sealed interface AiJobPhase {
     data object Idle : AiJobPhase
     data object Submitting : AiJobPhase
-    data class Running(val progress: Double, val message: String?) : AiJobPhase
+    // DavyFlix: jobId lets the player draw the job's lines while it runs (AiLiveCueOverlay).
+    data class Running(val progress: Double, val message: String?, val jobId: Long? = null) : AiJobPhase
     data class Failed(val message: String) : AiJobPhase
 }
 
@@ -7577,7 +7578,7 @@ class TvPlayerViewModel(
             aiCancelOwner = job.id to owner
             activeAiJobId = job.id
             _aiTranslate.update {
-                it.copy(phase = AiJobPhase.Running(job.progress, job.progressMessage.ifBlank { null }))
+                it.copy(phase = AiJobPhase.Running(job.progress, job.progressMessage.ifBlank { null }, jobId = job.id)) // DavyFlix: jobId
             }
             val outcome = subtitlesRepository.pollJob(
                 jobId = job.id,
@@ -7588,6 +7589,7 @@ class TvPlayerViewModel(
                             phase = AiJobPhase.Running(
                                 update.progress,
                                 update.progressMessage.ifBlank { null },
+                                jobId = job.id, // DavyFlix: AiLiveCueOverlay
                             ),
                         )
                     }

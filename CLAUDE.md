@@ -271,6 +271,13 @@ zijn eigen plan (`plan()` hieronder). Het AI-vangnet stuurt meteen het eigen pla
   aangeroepen vanuit `TvPlayerScreen`.
 - Alle plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`; zet ze na een sync terug
   als upstream ze verplaatst. Teksten zijn Nederlands en staan in `DutchAiSubtitles.kt`.
+- Live regels tijdens de job: de server vertaalt vanaf de kijkpositie in kleine stappen en bewaart de regels van
+  een job met `session_id`. `AiLiveCueOverlay` (`davyflix/kotlin/eu/dragowing/davyflix/aisubs/AiLiveCues.kt`) leest
+  ze elke seconde met `GET /api/v2/subtitles/ai/jobs/{id}?cues_since=N` en tekent ze onderin het beeld, op de positie
+  van de speler (`ActivePlayerHolder`), tot de job klaar is en de upstream view model het complete spoor aanzet. Een
+  server zonder die functie geeft geen regels; dan verschijnt er niets extra. Job-id: telefoon
+  `subtitleTools.activeJob`, TV `AiJobPhase.Running.jobId` (`// DavyFlix:` in `TvPlayerViewModel`). Aangeroepen uit
+  `PlayerOverlay` (telefoon) en `TvPlayerScreen` (TV).
 
 ## Nederlandse ondertitels automatisch
 
