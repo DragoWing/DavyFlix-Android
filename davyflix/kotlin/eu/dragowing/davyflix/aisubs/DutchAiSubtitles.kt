@@ -204,7 +204,20 @@ fun DutchAiSubtitleProgressCard(
     modifier: Modifier = Modifier,
     /** Started by itself because no Dutch subtitle was found: a calmer title. */
     preparing: Boolean = false,
+    /** Size of the small translucent progress label (TV reads from further away). */
+    quietFontSize: androidx.compose.ui.unit.TextUnit = 12.sp,
 ) {
+    // DavyFlix: while it runs (or once done) only a small translucent label with the
+    // percentage; the full card is kept for an error.
+    if (error == null) {
+        val label = when {
+            done -> DutchAiSubtitles.READY_LABEL
+            progress == null -> "Nederlandse ondertitel…"
+            else -> "Nederlandse ondertitel ${(progress.coerceIn(0.0, 1.0) * 100).toInt()}%"
+        }
+        QuietProgressChip(label, modifier, quietFontSize)
+        return
+    }
     Surface(
         color = Color(0xE6141519),
         contentColor = Color.White,

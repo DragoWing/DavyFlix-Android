@@ -564,11 +564,12 @@ fun PlayerOverlay(
                 .zIndex(9f),
             contentAlignment = Alignment.TopEnd,
         ) {
-            // DavyFlix: only a failed sync shows; progress and success stay out of sight.
+            // DavyFlix: a failed sync shows the card; a running sync only a small translucent percentage.
             SubtitleSyncCard(
                 notice = eu.dragowing.davyflix.aisubs.QuietSubtitleSync.visible(subtitleSyncNotice),
                 onDismiss = viewModel::dismissSubtitleSyncNotice,
             )
+            eu.dragowing.davyflix.aisubs.QuietSubtitleSyncChip(subtitleSyncNotice)
         }
 
         // Remote-control "display_message" toast (top-center), shown for a few

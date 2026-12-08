@@ -4691,10 +4691,11 @@ private fun TvPlayerOverlays(
                 contentAlignment = Alignment.TopEnd,
             ) {
                 val syncNotice by subtitleSyncNotice.collectAsState()
-                // DavyFlix: only a failed sync shows; progress and success stay out of sight.
+                // DavyFlix: a failed sync shows the card; a running sync only a small translucent percentage.
                 TvSubtitleSyncCard(
                     notice = eu.dragowing.davyflix.aisubs.QuietSubtitleSync.visible(syncNotice).takeUnless { hudOpen },
                 )
+                if (!hudOpen) eu.dragowing.davyflix.aisubs.QuietSubtitleSyncChip(syncNotice, fontSize = 14.sp)
             }
         }
 
