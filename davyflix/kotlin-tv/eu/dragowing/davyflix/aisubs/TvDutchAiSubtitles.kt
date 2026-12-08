@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import eu.dragowing.davyflix.audio.PreferredAudioLanguage
 import eu.dragowing.davyflix.audio.PreferredAudioTrackEffect
@@ -142,6 +143,7 @@ fun BoxScope.TvDutchAiSubtitleOverlay(
         error = (phase as? AiJobPhase.Failed)?.message,
         done = done,
         preparing = preparing,
+        quietFontSize = 14.sp,
         modifier = Modifier
             .align(Alignment.TopCenter)
             .padding(top = 40.dp, start = 48.dp, end = 48.dp)

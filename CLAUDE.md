@@ -334,10 +334,13 @@ in `TvDutchAiSubtitles.kt` uit `TvPlayerScreen` (TV), gemarkeerd met `// DavyFli
 
 ## Ondertitelsynchronisatie onzichtbaar
 
-De server synchroniseert gedownloade ondertitels vanzelf met het geluid (ook bij AIOStreams). De kaart
-rechtsboven met voortgang en "gesynchroniseerd" leidt dan alleen af: `QuietSubtitleSync.visible`
+De server synchroniseert gedownloade ondertitels vanzelf met het geluid (ook bij AIOStreams). De volle kaart
+rechtsboven leidt dan alleen af: `QuietSubtitleSync.visible`
 (`davyflix/kotlin/eu/dragowing/davyflix/aisubs/QuietSubtitleSync.kt`) laat alleen een waarschuwing (sync
-mislukt) door. De rij Timing in het spelermenu toont nog alles. Plekken, gemarkeerd met `// DavyFlix:`:
+mislukt) door; een lopende sync toont alleen een klein, half-doorzichtig label met het percentage
+(`QuietSubtitleSyncChip`, `QuietProgressChip`). De AI-voortgangskaart (`DutchAiSubtitleProgressCard`) gebruikt
+hetzelfde label ("Nederlandse ondertitel 42%"); alleen een fout toont de volle kaart. De rij Timing in het
+spelermenu toont nog alles. Plekken, gemarkeerd met `// DavyFlix:`:
 `SubtitleSyncCard` in `PlayerOverlay` (telefoon) en `TvSubtitleSyncCard` in `TvPlayerScreen` (TV).
 
 ## Audiotaal bij AIOStreams-streams
