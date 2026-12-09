@@ -43,7 +43,11 @@ import kotlin.test.assertEquals
 @Config(sdk = [35], application = Application::class)
 class TvSearchBoxSetsTest {
     @Test
-    fun `box sets lead the grid when a library has them on`() = search(boxSetsEnabled = true) { viewModel, paths ->
+    fun `box sets lead the grid when a library has them on`() = search(
+        boxSetsEnabled = true,
+        // The box sets arrive on their own request; a slow runner can answer the catalog first.
+        ready = { items -> items.any { it.boxSetCard?.id == "1241" } },
+    ) { viewModel, paths ->
         assertEquals(listOf("1241", null), viewModel.uiState.value.items.map { it.boxSetCard?.id })
         assertEquals(1, paths.count { it == "/api/v2/catalog/box-sets" })
     }
@@ -56,6 +60,7 @@ class TvSearchBoxSetsTest {
 
     private fun search(
         boxSetsEnabled: Boolean,
+        ready: (List<org.siloserver.silo.model.catalog.BrowseItem>) -> Boolean = { true },
         verify: (TvSearchViewModel, List<String>) -> Unit,
     ) = runTest {
         // Real time, like the mock server: on virtual time an idle scheduler
@@ -90,7 +95,10 @@ class TvSearchBoxSetsTest {
             awaitState { TvSearchMediaType.Movies in viewModel.uiState.value.availableMediaTypes }
             viewModel.onQueryChanged("harry potter")
             viewModel.submitSearch()
-            awaitState { viewModel.uiState.value.items.any { it.contentId == "hp1" } }
+            awaitState {
+                val items = viewModel.uiState.value.items
+                items.any { it.contentId == "hp1" } && ready(items)
+            }
             verify(viewModel, paths.toList())
         } finally {
             viewModel.viewModelScope.coroutineContext[Job]?.cancelAndJoin()
