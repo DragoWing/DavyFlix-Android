@@ -12,7 +12,9 @@ import androidx.tv.material3.Shapes
 import androidx.tv.material3.darkColorScheme
 import org.siloserver.silo.common.ui.components.LocalDefaultArtworkMarkMaxSize
 
-private val SiloTvDarkColorScheme = darkColorScheme(
+// DavyFlix: built per theme (the tokens read the profile's DavyFlix theme).
+@OptIn(ExperimentalTvMaterial3Api::class)
+private fun siloTvDarkColorScheme() = darkColorScheme(
     primary = SiloPrimary,
     onPrimary = DarkOnPrimary,
     primaryContainer = DarkSurfaceElevated,
@@ -76,8 +78,11 @@ fun SiloTvTheme(
         fontScale = deviceDensity.fontScale * TvUiFontScale,
     )
 
+    // DavyFlix: the colour scheme of the profile's theme.
+    val davyFlixTheme = eu.dragowing.davyflix.theme.DavyFlixThemeState.current
+    val colorScheme = androidx.compose.runtime.remember(davyFlixTheme) { siloTvDarkColorScheme() }
     MaterialTheme(
-        colorScheme = SiloTvDarkColorScheme,
+        colorScheme = colorScheme,
         typography = SiloTvTypography,
         shapes = SiloTvShapes,
     ) {

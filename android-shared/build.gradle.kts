@@ -202,3 +202,7 @@ dependencies {
     // accessor isn't created for multiplatform modules.
     add("kspAndroid", libs.androidx.room.compiler)
 }
+
+// DavyFlix: the colour themes (palette and the active theme), shared with both apps.
+// See CLAUDE.md, "Thema's".
+kotlin.sourceSets.getByName("androidMain").kotlin.srcDir(rootProject.file("davyflix/kotlin-shared"))

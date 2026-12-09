@@ -141,7 +141,8 @@ private fun DrawScope.drawOutsideStroke(color: Color, stroke: Stroke, width: Flo
 
 private val TrackColor = Color.Black.copy(alpha = 0.55f)
 private val KeylineColor = Color.Black.copy(alpha = 0.35f)
-private val FillColor = Color(0xFFEDEDED)
+// DavyFlix: the fill takes the theme accent (eu.dragowing.davyflix.theme).
+private val FillColor: Color get() = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.accent
 private val FillHairlineColor = Color.Black.copy(alpha = 0.4f)
 
 // Spread and alpha of each shadow capsule. Stacked, they fall off from about

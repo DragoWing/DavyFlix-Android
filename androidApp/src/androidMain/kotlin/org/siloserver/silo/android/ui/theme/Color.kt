@@ -2,6 +2,11 @@ package org.siloserver.silo.android.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+// DavyFlix: the page, surface and accent tokens follow the profile's theme
+// (davyflix/kotlin-shared/.../theme/DavyFlixPalette.kt). SiloBackground stays
+// black for the player and ink roles.
+private val davyFlixPalette get() = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette
+
 // Plezy OLED Dark palette — mirrors iosApp/iosApp/Theme/Colors.swift exactly.
 // Pure-black backgrounds, EDEDED primary text, white-at-opacity for everything else.
 
@@ -13,11 +18,11 @@ val SiloBackground = Color(0xFF000000)
  * `SiloBackground` stays black for the ink and player roles that mirror
  * `continuumBackground`. Settings keeps `SiloSettingsBackground`.
  */
-val SiloPageBackground = Color(0xFF111111)
-val SiloSurface = Color(0xFF0A0A0A)
-val SiloSurfaceVariant = Color(0xFF0E0F12)
-val SiloSurfaceElevated = Color(0xFF15171C)
-val SiloPrimary = Color(0xFFEDEDED)
+val SiloPageBackground: Color get() = davyFlixPalette.background // DavyFlix: theme
+val SiloSurface: Color get() = davyFlixPalette.surface // DavyFlix: theme
+val SiloSurfaceVariant: Color get() = davyFlixPalette.surfaceVariant // DavyFlix: theme
+val SiloSurfaceElevated: Color get() = davyFlixPalette.surfaceElevated // DavyFlix: theme
+val SiloPrimary: Color get() = davyFlixPalette.accent // DavyFlix: theme accent
 val SiloOnSurface = Color(0xFFEDEDED)
 val SiloSecondaryText = Color(0xFFEDEDED).copy(alpha = 0.60f)
 val SiloDisabled = Color(0xFF4B5563)
@@ -55,7 +60,7 @@ val SiloOpaqueControlBorder = Color.White.copy(alpha = 0.46f)
  * Settings page ground. Pure black, like the Apple apps' Settings backdrop
  * (`siloBackground`), so the grouped cells read as an inset list.
  */
-val SiloSettingsBackground = Color(0xFF000000)
+val SiloSettingsBackground: Color get() = davyFlixPalette.backgroundDeep // DavyFlix: theme
 
 // --- Settings grouped list (Apple Settings parity) ---
 //
@@ -66,13 +71,13 @@ val SiloSettingsBackground = Color(0xFF000000)
 // already Apple's `siloOnSurface` / `siloSecondaryText`.
 
 /** Grouped row background. Apple `siloGroupedCell`. */
-val SiloGroupedCell = Color(0xFF1C1C1E)
+val SiloGroupedCell: Color get() = davyFlixPalette.groupedCell // DavyFlix: theme
 
 /** Graphite tile behind an overview row's glyph. Apple `siloIconTile`. */
 val SiloIconTile = Color(0xFF3A3A3C)
 
 /** Switch track while on. Apple `siloSwitchOn`, the system dark-mode green. */
-val SiloSwitchOn = Color(0xFF30D158)
+val SiloSwitchOn: Color get() = davyFlixPalette.accent // DavyFlix: theme accent
 
 /** Switch track while off, Apple's dark grouped-cell switch fill. */
 val SiloSwitchOff = Color(0xFF39393D)
@@ -81,17 +86,17 @@ val SiloSwitchOff = Color(0xFF39393D)
 val SiloGroupedSeparator = Color(0xFF38383A)
 
 /** Grouped card surface. Web `--card`. */
-val SiloSurfaceContainer = Color(0xFF1C1C20)
+val SiloSurfaceContainer: Color get() = davyFlixPalette.container // DavyFlix: theme
 
-val SiloSurfaceContainerLowest = Color(0xFF060608)
-val SiloSurfaceContainerLow = Color(0xFF141417)
-val SiloSurfaceContainerHigh = Color(0xFF24242A)
-val SiloSurfaceContainerHighest = Color(0xFF2C2C33)
+val SiloSurfaceContainerLowest: Color get() = davyFlixPalette.containerLowest // DavyFlix: theme
+val SiloSurfaceContainerLow: Color get() = davyFlixPalette.containerLow // DavyFlix: theme
+val SiloSurfaceContainerHigh: Color get() = davyFlixPalette.containerHigh // DavyFlix: theme
+val SiloSurfaceContainerHighest: Color get() = davyFlixPalette.containerHighest // DavyFlix: theme
 val SiloSurfaceDim = Color(0xFF000000)
-val SiloSurfaceBright = Color(0xFF2C2C33)
+val SiloSurfaceBright: Color get() = davyFlixPalette.containerHighest // DavyFlix: theme
 
 /** Hairline between rows and around inset controls. Web `--border`. */
-val SiloBorder = Color(0xFF28282E)
+val SiloBorder: Color get() = davyFlixPalette.border // DavyFlix: theme
 
 /** Secondary copy on a grouped surface. Web `--muted-foreground`. */
 val SiloMutedText = Color(0xFF9696A0)
@@ -121,15 +126,15 @@ val SiloWhiteSoft = SiloOnSurface
 val SiloWhiteMuted = SiloSecondaryText
 val SiloBlack = SiloBackground
 
-val DarkBackground = SiloPageBackground
-val DarkSurface = SiloSurface
-val DarkSurfaceVariant = SiloSurfaceVariant
-val DarkSurfaceHigh = SiloSurfaceElevated
+val DarkBackground: Color get() = SiloPageBackground // DavyFlix: theme
+val DarkSurface: Color get() = SiloSurface // DavyFlix: theme
+val DarkSurfaceVariant: Color get() = SiloSurfaceVariant // DavyFlix: theme
+val DarkSurfaceHigh: Color get() = SiloSurfaceElevated // DavyFlix: theme
 
 val DarkOnBackground = SiloOnSurface
 val DarkOnSurface = SiloOnSurface
 val DarkOnSurfaceVariant = SiloSecondaryText
-val DarkOnPrimary = SiloBackground
+val DarkOnPrimary: Color get() = davyFlixPalette.onAccent // DavyFlix: theme
 
 val ErrorRed = SiloError
 val ErrorRedDark = Color(0xFF93000A)
@@ -152,10 +157,10 @@ val Scrim = SiloOverlay
 // reproduced by tinting alone. The previous 30%-white fill just lightened
 // whatever poster art scrolled underneath and swallowed the labels over bright
 // covers. The selected tab inverts to a light chip instead of a brighter wash.
-val SiloNavPillSurface = Color(0xFF15191F)
+val SiloNavPillSurface: Color get() = davyFlixPalette.navSurface // DavyFlix: theme
 val SiloNavPillBorder = Color.White.copy(alpha = 0.10f)
-val SiloNavPillSelected = Color(0xFFEDEDED)
-val SiloNavPillSelectedContent = Color(0xFF0B0B0C)
+val SiloNavPillSelected: Color get() = davyFlixPalette.accent // DavyFlix: active tab in the theme accent
+val SiloNavPillSelectedContent: Color get() = davyFlixPalette.onAccent // DavyFlix: theme
 val SiloNavPillContent = Color.White.copy(alpha = 0.58f)
 
 /**
@@ -163,4 +168,4 @@ val SiloNavPillContent = Color.White.copy(alpha = 0.58f)
  * translucent: hero artwork still reads through, but a dark disc holds a white
  * glyph over a pale poster, which the old white-on-white wash did not.
  */
-val SiloOverlayPillSurface = SiloNavPillSurface.copy(alpha = 0.62f)
+val SiloOverlayPillSurface: Color get() = SiloNavPillSurface.copy(alpha = 0.62f) // DavyFlix: theme

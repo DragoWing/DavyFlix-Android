@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.ConnectedTv
 import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Palette // DavyFlix: theme row
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Favorite
@@ -394,6 +395,13 @@ fun SettingsScreen(
                         )
                         // DavyFlix: manual check for a newer GitHub release.
                         val updateContext = androidx.compose.ui.platform.LocalContext.current
+                        // DavyFlix: the profile's colour theme (see CLAUDE.md, "Thema's").
+                        SettingsNavigationRow(
+                            label = eu.dragowing.davyflix.theme.DavyFlixThemeActivity.LABEL,
+                            icon = Icons.Filled.Palette,
+                            value = eu.dragowing.davyflix.theme.DavyFlixThemeActivity.currentName,
+                            onClick = { eu.dragowing.davyflix.theme.DavyFlixThemeActivity.open(updateContext) },
+                        )
                         // DavyFlix: the profile's IPTV source for Live TV (see CLAUDE.md).
                         SettingsNavigationRow(
                             label = eu.dragowing.davyflix.livetv.LiveTv.SETTINGS_LABEL,

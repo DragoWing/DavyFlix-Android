@@ -84,11 +84,13 @@ fun Modifier.siloFocus(
  */
 object CardOutline {
     val width = 2.dp
-    val color = Color.White.copy(alpha = 0.70f)
+    // DavyFlix: the focused card's edge in the theme accent.
+    val color: Color get() = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.accent
     /** A small lift; tvOS uses the same 5% on every card. */
     const val FocusedScale = 1.05f
     /** The focused card's drop shadow, in place of a light glow. */
-    val shadowColor = Color.Black.copy(alpha = 0.45f)
+    // DavyFlix: a soft glow in the theme accent.
+    val shadowColor: Color get() = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.glow
     val shadowElevation = 12.dp
 }
 

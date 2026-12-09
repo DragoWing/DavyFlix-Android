@@ -10,9 +10,11 @@ import androidx.core.view.WindowCompat
 
 // iOS pins .preferredColorScheme(.dark) in ContentView.swift, so Android matches by
 // always emitting the Plezy OLED scheme regardless of system or preference toggles.
-private val SiloDarkColorScheme = darkColorScheme(
+// DavyFlix: built per theme (the tokens read the profile's DavyFlix theme), so the
+// scheme is a function and SiloTheme remembers it per theme.
+private fun siloDarkColorScheme() = darkColorScheme(
     primary = SiloPrimary,
-    onPrimary = SiloBackground,
+    onPrimary = DarkOnPrimary,
     primaryContainer = SiloSurfaceElevated,
     onPrimaryContainer = SiloOnSurface,
     secondary = SiloOnSurface,
@@ -66,8 +68,11 @@ fun SiloTheme(
         }
     }
 
+    // DavyFlix: the colour scheme of the profile's theme.
+    val davyFlixTheme = eu.dragowing.davyflix.theme.DavyFlixThemeState.current
+    val colorScheme = androidx.compose.runtime.remember(davyFlixTheme) { siloDarkColorScheme() }
     MaterialTheme(
-        colorScheme = SiloDarkColorScheme,
+        colorScheme = colorScheme,
         typography = SiloTypography,
         shapes = SiloShapes,
         content = content,

@@ -37,7 +37,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import org.siloserver.silo.tv.ui.theme.DarkBackground
-import org.siloserver.silo.tv.ui.theme.DarkOnPrimary
+import org.siloserver.silo.tv.ui.theme.SiloBlueGlow
 import org.siloserver.silo.tv.ui.theme.FocusedContainer
 import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.SelectedContainer
@@ -88,10 +88,11 @@ fun TvHeroActionPill(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val (baseRestBg, restFg, baseRestBorder) = when (variant) {
+        // DavyFlix: the primary action (Play) rests in the theme accent.
         TvPillVariant.Filled -> Triple(
-            Color.White.copy(alpha = 0.92f),
-            DarkOnPrimary,
-            Color.White.copy(alpha = 0.42f),
+            FocusedContainer.copy(alpha = 0.92f),
+            FocusedContent,
+            Color.White.copy(alpha = 0.22f),
         )
         TvPillVariant.Hollow -> Triple(
             DarkBackground.copy(alpha = 0.42f),
@@ -154,7 +155,7 @@ fun TvHeroActionPill(
         ),
         glow = ClickableSurfaceDefaults.glow(
             focusedGlow = Glow(
-                elevationColor = Color.White.copy(alpha = 0.20f),
+                elevationColor = SiloBlueGlow, // DavyFlix: glow in the theme accent
                 elevation = focusedGlowElevationOverride ?: 20.dp,
             ),
         ),

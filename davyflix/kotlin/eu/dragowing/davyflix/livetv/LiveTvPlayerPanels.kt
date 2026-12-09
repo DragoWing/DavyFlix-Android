@@ -289,7 +289,7 @@ private fun ChannelRow(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(if (focused) Color(0x40FFFFFF) else if (playing) Color(0x26E5484D) else Color.Transparent)
+            .background(if (focused) Color(0x40FFFFFF) else if (playing) LiveTvAccent.copy(alpha = 0.16f) else Color.Transparent)
             .then(if (focused) Modifier.border(2.dp, LiveTvAccent, RoundedCornerShape(8.dp)) else Modifier)
             .combinedClickable(
                 interactionSource = interaction,
@@ -301,7 +301,7 @@ private fun ChannelRow(
     ) {
         Text(
             text = if (channel.number > 0) channel.number.toString() else "",
-            color = if (playing) LiveTvLive else Color(0x99FFFFFF),
+            color = if (playing) LiveTvAccent else Color(0x99FFFFFF),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.width(40.dp),
@@ -334,7 +334,7 @@ private fun ChannelRow(
                 )
                 LinearProgressIndicator(
                     progress = { now.progress(nowMs) },
-                    color = LiveTvLive,
+                    color = LiveTvAccent,
                     trackColor = Color(0x33FFFFFF),
                     modifier = Modifier
                         .padding(top = 3.dp)
@@ -483,7 +483,7 @@ internal fun InfoPanel(
             if (onAir) {
                 LinearProgressIndicator(
                     progress = { shown.progress(nowMs) },
-                    color = LiveTvLive,
+                    color = LiveTvAccent,
                     trackColor = Color(0x33FFFFFF),
                     modifier = Modifier
                         .fillMaxWidth(0.6f)

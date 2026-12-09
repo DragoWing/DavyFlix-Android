@@ -72,7 +72,8 @@ import org.siloserver.silo.common.ui.components.rememberProfileAvatarImage
 import org.siloserver.silo.tv.ui.theme.ChromeSelectedBorder
 import org.siloserver.silo.tv.ui.theme.ChromeSelectedFill
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
-import org.siloserver.silo.tv.ui.theme.DarkBackground
+import org.siloserver.silo.tv.ui.theme.FocusedContainer // DavyFlix: theme
+import org.siloserver.silo.tv.ui.theme.FocusedContent // DavyFlix: theme
 import org.siloserver.silo.tv.ui.theme.Spacing
 import org.siloserver.silo.tv.ui.theme.TvSkyline
 import org.siloserver.silo.tv.ui.theme.navRailLabel
@@ -741,7 +742,7 @@ private fun TvTopMenuTab(
 
     val shape = RoundedCornerShape(percent = 50)
     val containerColor = when {
-        isFocused -> SiloOnSurface
+        isFocused -> FocusedContainer // DavyFlix: theme accent
         isSelected -> ChromeSelectedFill
         else -> Color.Transparent
     }
@@ -751,7 +752,7 @@ private fun TvTopMenuTab(
         else -> Color.Transparent
     }
     val textColor = when {
-        isFocused -> DarkBackground
+        isFocused -> FocusedContent // DavyFlix: theme
         isSelected -> SiloOnSurface
         else -> SiloOnSurface.copy(alpha = 0.62f)
     }
@@ -765,10 +766,10 @@ private fun TvTopMenuTab(
             contentColor = textColor,
             // Keep the inverted look while focused/pressed; the capsule is the
             // only focus cue, so the focused container matches our own fill.
-            focusedContainerColor = SiloOnSurface,
-            focusedContentColor = DarkBackground,
-            pressedContainerColor = SiloOnSurface,
-            pressedContentColor = DarkBackground,
+            focusedContainerColor = FocusedContainer, // DavyFlix: theme accent
+            focusedContentColor = FocusedContent, // DavyFlix: theme
+            pressedContainerColor = FocusedContainer, // DavyFlix: theme accent
+            pressedContentColor = FocusedContent, // DavyFlix: theme
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         border = ClickableSurfaceDefaults.border(
@@ -823,8 +824,8 @@ private fun TvTopMenuIconButton(
     LaunchedEffect(isInteractionFocused) { onFocusChanged(isInteractionFocused) }
 
     val shape = CircleShape
-    val containerColor = if (isFocused) SiloOnSurface else Color.Transparent
-    val iconColor = if (isFocused) DarkBackground else SiloOnSurface.copy(alpha = 0.62f)
+    val containerColor = if (isFocused) FocusedContainer else Color.Transparent
+    val iconColor = if (isFocused) FocusedContent else SiloOnSurface.copy(alpha = 0.62f)
 
     Surface(
         onClick = onClick,
@@ -833,10 +834,10 @@ private fun TvTopMenuIconButton(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = containerColor,
             contentColor = iconColor,
-            focusedContainerColor = SiloOnSurface,
-            focusedContentColor = DarkBackground,
-            pressedContainerColor = SiloOnSurface,
-            pressedContentColor = DarkBackground,
+            focusedContainerColor = FocusedContainer, // DavyFlix: theme accent
+            focusedContentColor = FocusedContent, // DavyFlix: theme
+            pressedContainerColor = FocusedContainer, // DavyFlix: theme accent
+            pressedContentColor = FocusedContent, // DavyFlix: theme
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         border = ClickableSurfaceDefaults.border(

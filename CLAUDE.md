@@ -448,6 +448,34 @@ Daarvoor stuurt de speler sneller voortgang:
   `release` voor een release en `dev` voor andere builds, dus "(sideload)" verschijnt niet meer.
 - Gemarkeerd met `// DavyFlix:`; zet het na een sync terug als upstream het verplaatst.
 
+## Thema's (kleurthema per profiel)
+
+Elk profiel kiest een donker kleurthema: DavyFlix Emerald (standaard), Midnight Blue, Crimson Cinema,
+Royal Amethyst of Amber Gold. De keuze is de serverinstelling `ui.davyflix_theme` (profielscope, in het
+settings-contract van DragoWing/DavyFlix), dus dezelfde op de website, de telefoon en de TV.
+
+- Kleuren: `davyflix/kotlin-shared/eu/dragowing/davyflix/theme/DavyFlixPalette.kt` (`DavyFlixThemeId`,
+  `DavyFlixPalette`, `DavyFlixThemeState`). Die map is een extra `srcDir` van `android-shared`
+  (DavyFlix-regel onderaan `android-shared/build.gradle.kts`), zodat gedeelde componenten zoals de
+  voortgangsbalk (`WatchProgressBar`) de accentkleur ook lezen. Houd de waarden gelijk aan
+  `web/src/davyflix/theme/` in de server-fork.
+- Laden en opslaan: `davyflix/kotlin/eu/dragowing/davyflix/theme/DavyFlixThemeController.kt`, gestart
+  vanuit `SiloApplication` en `SiloTvApplication`. Toont meteen het laatst gebruikte thema (per server +
+  profiel in SharedPreferences), vraagt de server bij elke terugkeer naar de voorgrond (hooguit eens per
+  minuut) en na een profielwissel. Een server zonder de instelling laat het thema staan.
+- Kiezen: `DavyFlixThemeActivity` (telefoon en TV), rij "Thema" bij Over in `SettingsScreen` en
+  `TvSettingsScreen`.
+- Toepassing: de upstream-kleurtokens zijn getters op `DavyFlixThemeState` geworden (snapshot-state, dus
+  alles hertekent bij een wissel): telefoon `ui/theme/Color.kt` (pagina, oppervlakken, `SiloPrimary`,
+  schakelaars, actieve tab in de onderbalk) en `Theme.kt` (colorScheme per thema); TV `ui/theme/Color.kt`
+  (achtergrond, `FocusedContainer`/`FocusedContent`, focusrand `AccentLavender`, gloed `SiloBlueGlow`,
+  actieve tab, hero-scrims), `FocusModifier.kt` (`CardOutline`: focusrand en gloed van kaarten) en
+  `Theme.kt`. Verder de Afspelen-knop (`PrimaryPillButton` telefoon, `TvHeroActionPill` TV), de tabs in
+  `TvTopMenuBar` en Live TV (`LiveTv.kt`: accent, achtergrond, EPG-voortgang en de nu-lijn).
+- `SiloBackground` (telefoon) en alle spelers blijven zwart.
+- Alle plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`; zet ze na een sync terug als
+  upstream ze verplaatst.
+
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.
