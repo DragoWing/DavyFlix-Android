@@ -182,7 +182,14 @@ data class DavyFlixPalette(
  * `DavyFlixThemeController` (davyflix/kotlin) loads and saves it.
  */
 object DavyFlixThemeState {
+    /** The profile's own choice. */
     var current: DavyFlixThemeId by mutableStateOf(DavyFlixThemeId.Default)
 
-    val palette: DavyFlixPalette get() = current.palette
+    /**
+     * The holiday theme on screen, or null. While set it replaces [current]
+     * for everyone; `DavyFlixHolidayController` sets and clears it.
+     */
+    var holiday: DavyFlixHoliday? by mutableStateOf(null)
+
+    val palette: DavyFlixPalette get() = holiday?.palette ?: current.palette
 }

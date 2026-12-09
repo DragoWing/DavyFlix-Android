@@ -18,6 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
+import eu.dragowing.davyflix.theme.DavyFlixHoliday
+import eu.dragowing.davyflix.theme.DavyFlixHolidayController
 import kotlinx.coroutines.launch
 
 // Tabs backed by the server's settings store (`GET /admin/settings/effective`,
@@ -280,15 +282,35 @@ internal fun AdminQualityTab() {
 
 // --- General -----------------------------------------------------------------------
 
-/** Server name, login text and addresses. */
+private const val HOLIDAY_KEY = "branding.davyflix_holiday_theme"
+
+private val HolidayChoices = listOf(
+    Choice(DavyFlixHoliday.MODE_AUTO, "Automatisch (op datum)"),
+    Choice(DavyFlixHoliday.MODE_OFF, "Uit"),
+) + DavyFlixHoliday.entries.map { Choice(it.id, "Nu forceren: ${it.displayName}") }
+
+/** Server name, login text, addresses and the holiday themes. */
 @Composable
 internal fun AdminGeneralTab() {
     val form = rememberSettingsForm()
     val scope = rememberCoroutineScope()
+    // A saved holiday mode shows on this device at once.
+    LaunchedEffect(form.loaded) { if (form.loaded != null) DavyFlixHolidayController.refresh(force = true) }
     SettingsFrame(form = form, reload = { scope.launch { form.load() } }) {
         SectionTitle("Identiteit")
         AdminField("Servernaam", form.value("branding.server_name"), { form.set("branding.server_name", it) }, hint = "Zoals apps en de website de server noemen.")
         AdminField("Tekst op het inlogscherm", form.value("branding.login_subtitle"), { form.set("branding.login_subtitle", it) })
+        SectionTitle("Thema's")
+        ChoiceRow(
+            label = "Feestdag-thema's",
+            value = DavyFlixHoliday.parseMode(form.value(HOLIDAY_KEY, DavyFlixHoliday.MODE_AUTO)),
+            choices = HolidayChoices,
+        ) { form.set(HOLIDAY_KEY, it) }
+        Hint(
+            "Automatisch zet voor iedereen het feestdag-thema aan op de datum (" +
+                DavyFlixHoliday.entries.joinToString("; ") { "${it.displayName} ${it.window}" } +
+                ") en gaat daarna terug naar het eigen thema van elk profiel. Kies een feestdag om hem nu te testen.",
+        )
         SectionTitle("Netwerk")
         AdminField(
             "Publieke URL",

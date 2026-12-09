@@ -151,6 +151,13 @@ private fun ThemePickerScreen(isTv: Boolean, onBack: () -> Unit) {
                     color = TextSecondary,
                     fontSize = if (isTv) 15.sp else 14.sp,
                 )
+                DavyFlixThemeState.holiday?.let { holiday ->
+                    Text(
+                        "Het feestdag-thema ${holiday.displayName} is nu actief. Daarna gebruikt dit profiel weer het thema dat je hier kiest.",
+                        color = holiday.palette.accentStrong,
+                        fontSize = if (isTv) 15.sp else 14.sp,
+                    )
+                }
             }
         }
         Spacer(Modifier.height(if (isTv) 24.dp else 16.dp))

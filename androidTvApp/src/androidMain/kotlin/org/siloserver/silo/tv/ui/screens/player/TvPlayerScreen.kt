@@ -446,6 +446,8 @@ fun TvPlayerScreen(
     var davyFlixDutchAiAuto by remember { mutableStateOf(false) }
     // DavyFlix: the Live TV mini player stops when a video starts.
     LaunchedEffect(Unit) { eu.dragowing.davyflix.livetv.LiveTvPreview.stop() }
+    // DavyFlix: no holiday effects over a playing video.
+    eu.dragowing.davyflix.theme.HideHolidayEffects()
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestOnExit by rememberUpdatedState(onExit)
     val context = LocalContext.current

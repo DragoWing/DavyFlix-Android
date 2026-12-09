@@ -228,6 +228,8 @@ class MainTvActivity : ComponentActivity() {
                         )
                         // DavyFlix: the Live TV mini player while browsing.
                         eu.dragowing.davyflix.livetv.LiveTvMiniPlayer(Modifier.align(Alignment.BottomEnd))
+                        // DavyFlix: holiday effects (snow, stars) over the screens and menus.
+                        eu.dragowing.davyflix.theme.DavyFlixHolidayEffects(tv = true)
                     }
                     if (profileCoverVisible && !splashVisible) {
                         Box(modifier = Modifier.fillMaxSize().background(Color.Black))

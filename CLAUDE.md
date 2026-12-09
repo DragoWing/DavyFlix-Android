@@ -476,6 +476,25 @@ settings-contract van DragoWing/DavyFlix), dus dezelfde op de website, de telefo
 - Alle plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`; zet ze na een sync terug als
   upstream ze verplaatst.
 
+## Feestdag-thema's
+
+Kerst (6 t/m 27 december), Oud & Nieuw (28 december t/m 2 januari) en Halloween (25 oktober t/m 1 november)
+vervangen tijdelijk het profielthema van iedereen; daarna geldt weer het eigen thema. De admin kiest de modus
+(serverinstelling `branding.davyflix_holiday_theme`: `auto`, `off` of een feestdag forceren) op de website
+(Admin → Uiterlijk) of in de app (Admin / Serverbeheer → Algemeen → Thema's).
+
+- `davyflix/kotlin-shared/eu/dragowing/davyflix/theme/DavyFlixHoliday.kt`: feestdagen, vensters en kleuren
+  (gelijk aan `web/src/davyflix/theme/` en `internal/branding/davyflix_holiday.go` in de server-fork).
+  `DavyFlixThemeState.holiday` gaat voor op het profielthema.
+- `DavyFlixHolidayController` (gestart vanuit `DavyFlixThemeController.install`): leest het publieke
+  `GET /api/v2/davyflix/holiday-theme`, bewaart de modus en bepaalt `auto` op de datum van het apparaat
+  (elke minuut opnieuw).
+- `DavyFlixHolidayEffects`: sneeuw, gouden sterren of vonkjes op één Canvas (max. 30 fps, alleen de tekenfase
+  leest de klok), zonder pointer- of focus-modifiers, dus nooit in de weg van aanraken of de D-pad. Staat in
+  `MainActivity` en `MainTvActivity`; `HideHolidayEffects()` in `PlayerScreen` en `TvPlayerScreen` zet hem uit
+  zolang er video speelt. Uit als de systeemanimaties uit staan.
+- Plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`.
+
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.
