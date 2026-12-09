@@ -489,7 +489,7 @@ vervangen tijdelijk het profielthema van iedereen; daarna geldt weer het eigen t
 - `DavyFlixHolidayController` (gestart vanuit `DavyFlixThemeController.install`): leest het publieke
   `GET /api/v2/davyflix/holiday-theme`, bewaart de modus en bepaalt `auto` op de datum van het apparaat
   (elke minuut opnieuw).
-- `DavyFlixHolidayEffects`: sneeuw, gouden sterren of vonkjes op één Canvas (max. 30 fps, alleen de tekenfase
+- `DavyFlixHolidayEffects`: zesarmige sneeuwvlokjes (één vooraf gebouwd `Path`, draaiend), gouden sterren of vonkjes op één Canvas (max. 30 fps, alleen de tekenfase
   leest de klok), zonder pointer- of focus-modifiers, dus nooit in de weg van aanraken of de D-pad. Staat in
   `MainActivity` en `MainTvActivity`; `HideHolidayEffects()` in `PlayerScreen` en `TvPlayerScreen` zet hem uit
   zolang er video speelt. Uit als de systeemanimaties uit staan.
