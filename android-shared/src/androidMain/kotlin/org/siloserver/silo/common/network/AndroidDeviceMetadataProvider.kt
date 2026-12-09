@@ -51,11 +51,12 @@ class AndroidDeviceMetadataProvider(
         )
     }
 
+    // DavyFlix: X-Silo-Client names the app as the admin session overview shows it.
     private fun clientNameFor(platform: String): String =
         when (platform) {
-            "android-tv" -> "Silo Android TV"
-            "android" -> "Silo Android"
-            else -> "Silo Android"
+            "android-tv" -> "DavyFlix Android TV"
+            "android" -> "DavyFlix Android"
+            else -> "DavyFlix Android"
         }
 
     /**
