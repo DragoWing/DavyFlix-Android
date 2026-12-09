@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -30,8 +31,9 @@ import kotlin.random.Random
 
 /**
  * DavyFlix fork: the holiday's light effect over the app's screens and menus:
- * six-armed snowflakes falling and slowly turning at Christmas, twinkling gold stars at New Year, slow
- * rising embers at Halloween (see [DavyFlixHoliday]).
+ * six-armed snowflakes falling and slowly turning at Christmas, four-pointed
+ * gold stars twinkling over drifting glitter at New Year, bats flapping
+ * across over rising embers at Halloween (see [DavyFlixHoliday]).
  *
  * Light on purpose, also on an NVIDIA Shield: one Canvas with a few dozen
  * small shapes (one prebuilt snowflake path, reused), redrawn at most 30 times a second. Only the draw phase reads the
@@ -52,7 +54,7 @@ fun DavyFlixHolidayEffects(tv: Boolean, modifier: Modifier = Modifier) {
     }
     if (animationsOff) return
 
-    val particles = remember(holiday, tv) { buildParticles(holiday, if (tv) 30 else 24) }
+    val particles = remember(holiday, tv) { buildParticles(holiday, if (tv) 32 else 26) }
     var seconds by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(holiday) {
         val start = withFrameNanos { it }
@@ -90,82 +92,155 @@ internal object DavyFlixHolidayEffectsGate {
 
 private const val FRAME_NANOS = 33_000_000L
 
+private enum class Kind { Snow, Star, Glitter, Bat, Ember }
+
 private class Particle(
+    val kind: Kind,
     val x: Float,
     val y: Float,
-    val radiusDp: Float,
+    /** Arm length (snow), radius (star, glitter, ember) or half the wingspan (bat), in dp. */
+    val sizeDp: Float,
     val period: Float,
     val phase: Float,
     val sway: Float,
     val peak: Float,
     /** Degrees a snowflake turns over one fall, either way. */
     val spin: Float,
+    /** Seconds per wing beat (bat). */
+    val flap: Float,
+    /** 1 flies to the right, -1 to the left (bat). */
+    val dir: Float,
 )
+
+private class Spec(
+    val kind: Kind,
+    /** Share of the holiday's particle count. */
+    val share: Float,
+    val size: ClosedFloatingPointRange<Float>,
+    val period: ClosedFloatingPointRange<Float>,
+)
+
+/**
+ * What each holiday draws. Christmas: six-armed snowflakes. New Year:
+ * four-pointed gold stars that twinkle and turn, over fine glitter drifting
+ * down. Halloween: a few bats flapping across over slow rising embers.
+ */
+private fun specs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
+    DavyFlixHoliday.Christmas -> listOf(Spec(Kind.Snow, 1f, 4f..8.5f, 14f..28f))
+    DavyFlixHoliday.NewYear -> listOf(
+        Spec(Kind.Star, 0.55f, 5f..10f, 3f..7f),
+        Spec(Kind.Glitter, 0.45f, 0.9f..1.6f, 16f..28f),
+    )
+    DavyFlixHoliday.Halloween -> listOf(
+        Spec(Kind.Bat, 0.2f, 13f..21f, 16f..26f),
+        Spec(Kind.Ember, 0.5f, 1f..2.5f, 16f..30f),
+    )
+}
 
 private fun buildParticles(holiday: DavyFlixHoliday, count: Int): List<Particle> {
     val random = Random(holiday.ordinal * 7919 + 17)
-    val total = if (holiday == DavyFlixHoliday.Halloween) count * 2 / 3 else count
-    return List(total) {
-        Particle(
-            x = random.nextFloat(),
-            y = random.nextFloat() * 0.7f,
-            radiusDp = when (holiday) {
-                DavyFlixHoliday.Christmas -> 4f + random.nextFloat() * 4.5f
-                DavyFlixHoliday.NewYear -> 0.8f + random.nextFloat() * 1.3f
-                DavyFlixHoliday.Halloween -> 1f + random.nextFloat() * 1.5f
-            },
-            period = when (holiday) {
-                DavyFlixHoliday.Christmas -> 14f + random.nextFloat() * 14f
-                DavyFlixHoliday.NewYear -> 3f + random.nextFloat() * 5f
-                DavyFlixHoliday.Halloween -> 16f + random.nextFloat() * 14f
-            },
-            phase = random.nextFloat(),
-            sway = (random.nextFloat() - 0.5f) * 0.12f,
-            peak = 0.35f + random.nextFloat() * 0.5f,
-            spin = (if (random.nextBoolean()) 1f else -1f) * (90f + random.nextFloat() * 180f),
-        )
+    fun ClosedFloatingPointRange<Float>.pick() = start + random.nextFloat() * (endInclusive - start)
+    return specs(holiday).flatMap { spec ->
+        List(maxOf(1, (count * spec.share).toInt())) {
+            Particle(
+                kind = spec.kind,
+                x = random.nextFloat(),
+                y = random.nextFloat() * if (spec.kind == Kind.Bat) 0.45f else 0.7f,
+                sizeDp = spec.size.pick(),
+                period = spec.period.pick(),
+                phase = random.nextFloat(),
+                sway = (random.nextFloat() - 0.5f) * 0.12f,
+                peak = 0.35f + random.nextFloat() * 0.5f,
+                spin = (if (random.nextBoolean()) 1f else -1f) * (90f + random.nextFloat() * 180f),
+                flap = 0.28f + random.nextFloat() * 0.18f,
+                dir = if (random.nextBoolean()) 1f else -1f,
+            )
+        }
     }
 }
 
 private fun DrawScope.draw(holiday: DavyFlixHoliday, p: Particle, t: Float) {
     val w = size.width
     val h = size.height
-    val radius = p.radiusDp.dp.toPx()
+    val unit = p.sizeDp.dp.toPx()
     val progress = ((t / p.period) + p.phase) % 1f
     val wave = sin(2 * PI.toFloat() * progress)
-    when (holiday) {
-        DavyFlixHoliday.Christmas -> {
-            val y = -radius * 2 + progress * (h + radius * 4)
+    val color = holiday.effectColor
+    when (p.kind) {
+        Kind.Snow -> {
+            val y = -unit * 2 + progress * (h + unit * 4)
             val x = p.x * w + wave * p.sway * w
             val alpha = p.peak * edgeFade(progress, 0.08f)
             translate(x, y) {
                 rotate(progress * p.spin, pivot = Offset.Zero) {
-                    scale(radius, radius, pivot = Offset.Zero) {
+                    scale(unit, unit, pivot = Offset.Zero) {
                         drawPath(
                             SnowflakePath,
-                            holiday.effectColor.copy(alpha = alpha),
-                            style = Stroke(width = 1.3.dp.toPx() / radius, cap = StrokeCap.Round),
+                            color.copy(alpha = alpha),
+                            style = Stroke(width = 1.3.dp.toPx() / unit, cap = StrokeCap.Round),
                         )
                     }
                 }
             }
         }
-        DavyFlixHoliday.NewYear -> {
+        Kind.Star -> {
             val twinkle = 0.5f + 0.5f * wave
             val alpha = 0.05f + (p.peak - 0.05f) * twinkle * twinkle
-            val center = Offset(p.x * w, p.y * h)
-            drawCircle(holiday.effectColor.copy(alpha = alpha * 0.3f), radius * 3f, center)
-            drawCircle(holiday.effectColor.copy(alpha = alpha), radius * (0.5f + 0.5f * twinkle), center)
+            val grow = 0.25f + 0.75f * twinkle
+            translate(p.x * w, p.y * h) {
+                drawCircle(color.copy(alpha = alpha * 0.25f), unit * 1.1f * grow, Offset.Zero)
+                rotate(45f * twinkle, pivot = Offset.Zero) {
+                    scale(unit * grow / 10f, unit * grow / 10f, pivot = Offset.Zero) {
+                        drawPath(StarPath, color.copy(alpha = alpha))
+                    }
+                }
+            }
         }
-        DavyFlixHoliday.Halloween -> {
-            val y = h + radius * 2 - progress * h * 0.72f
+        Kind.Glitter -> {
+            val y = -unit * 2 + progress * (h + unit * 4)
+            val x = p.x * w + wave * p.sway * w
+            val alpha = p.peak * edgeFade(progress, 0.08f)
+            drawCircle(color.copy(alpha = alpha * 0.3f), unit * 2.2f, Offset(x, y))
+            drawCircle(color.copy(alpha = alpha), unit, Offset(x, y))
+        }
+        Kind.Bat -> {
+            // Across the screen and off the other side, with a gentle rise and dip.
+            val x = w / 2f + p.dir * (progress - 0.5f) * (w + unit * 4f)
+            val y = p.y * h + sin(2 * PI.toFloat() * progress * 2f) * h * 0.03f
+            val alpha = p.peak * edgeFade(progress, 0.1f)
+            val beat = 0.5f + 0.5f * sin(2 * PI.toFloat() * t / p.flap + p.phase * 6f)
+            translate(x, y) {
+                scale(p.dir * unit / 32f, (0.35f + 0.65f * beat) * unit / 32f, pivot = Offset.Zero) {
+                    translate(-32f, -15f) { drawPath(BatPath, BatColor.copy(alpha = alpha)) }
+                }
+            }
+        }
+        Kind.Ember -> {
+            val y = h + unit * 2 - progress * h * 0.72f
             val x = p.x * w + wave * p.sway * w
             val alpha = p.peak * 0.8f * if (progress < 0.15f) progress / 0.15f else 1f - (progress - 0.15f) / 0.85f
-            drawCircle(holiday.effectColor.copy(alpha = alpha * 0.3f), radius * 2.5f, Offset(x, y))
-            drawCircle(holiday.effectColor.copy(alpha = alpha), radius, Offset(x, y))
+            drawCircle(color.copy(alpha = alpha * 0.3f), unit * 2.5f, Offset(x, y))
+            drawCircle(color.copy(alpha = alpha), unit, Offset(x, y))
         }
     }
 }
+
+/** A four-pointed sparkle of radius 10 around the origin, with a light core. */
+private val StarPath: Path = PathParser()
+    .parsePathString("M0,-10C0.9,-3.2 3.2,-0.9 10,0C3.2,0.9 0.9,3.2 0,10C-0.9,3.2 -3.2,0.9 -10,0C-3.2,-0.9 -0.9,-3.2 0,-10Z")
+    .toPath()
+
+/** A bat silhouette in a 64 × 30 box, wings spread; drawn centred on (32, 15). */
+private val BatPath: Path = PathParser()
+    .parsePathString(
+        "M32,9C33.2,6 34.4,4 34.4,4L35.6,7.6C37.4,7 39.2,7 40.6,8C46,3 54,1 63,3C58,5.4 55.6,9 55.6,13.4" +
+            "C52.6,11.4 48.6,11.8 46.2,14.8C44.2,12.8 41.2,12.8 39.2,15.2C37.4,18.8 35.2,22.2 32,25" +
+            "C28.8,22.2 26.6,18.8 24.8,15.2C22.8,12.8 19.8,12.8 17.8,14.8C15.4,11.8 11.4,11.4 8.4,13.4" +
+            "C8.4,9 6,5.4 1,3C10,1 18,3 23.4,8C24.8,7 26.6,7 28.4,7.6L29.6,4C29.6,4 30.8,6 32,9Z",
+    )
+    .toPath()
+
+private val BatColor = androidx.compose.ui.graphics.Color(0xFF8B5CB0)
 
 /**
  * A six-armed snowflake with arm length 1, built once: each arm has two pairs
