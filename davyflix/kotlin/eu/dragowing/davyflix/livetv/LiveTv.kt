@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import eu.dragowing.davyflix.theme.DavyFlixThemeState
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -136,21 +137,24 @@ internal object LiveTvSession {
     }
 }
 
-internal val LiveTvAccent = Color(0xFFD9DCE4)
-internal val LiveTvBackground = Color(0xFF0B0C10)
-internal val LiveTvSurface = Color(0xFF16181F)
-internal val LiveTvSurfaceHigh = Color(0xFF22252E)
+// The profile's DavyFlix theme (davyflix/kotlin-shared/.../theme/DavyFlixPalette.kt):
+// accent for focus, progress and the playing channel; the video itself stays black.
+internal val LiveTvAccent: Color get() = DavyFlixThemeState.palette.accent
+internal val LiveTvOnAccent: Color get() = DavyFlixThemeState.palette.onAccent
+internal val LiveTvBackground: Color get() = DavyFlixThemeState.palette.background
+internal val LiveTvSurface: Color get() = DavyFlixThemeState.palette.surfaceElevated
+internal val LiveTvSurfaceHigh: Color get() = DavyFlixThemeState.palette.containerHighest
 internal val LiveTvLive = Color(0xFFE5484D)
 
-/** Dark theme for the Live TV activities, in the silver of the DavyFlix logo. */
+/** Dark theme for the Live TV activities, in the profile's DavyFlix theme. */
 @Composable
 internal fun LiveTvTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = LiveTvAccent,
-            onPrimary = Color(0xFF111217),
+            onPrimary = LiveTvOnAccent,
             secondary = LiveTvAccent,
-            onSecondary = Color(0xFF111217),
+            onSecondary = LiveTvOnAccent,
             secondaryContainer = LiveTvSurfaceHigh,
             onSecondaryContainer = Color.White,
             background = LiveTvBackground,

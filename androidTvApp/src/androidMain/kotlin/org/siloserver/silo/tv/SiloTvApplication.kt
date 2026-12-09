@@ -46,6 +46,8 @@ class SiloTvApplication : Application(), Configuration.Provider, SingletonImageL
             modules(sharedModules() + playerModule + playerInfraModule + marqueeModule + watchPartyModule + androidTvModule + diagnosticsModule)
         }
         DiagnosticsStartup.startCoordinator { koinApp.koin.get<DiagnosticsCoordinator>() }
+        // DavyFlix: the profile's colour theme (see CLAUDE.md, "Thema's").
+        eu.dragowing.davyflix.theme.DavyFlixThemeController.install(this)
         // Account-scoped preferences and local state: adopt pre-account values
         // into the migrated account (synchronously, before any store reads
         // them), purge signed-out accounts, and remember the last tile.

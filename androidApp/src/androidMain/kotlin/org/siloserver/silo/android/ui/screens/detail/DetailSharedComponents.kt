@@ -81,6 +81,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -1352,16 +1353,23 @@ fun PrimaryPillButton(
             onClick = onClick,
             enabled = ready,
             shape = PillShape,
+            // DavyFlix: Play in the theme accent, with a soft glow.
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color.White,
-                contentColor = Color.Black,
-                disabledContainerColor = Color.White.copy(alpha = 0.45f),
-                disabledContentColor = Color.Black.copy(alpha = 0.7f),
+                containerColor = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.accent,
+                contentColor = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.onAccent,
+                disabledContainerColor = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.accent.copy(alpha = 0.45f),
+                disabledContentColor = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.onAccent.copy(alpha = 0.7f),
             ),
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 0.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
+                .shadow(
+                    elevation = 14.dp,
+                    shape = PillShape,
+                    ambientColor = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.glow,
+                    spotColor = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.glow,
+                )
                 .then(if (progress != null && progress > 0f) Modifier.pillProgressTrack(progress) else Modifier)
                 // TalkBack reads the destination with Play, not as a separate stop.
                 .semantics { remoteStatus?.let { stateDescription = it } },
@@ -1416,13 +1424,13 @@ private fun Modifier.pillProgressTrack(progress: Float): Modifier = drawWithCont
     val top = size.height - 6.dp.toPx() - height
     val radius = CornerRadius(height / 2, height / 2)
     drawRoundRect(
-        color = Color.Black.copy(alpha = 0.14f),
+        color = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.onAccent.copy(alpha = 0.14f) // DavyFlix: on the accent pill,
         topLeft = Offset(inset, top),
         size = Size(width, height),
         cornerRadius = radius,
     )
     drawRoundRect(
-        color = Color.Black.copy(alpha = 0.78f),
+        color = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.onAccent.copy(alpha = 0.78f) // DavyFlix: on the accent pill,
         topLeft = Offset(inset, top),
         size = Size(maxOf(4.dp.toPx(), width * progress.coerceIn(0f, 1f)), height),
         cornerRadius = radius,

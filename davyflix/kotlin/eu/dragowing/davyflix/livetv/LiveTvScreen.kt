@@ -806,7 +806,7 @@ internal fun GuideGrid(
                                         .offset(x = x(nowMs))
                                         .width(2.dp)
                                         .fillMaxHeight()
-                                        .background(LiveTvLive),
+                                        .background(LiveTvAccent),
                                 )
                             }
                         }
@@ -884,7 +884,7 @@ private fun GuideChannelCell(
                     .align(Alignment.CenterStart)
                     .width(4.dp)
                     .fillMaxHeight()
-                    .background(LiveTvLive),
+                    .background(LiveTvAccent),
             )
         }
         Row(Modifier.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -896,7 +896,7 @@ private fun GuideChannelCell(
                         text = channel.number.toString(),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (playing) LiveTvLive else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (playing) LiveTvAccent else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Text(
