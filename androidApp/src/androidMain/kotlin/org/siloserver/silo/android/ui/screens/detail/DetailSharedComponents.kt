@@ -1424,13 +1424,13 @@ private fun Modifier.pillProgressTrack(progress: Float): Modifier = drawWithCont
     val top = size.height - 6.dp.toPx() - height
     val radius = CornerRadius(height / 2, height / 2)
     drawRoundRect(
-        color = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.onAccent.copy(alpha = 0.14f) // DavyFlix: on the accent pill,
+        color = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.onAccent.copy(alpha = 0.14f), // DavyFlix: on the accent pill
         topLeft = Offset(inset, top),
         size = Size(width, height),
         cornerRadius = radius,
     )
     drawRoundRect(
-        color = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.onAccent.copy(alpha = 0.78f) // DavyFlix: on the accent pill,
+        color = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.onAccent.copy(alpha = 0.78f), // DavyFlix: on the accent pill
         topLeft = Offset(inset, top),
         size = Size(maxOf(4.dp.toPx(), width * progress.coerceIn(0f, 1f)), height),
         cornerRadius = radius,
