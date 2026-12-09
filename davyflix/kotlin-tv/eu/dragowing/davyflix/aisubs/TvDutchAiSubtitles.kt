@@ -174,6 +174,12 @@ fun TvDutchAutoSubtitles(
             .entries.firstOrNull { (_, track) -> track.trackId != null && track.trackId == identity.media.trackId }?.key
         else -> null
     }
+    // The stream's own tracks that no server row stands for: they count as
+    // existing subtitles, so one in the language stops the search and download.
+    val playerOnly = TvInBandSubtitles.playerOnly(state.subtitleUrls, state.subtitleTracks)
+    val playerOnlySelected = (state.committedSubtitleIdentity as? SubtitleIdentity.LocalMedia3)?.let { identity ->
+        playerOnly.any { it.trackId != null && it.trackId == identity.media.trackId }
+    } == true || playerOnly.any { it.isSelected }
     val scope = rememberCoroutineScope()
     // DavyFlix: the preferred audio language's track in a multi-audio stream,
     // and without a dub, subtitles in that language (audio/PreferredAudioLanguage.kt).
@@ -205,6 +211,8 @@ fun TvDutchAutoSubtitles(
         ),
         tracks = state.subtitleUrls,
         selectedServerIndex = selected,
+        playerOnlyLanguages = playerOnly.filterNot { it.isForced }.map { it.language },
+        playerOnlySelected = playerOnlySelected,
         onSelect = viewModel::selectSubtitleOption,
         onDownload = viewModel::downloadSubtitle,
         onStored = { subtitleId ->

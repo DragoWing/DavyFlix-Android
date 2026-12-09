@@ -328,7 +328,10 @@ Stap 1 en 2 gelden voor elke voorkeurstaal, niet alleen Nederlands (Engels profi
 Engelse ondertitel downloaden); prefetch op de pagina en het AI-vangnet zijn alleen voor Nederlands. Alleen
 een volledig spoor met een echte taalcode in de voorkeurstaal telt (`DutchAutoSubtitles.targetLanguage`,
 `DutchAiSubtitles.normalize`): een naamloos of onbekend spoor ("Subtitle 2", `und`) houdt het zoeken niet
-tegen. Meldt de TV-speler binnen 5 seconden na het aanzetten dat het spoor niet laadt (`subtitleFailureId`,
+tegen. Op TV tellen ook de sporen die alleen de speler in de stream vindt en waar geen serverrij bij hoort
+(`TvInBandSubtitles.playerOnly`, bijv. een AIOStreams-stream zonder door de server gelijste ingebouwde sporen): staat zo'n
+spoor in de taal erin of aan, dan zoekt, downloadt en vertaalt hij niets (`playerOnlyLanguages`, `playerOnlySelected`).
+Meldt de TV-speler binnen 5 seconden na het aanzetten dat het spoor niet laadt (`subtitleFailureId`,
 `failureNonce`), dan telt het niet en zoekt hij alsnog. Modus "Uit" (`subtitleMode`) slaat alles over.
 
 Code: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAutoSubtitles.kt`

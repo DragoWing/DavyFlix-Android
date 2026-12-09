@@ -271,7 +271,17 @@ fun DutchAutoSubtitlesEffect(
      * the TV player can drop a mount asked for before its backend is attached.
      */
     playerReady: Boolean = true,
+    /**
+     * Languages of full text tracks the player found in the stream that no
+     * server row in [tracks] stands for (TV). One in the language counts as an
+     * existing subtitle: no search, no download, no AI.
+     */
+    playerOnlyLanguages: List<String?> = emptyList(),
+    /** One of those player-only tracks is on (TV): a subtitle is already showing. */
+    playerOnlySelected: Boolean = false,
 ) {
+    val latestPlayerOnly by rememberUpdatedState(playerOnlyLanguages)
+    val latestPlayerOnlySelected by rememberUpdatedState(playerOnlySelected)
     val latestSession by rememberUpdatedState(sessionId)
     val latestTracks by rememberUpdatedState(tracks)
     val latestSelected by rememberUpdatedState(selectedServerIndex)
@@ -330,7 +340,8 @@ fun DutchAutoSubtitlesEffect(
                     !it.unplayable && it.forced != true && DutchAiSubtitles.normalize(it.language) == language
                 }
                 val selected = latestSelected
-                if (selected != null) return@withTimeoutOrNull
+                if (selected != null || latestPlayerOnlySelected) return@withTimeoutOrNull
+                if (latestPlayerOnly.any { DutchAiSubtitles.normalize(it) == language }) return@withTimeoutOrNull
                 val best = DutchAutoSubtitles.bestTrack(full, latestRelease)
                 if (best != null) {
                     if (asked >= DutchAutoSubtitles.ENSURE_ON_ATTEMPTS) return@withTimeoutOrNull
@@ -367,6 +378,14 @@ fun DutchAutoSubtitlesEffect(
         snapshotFlow { latestReady }.first { it }
         withTimeoutOrNull(DutchAutoSubtitles.TRACKS_WAIT_MS) {
             snapshotFlow { latestTracks }.first { it.isNotEmpty() }
+        }
+
+        // The stream already has a full track in the language that only the
+        // player knows (TV), or one of those is on: nothing to search or download.
+        fun inPlayer() = latestPlayerOnly.any { DutchAiSubtitles.normalize(it) == language }
+        if (latestPlayerOnlySelected || inPlayer()) {
+            search.cancel()
+            return@LaunchedEffect
         }
 
         // Forced tracks only cover foreign lines, so only a full track counts.
@@ -433,13 +452,13 @@ fun DutchAutoSubtitlesEffect(
 
         if (prefetch != null) {
             val storedId = prefetch.await()
-            if (fullDutch().isNotEmpty()) return@LaunchedEffect
+            if (fullDutch().isNotEmpty() || inPlayer()) return@LaunchedEffect
             if (storedId == null) safetyNet() else latestStored(storedId)
             return@LaunchedEffect
         }
         val result = search.await()
         // A Dutch track may have appeared while the search ran (another device, the AI button).
-        if (fullDutch().isNotEmpty()) return@LaunchedEffect
+        if (fullDutch().isNotEmpty() || inPlayer() || latestPlayerOnlySelected) return@LaunchedEffect
         if (result == null) safetyNet() else latestDownload(result)
     }
 }

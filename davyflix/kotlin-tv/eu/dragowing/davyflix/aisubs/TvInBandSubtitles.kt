@@ -73,6 +73,18 @@ object TvInBandSubtitles {
         return result
     }
 
+    /**
+     * The stream's own text tracks that no server row stands for (a stream the
+     * server did not list embedded subtitles for). The menu shows them as
+     * plain player tracks; the automatic subtitles must count them too.
+     */
+    fun playerOnly(rows: List<PlayerSubtitleInfo>, tracks: List<PlayerTrackEntry>): List<PlayerTrackEntry> {
+        if (tracks.isEmpty()) return emptyList()
+        val mounted = resolvedMountedSubtitleTrackIndexes(tracks, rows)
+        val twinned = twins(rows, tracks).values.map { it.index }.toSet()
+        return tracks.filter { it.index !in mounted && it.index !in twinned }
+    }
+
     /** [identity], or the stream's own track when it names an embedded sidecar that has one. */
     fun preferInBand(
         identity: SubtitleIdentity,
