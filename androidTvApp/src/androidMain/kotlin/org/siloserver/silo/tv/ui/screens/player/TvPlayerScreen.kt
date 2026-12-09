@@ -395,6 +395,15 @@ fun TvPlayerScreen(
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) { runCatching { keyboardController?.hide() } }
     val state by viewModel.presentationState.collectAsState()
+    // DavyFlix: Admin shows "Kijkt nu: <serie> S01E03" while this player is open.
+    eu.dragowing.davyflix.presence.DavyFlixPresence.Report(
+        eu.dragowing.davyflix.presence.DavyFlixPresence.watching(
+            state.seriesTitle?.takeIf { it.isNotBlank() } ?: state.title,
+            state.seasonNumber.takeIf { state.seriesTitle != null },
+            state.episodeNumber.takeIf { state.seriesTitle != null },
+            state.contentId.takeIf { it.isNotBlank() },
+        ),
+    )
     val trickplayThumbnail by viewModel.trickplayThumbnail.collectAsState()
     val isInPictureInPictureMode by pictureInPictureCoordinator.isInPictureInPictureMode.collectAsState()
     // PlayerView surface must bind to THIS, not the MediaController, so the

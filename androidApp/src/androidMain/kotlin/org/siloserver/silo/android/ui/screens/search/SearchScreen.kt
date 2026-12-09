@@ -72,6 +72,10 @@ fun SearchScreen(
     initialMediaType: MobileSearchMediaType? = null,
 ) {
     val state by viewModel.uiState.collectAsState()
+    // DavyFlix: Admin shows "Zoekt naar: \"…\"".
+    eu.dragowing.davyflix.presence.DavyFlixPresence.Report(
+        eu.dragowing.davyflix.presence.DavyFlixPresence.search(state.query),
+    )
     val voiceAvailableState = rememberVoiceSearchAvailability()
     val voiceAvailable = voiceAvailableState.value
     val personalDataRepository: PersonalDataRepository = koinInject()

@@ -1071,6 +1071,8 @@ fun TvAppNavigation(
     ) {
         MarqueeBackdrop(mirrored = true)
     }
+    // DavyFlix: the browsing status Admin shows follows the route.
+    eu.dragowing.davyflix.presence.DavyFlixPresence.TrackNavigation(navController, shell = true)
     NavHost(
         navController = navController,
         startDestination = startDestination,
