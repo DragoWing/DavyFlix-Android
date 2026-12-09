@@ -137,6 +137,10 @@ fun TvSearchScreen(
     requestSearchViewModel: RequestSearchViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
+    // DavyFlix: Admin shows "Zoekt naar: \"…\"".
+    eu.dragowing.davyflix.presence.DavyFlixPresence.Report(
+        eu.dragowing.davyflix.presence.DavyFlixPresence.search(state.query),
+    )
     OnViewerAccessChanged(koinInject<AccessChangeSignals>(), viewModel.accessChanges) { viewModel.refreshForAccessChange() }
     val requestState by requestSearchViewModel.uiState.collectAsState()
     val requestsFeatureStore: RequestsFeatureStore = koinInject()

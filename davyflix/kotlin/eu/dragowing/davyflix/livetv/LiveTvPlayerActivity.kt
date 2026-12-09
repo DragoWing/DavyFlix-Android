@@ -770,6 +770,10 @@ open class LiveTvPlayerActivity : ComponentActivity() {
 
     @Composable
     private fun PlayerScreen() {
+        // Admin shows "Kijkt nu live: <zender>" (presence/DavyFlixPresence.kt).
+        eu.dragowing.davyflix.presence.DavyFlixPresence.Report(
+            eu.dragowing.davyflix.presence.DavyFlixPresence.watchingLive(channels.getOrNull(index)?.name),
+        )
         var overlayVisible by remember { mutableStateOf(true) }
         var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
         LaunchedEffect(overlayToken) {

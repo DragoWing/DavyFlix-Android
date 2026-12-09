@@ -242,6 +242,8 @@ fun TvMainShell(
     onOpenBoxSet: (CatalogBoxSet) -> Unit = {},
 ) {
     val nestedNav = rememberNavController()
+    // DavyFlix: the browsing status Admin shows follows the tab.
+    eu.dragowing.davyflix.presence.DavyFlixPresence.TrackNavigation(nestedNav)
     val currentEntry by nestedNav.currentBackStackEntryAsState()
 
     val authRepository: AuthRepository = koinInject()

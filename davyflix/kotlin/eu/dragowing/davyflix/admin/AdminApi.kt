@@ -41,6 +41,27 @@ data class AdminUser(
     val isAdmin: Boolean get() = role.equals("admin", ignoreCase = true)
 }
 
+/** One device's live status (`GET /admin/davyflix/presence`, see presence/DavyFlixPresence.kt). */
+data class AdminPresence(
+    val userId: String,
+    val profileName: String?,
+    val deviceId: String,
+    val deviceName: String?,
+    val client: String?,
+    val label: String,
+    val online: Boolean,
+    val lastSeenMs: Long?,
+    val sinceMs: Long?,
+) {
+    /** "DavyFlix Android TV · SHIELD · Davy". */
+    val deviceLine: String
+        get() = listOfNotNull(
+            client?.takeIf { it.isNotBlank() } ?: "Onbekende app",
+            deviceName?.takeIf { it.isNotBlank() && it != client },
+            profileName?.takeIf { it.isNotBlank() },
+        ).joinToString(" · ")
+}
+
 data class NewAdminUser(
     val username: String,
     val email: String,
@@ -166,6 +187,28 @@ object AdminApi {
             cursor = page?.str("next_cursor")?.takeIf { page.optBoolean("has_more") && it.isNotBlank() }
         } while (cursor != null)
         return all
+    }
+
+    /** Every device seen lately with its live status; an older server without it gives an empty list. */
+    suspend fun presence(): List<AdminPresence> {
+        val o = try {
+            call(HttpMethod.Get, "$V2/admin/davyflix/presence")
+        } catch (e: AdminException) {
+            if (e.status == 404 || e.status == 405) return emptyList() else throw e
+        }
+        return o.optJSONArray("items").objects().map {
+            AdminPresence(
+                userId = it.str("user_id").orEmpty(),
+                profileName = it.str("profile_name"),
+                deviceId = it.str("device_id").orEmpty(),
+                deviceName = it.str("device_name"),
+                client = it.str("client"),
+                label = it.str("label").orEmpty(),
+                online = it.optBoolean("online"),
+                lastSeenMs = it.instant("last_seen"),
+                sinceMs = it.instant("since"),
+            )
+        }
     }
 
     /** Creates an account with a default profile and returns its id. */

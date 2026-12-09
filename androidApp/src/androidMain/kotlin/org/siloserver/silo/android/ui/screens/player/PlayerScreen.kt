@@ -289,6 +289,15 @@ fun PlayerScreen(
     val playerSettingsStore: org.siloserver.silo.common.settings.PlayerSettingsStore = koinInject()
     val uiState by viewModel.presentationState.collectAsState()
     val sessionState by viewModel.sessionState.collectAsState()
+    // DavyFlix: Admin shows "Kijkt nu: <serie> S01E03" while this player is open.
+    eu.dragowing.davyflix.presence.DavyFlixPresence.Report(
+        eu.dragowing.davyflix.presence.DavyFlixPresence.watching(
+            uiState.seriesTitle?.takeIf { it.isNotBlank() } ?: uiState.title,
+            uiState.seasonNumber.takeIf { uiState.seriesTitle != null },
+            uiState.episodeNumber.takeIf { uiState.seriesTitle != null },
+            uiState.contentId.takeIf { it.isNotBlank() },
+        ),
+    )
     val pictureInPictureEnabled by playerSettingsStore.pictureInPictureEnabledFlow.collectAsState(initial = true)
     val isInPictureInPictureMode by pictureInPictureCoordinator.isInPictureInPictureMode.collectAsState()
     // Picture in picture and the background show no pills, so a buffering

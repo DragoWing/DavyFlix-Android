@@ -93,6 +93,10 @@ fun PersonDetailScreen(
     viewModel: PersonDetailViewModel,
 ) {
     val state by viewModel.uiState.collectAsState()
+    // DavyFlix: Admin shows "Bekijkt details van: <naam>".
+    eu.dragowing.davyflix.presence.DavyFlixPresence.Report(
+        state.person?.let { eu.dragowing.davyflix.presence.DavyFlixPresence.detail(it.name) },
+    )
 
     Box(
         modifier = Modifier

@@ -279,6 +279,10 @@ fun TvItemDetailScreen(
     val state by viewModel.uiState.collectAsState()
     // DavyFlix: download Dutch subtitles before playback (davyflix/.../aisubs/DutchAutoSubtitles.kt).
     eu.dragowing.davyflix.aisubs.DutchSubtitlePrefetchEffect(state.nextUpPlaybackDetail ?: state.detail)
+    // DavyFlix: Admin shows "Bekijkt details van: <titel>".
+    eu.dragowing.davyflix.presence.DavyFlixPresence.Report(
+        state.detail?.let { eu.dragowing.davyflix.presence.DavyFlixPresence.detail(it.title, it.contentId) },
+    )
     org.siloserver.silo.common.thememusic.DetailThemeMusic(
         org.koin.compose.koinInject(),
         rememberTvDetailThemes(state),

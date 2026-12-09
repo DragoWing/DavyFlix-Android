@@ -455,6 +455,24 @@ Daarvoor stuurt de speler sneller voortgang:
   `release` voor een release en `dev` voor andere builds, dus "(sideload)" verschijnt niet meer.
 - Gemarkeerd met `// DavyFlix:`; zet het na een sync terug als upstream het verplaatst.
 
+## Live online- en bladerstatus
+
+De server (DragoWing/DavyFlix) toont onder Admin → Users en op het dashboard wie er nu online is en wat ze doen.
+`davyflix/kotlin/eu/dragowing/davyflix/presence/DavyFlixPresence.kt` (gestart vanuit `SiloApplication` en
+`SiloTvApplication`) stuurt zolang er een DavyFlix-scherm op de voorgrond staat elke 15 seconden en bij elke
+schermwissel `PUT /api/v2/davyflix/presence` met een Nederlandse status, en `DELETE` zodra de app naar de achtergrond
+gaat. App ("DavyFlix Android" / "DavyFlix Android TV") en apparaat leest de server uit de `X-Silo-*`-headers.
+
+- De status komt, meest specifiek eerst, van: een scherm dat zichzelf meldt (`DavyFlixPresence.Report`: detail en
+  persoon "Bekijkt details van: …", zoeken "Zoekt naar: …", speler "Kijkt nu: Serie S01E03", Live TV-speler "Kijkt nu
+  live: zender"), de DavyFlix-activity bovenop (Live TV, Serverbeheer, IPTV-instellingen), of de navigatieroute
+  (`TrackNavigation` met `routeStatus`: startscherm, Films, Series, Voor jou, agenda, instellingen, …). Op TV volgt hij
+  zowel de buitenste graph (`shell = true`, "main" laat de tabs beslissen) als de tab-graph in `TvMainShell`.
+- Plekken in upstream-bestanden, gemarkeerd met `// DavyFlix:`: `AppNavigation`, `TvAppNavigation`, `TvMainShell`,
+  `ItemDetailScreen`, `TvItemDetailScreen`, `PlayerScreen`, `TvPlayerScreen`, `SearchScreen`, `TvSearchScreen`,
+  `PersonDetailScreen`, `TvPersonDetailScreen`. Verplaatst upstream ze, zet de regels terug.
+- Serverbeheer → Gebruikers in de app toont dezelfde stip en status (`AdminApi.presence`, elke 5 s).
+
 ## Thema's (kleurthema per profiel)
 
 Elk profiel kiest een donker kleurthema: DavyFlix Emerald (standaard), Midnight Blue, Crimson Cinema,
