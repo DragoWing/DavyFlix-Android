@@ -140,12 +140,19 @@ jobs:
             fi
             echo "::warning::DEFAULT_SERVER_URL is not set; this build shows the normal server setup screen."
           fi
+          # X-Silo-Client-Channel: a DavyFlix release is the release channel,
+          # so the admin overview shows "DavyFlix Android TV 1.2.3" without
+          # "(sideload)"; pull-request and branch builds say "dev".
+          channel=dev
+          if [[ "${KIND}" == "release" ]]; then
+            channel=release
+          fi
           ./gradlew \
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
             :androidApp:assembleRelease :androidTvApp:assembleRelease \
             "-PsiloVersionName=${VERSION}" \
             "-PsiloVersionCode=${VERSION_CODE}" \
-            -PsiloReleaseChannel=sideload \
+            "-PsiloReleaseChannel=${channel}" \
             --max-workers=2
 
       # The updater looks for exactly these names (DavyFlixUpdater.Flavor).

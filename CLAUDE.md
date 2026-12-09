@@ -432,6 +432,19 @@ zegt weer `silo.room.v2`, maar de app accepteert beide (`WATCH_PARTY_SOCKET_PROT
 TV-knoppen (`TvPartyButton` in `TvWatchPartyStyle.kt`): gefocust altijd witte capsule met donkere
 tekst op volle sterkte; een niet-bruikbare primaire knop rust in de donkere chrome-stijl.
 
+## Live sessie-overzicht (appnaam en voortgang)
+
+Het Admin-overzicht van de server (Now Playing en Live Activity) toont per kijker de afspeeltijd live per seconde.
+Daarvoor stuurt de speler sneller voortgang:
+
+- `PlaybackSessionLifecycle.PROGRESS_REPORT_INTERVAL_MS` is 3 s (upstream 10 s). Pauze, hervatten en een sprong
+  van meer dan 5 s ten opzichte van gewoon doorspelen (seek) maken de reporter direct wakker
+  (`davyflixNudgeOnChange`, na 300 ms rust één melding). Telefoon en TV delen deze code.
+- Appnaam: `X-Silo-Client` is "DavyFlix Android" of "DavyFlix Android TV" (`clientNameFor` in
+  `AndroidDeviceMetadataProvider`), met de versie in `X-Silo-Client-Version`. De workflow zet het kanaal op
+  `release` voor een release en `dev` voor andere builds, dus "(sideload)" verschijnt niet meer.
+- Gemarkeerd met `// DavyFlix:`; zet het na een sync terug als upstream het verplaatst.
+
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.

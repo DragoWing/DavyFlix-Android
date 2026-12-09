@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -37,6 +38,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.abs
 
 /**
  * Wraps [PlaybackSessionManager] with a unified state machine that handles
@@ -434,7 +437,8 @@ class PlaybackSessionLifecycle(
 
     /**
      * Push a position update from the player. Non-suspend — the actual server
-     * report happens on the internal 10s debounce loop (see [PROGRESS_REPORT_INTERVAL_MS]).
+     * report happens on the internal 3s loop (see [PROGRESS_REPORT_INTERVAL_MS]; DavyFlix,
+     * upstream 10s), or at once after a pause, resume or seek.
      */
     fun reportPosition(
         positionSec: Double,
@@ -464,6 +468,8 @@ class PlaybackSessionLifecycle(
         persistenceDurationSec: Double = durationSec,
     ) {
         if (expectedSessionId != lastAdoptedSessionId) return
+        // DavyFlix: a pause, resume or seek reports at once instead of on the next tick.
+        davyflixNudgeOnChange(expectedSessionId, positionSec, isPaused)
         if (positionSec.isFinite() && positionSec >= 0) {
             lastReportedPosition = positionSec
         }
@@ -480,6 +486,47 @@ class PlaybackSessionLifecycle(
     }
 
     @Volatile private var lastIsPaused: Boolean = false
+
+    // ---- DavyFlix: live admin overview ---------------------------------------
+    //
+    // The admin session overview runs each play time live. Progress goes out
+    // every PROGRESS_REPORT_INTERVAL_MS (3 s instead of upstream's 10 s), and a
+    // pause, resume or seek wakes the reporter at once, so the overview stops,
+    // resumes and jumps with the player.
+
+    private val davyflixProgressNudge = Channel<Unit>(Channel.CONFLATED)
+    private var davyflixLastSample: DavyFlixProgressSample? = null
+
+    private data class DavyFlixProgressSample(
+        val sessionId: String?,
+        val positionSec: Double,
+        val isPaused: Boolean,
+        val atMs: Long,
+    )
+
+    private fun davyflixNudgeOnChange(sessionId: String?, positionSec: Double, isPaused: Boolean) {
+        if (!positionSec.isFinite() || positionSec < 0) return
+        val now = nowMs()
+        val previous = davyflixLastSample
+        davyflixLastSample = DavyFlixProgressSample(sessionId, positionSec, isPaused, now)
+        if (sessionId == null || previous == null || previous.sessionId != sessionId) return
+        val expected = previous.positionSec +
+            if (previous.isPaused) 0.0 else (now - previous.atMs).coerceAtLeast(0L) / 1000.0
+        val seeked = abs(positionSec - expected) > DAVYFLIX_SEEK_TOLERANCE_SEC
+        if (previous.isPaused != isPaused || seeked) {
+            davyflixProgressNudge.trySend(Unit)
+        }
+    }
+
+    /** Waits for the next tick, or less when the player paused, resumed or seeked. */
+    private suspend fun davyflixAwaitNextTick() {
+        val nudged = withTimeoutOrNull(PROGRESS_REPORT_INTERVAL_MS) { davyflixProgressNudge.receive() }
+        if (nudged != null) {
+            // One sample for a burst of seeks or a pause right after a seek.
+            delay(DAVYFLIX_NUDGE_SETTLE_MS)
+            davyflixProgressNudge.tryReceive()
+        }
+    }
 
     /**
      * Tear down. Cancels reporter and recovery jobs, flushes a final progress
@@ -710,7 +757,7 @@ class PlaybackSessionLifecycle(
         reporterJob = scope.launch {
             var sequencedFailures = 0
             while (isActive) {
-                delay(PROGRESS_REPORT_INTERVAL_MS)
+                davyflixAwaitNextTick() // DavyFlix: was delay(PROGRESS_REPORT_INTERVAL_MS)
                 val sess = (_state.value as? SessionState.Active)?.session ?: continue
                 val pos = lastReportedPosition ?: continue
                 val result = sessionManager.reportProgress(
@@ -1003,7 +1050,14 @@ class PlaybackSessionLifecycle(
         private const val TAG = "PlaybackSessionLifecycle"
 
         // Mirrors PROGRESS_REPORT_INTERVAL_MS in PlayerViewModel / TvPlayerViewModel.
-        const val PROGRESS_REPORT_INTERVAL_MS: Long = 10_000L
+        // DavyFlix: 3 s instead of 10 s, for the live admin session overview.
+        const val PROGRESS_REPORT_INTERVAL_MS: Long = 3_000L
+
+        /** DavyFlix: a jump this far from steady playback counts as a seek. */
+        private const val DAVYFLIX_SEEK_TOLERANCE_SEC: Double = 5.0
+
+        /** DavyFlix: how long a nudged report waits for the player to settle. */
+        private const val DAVYFLIX_NUDGE_SETTLE_MS: Long = 300L
 
         /** Consecutive failed sequenced progress ticks (~30 s) before warning. */
         const val SEQUENCED_PROGRESS_WARNING_FAILURES: Int = 3
