@@ -448,6 +448,8 @@ fun TvPlayerScreen(
     LaunchedEffect(Unit) { eu.dragowing.davyflix.livetv.LiveTvPreview.stop() }
     // DavyFlix: no holiday effects over a playing video.
     eu.dragowing.davyflix.theme.HideHolidayEffects()
+    // DavyFlix: the forced updater waits until this player closes.
+    eu.dragowing.davyflix.updater.UpdateWaitsForPlayback()
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestOnExit by rememberUpdatedState(onExit)
     val context = LocalContext.current

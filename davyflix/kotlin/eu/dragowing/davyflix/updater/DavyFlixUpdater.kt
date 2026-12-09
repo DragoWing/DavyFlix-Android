@@ -19,6 +19,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
@@ -108,15 +109,135 @@ object DavyFlixUpdater {
         data class Failed(val reason: String) : CheckResult
     }
 
-    /** Call from the launcher activity's onCreate. Does nothing after the first call per process. */
+    /**
+     * Call from the launcher activity's onCreate. Checks right away on the
+     * first call per process, and from then on keeps checking while the app
+     * stays open (Android TV keeps apps alive for days): on every return to a
+     * DavyFlix screen and every [PERIODIC_CHECK_MS] while a screen is visible.
+     * A newer release never interrupts playback; see [isWatching].
+     */
     fun checkOnLaunch(activity: Activity, flavor: Flavor) {
         if (checkedThisProcess) return
         checkedThisProcess = true
+        autoFlavor = flavor
         trackForeground(activity.application)
         cancelUpdatedNotification(activity)
         if (activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) return
+        autoChecks = true
+        lastAutoCheckAt = SystemClock.elapsedRealtime()
         check(activity, flavor, manual = false)
     }
+
+    // region Checks while the app stays open
+
+    /** Periodic check while a DavyFlix screen is visible. */
+    private const val PERIODIC_CHECK_MS = 15 * 60 * 1000L
+
+    /** A return to the app checks GitHub again only when the last check is at least this old. */
+    private const val RESUME_CHECK_MIN_MS = 2 * 60 * 1000L
+
+    /** How often a found update looks whether playback has ended. */
+    private const val PENDING_RETRY_MS = 15 * 1000L
+
+    @Volatile
+    private var autoFlavor: Flavor? = null
+
+    /** False in debug builds: they never update on their own. */
+    @Volatile
+    private var autoChecks = false
+
+    private var lastAutoCheckAt = 0L
+    private var startedActivities = 0
+
+    /** Player screens (film, episode, Live TV) that are open, also paused or in picture in picture. */
+    private var playersOpen = 0
+
+    /** A newer release found while something was playing; installed once playback ends. */
+    @Volatile
+    private var pendingRelease: Release? = null
+
+    private val periodicCheck = object : Runnable {
+        override fun run() {
+            autoCheck(force = true)
+            main.postDelayed(this, PERIODIC_CHECK_MS)
+        }
+    }
+
+    private val pendingRetry = object : Runnable {
+        override fun run() {
+            if (pendingRelease == null) return
+            if (!tryStartPending()) main.postDelayed(this, PENDING_RETRY_MS)
+        }
+    }
+
+    /** A film, episode or Live TV player is open (also paused), or the Live TV guide preview plays. */
+    private fun isWatching(): Boolean =
+        playersOpen > 0 || eu.dragowing.davyflix.livetv.LiveTvPreview.channel != null
+
+    /** From [UpdateWaitsForPlayback] and the Live TV player activities. Main thread. */
+    internal fun playerOpened() {
+        playersOpen += 1
+    }
+
+    /** Main thread. After the last player closes, a waiting update starts on the detail or home screen. */
+    internal fun playerClosed() {
+        playersOpen = (playersOpen - 1).coerceAtLeast(0)
+        if (playersOpen == 0) {
+            // Let the detail or home screen resume first; a rotation that recreates
+            // the player opens it again before this runs.
+            main.postDelayed({ if (pendingRelease != null) tryStartPending() else autoCheck(force = false) }, 1_500)
+        }
+    }
+
+    private fun isPlayerActivity(activity: Activity): Boolean =
+        activity is eu.dragowing.davyflix.livetv.LiveTvPlayerActivity ||
+            activity is eu.dragowing.davyflix.livetv.LiveTvTvPlayerActivity
+
+    /** Main thread. Checks GitHub unless a check ran less than [RESUME_CHECK_MIN_MS] ago (or [force]). */
+    private fun autoCheck(force: Boolean) {
+        if (!autoChecks || state != null) return
+        if (pendingRelease != null) {
+            tryStartPending()
+            return
+        }
+        val flavor = autoFlavor ?: return
+        val host = foreground ?: return
+        if (host is DavyFlixUpdateActivity || isPlayerActivity(host)) return
+        val now = SystemClock.elapsedRealtime()
+        if (!force && now - lastAutoCheckAt < RESUME_CHECK_MIN_MS) return
+        lastAutoCheckAt = now
+        check(host, flavor, manual = false)
+    }
+
+    /** Starts a found update now, or keeps it waiting while something plays or the app is in the background. */
+    private fun deliverAutomatic(release: Release) {
+        val host = foreground
+        if (state != null) return
+        if (isWatching() || host == null || host.isFinishing || host.isDestroyed || isPlayerActivity(host)) {
+            pendingRelease = release
+            main.removeCallbacks(pendingRetry)
+            main.postDelayed(pendingRetry, PENDING_RETRY_MS)
+            return
+        }
+        pendingRelease = null
+        startUpdate(host, release)
+    }
+
+    /** True when the waiting update started (or nothing waits any more). Main thread. */
+    private fun tryStartPending(): Boolean {
+        val release = pendingRelease ?: return true
+        if (state != null) {
+            pendingRelease = null
+            return true
+        }
+        val host = foreground ?: return false
+        if (isWatching() || isPlayerActivity(host) || host.isFinishing || host.isDestroyed) return false
+        pendingRelease = null
+        startUpdate(host, release)
+        return true
+    }
+
+    // endregion
 
     /**
      * Settings → "Controleer op updates": checks right away and always reports
@@ -146,6 +267,10 @@ object DavyFlixUpdater {
             }
             if (!manual && result !is CheckResult.Available) return@execute
             main.post {
+                if (!manual && result is CheckResult.Available) {
+                    deliverAutomatic(result.release)
+                    return@post
+                }
                 val host = foreground ?: activity
                 if (host.isFinishing || host.isDestroyed) return@post
                 when (result) {
@@ -719,6 +844,10 @@ object DavyFlixUpdater {
         application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) {
                 foreground = activity
+                // Back from the home screen, standby or another app: check again.
+                if (activity !is DavyFlixUpdateActivity && !isPlayerActivity(activity)) {
+                    main.post { autoCheck(force = false) }
+                }
             }
 
             override fun onActivityPaused(activity: Activity) {
@@ -727,11 +856,26 @@ object DavyFlixUpdater {
 
             override fun onActivityDestroyed(activity: Activity) {
                 if (foreground === activity) foreground = null
+                if (isPlayerActivity(activity)) playerClosed()
             }
 
-            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
-            override fun onActivityStarted(activity: Activity) = Unit
-            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+                if (isPlayerActivity(activity)) playerOpened()
+            }
+
+            override fun onActivityStarted(activity: Activity) {
+                startedActivities += 1
+                if (startedActivities == 1) {
+                    main.removeCallbacks(periodicCheck)
+                    main.postDelayed(periodicCheck, PERIODIC_CHECK_MS)
+                }
+            }
+
+            override fun onActivityStopped(activity: Activity) {
+                startedActivities = (startedActivities - 1).coerceAtLeast(0)
+                if (startedActivities == 0) main.removeCallbacks(periodicCheck)
+            }
+
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
         })
     }

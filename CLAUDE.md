@@ -111,6 +111,13 @@ authority `${applicationId}.davyflix.updates`).
   blokkeert activity-starts vanuit de achtergrond vaak; dan opent de melding "DavyFlix is bijgewerkt" de app.
   Code: `updater/DavyFlixUpdateActivity.kt` en `updater/DavyFlixUpdateReceivers.kt`, ingeschreven in
   `davyflix/AndroidManifest.xml`.
+- Ook terwijl de app openblijft (Android TV houdt apps dagen in leven): bij elke terugkeer naar een
+  DavyFlix-scherm (`onActivityResumed`, hooguit eens per 2 minuten naar GitHub) en elke 15 minuten zolang
+  er een scherm zichtbaar is. Nooit tijdens het kijken: zolang een spelerscherm open is (ook gepauzeerd of
+  beeld-in-beeld; `UpdateWaitsForPlayback()` in `PlayerScreen` en `TvPlayerScreen`, gemarkeerd met
+  `// DavyFlix:`), een Live TV-speler (`LiveTvPlayerActivity`, `LiveTvTvPlayerActivity`) of de Live
+  TV-minispeler (`LiveTvPreview.channel`) speelt, wacht een gevonden update. Hij start zodra de speler
+  dicht is en het detail- of startscherm weer voorop staat.
 - Debug-builds controleren nooit vanzelf.
 - De knoptekst staat in `DavyFlixUpdater.CHECK_LABEL`; de rijen zelf staan in `SettingsScreen`
   (telefoon) en `TvSettingsScreen` (TV), gemarkeerd met `// DavyFlix:`.

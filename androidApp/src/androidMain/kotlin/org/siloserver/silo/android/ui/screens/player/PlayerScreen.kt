@@ -283,6 +283,8 @@ fun PlayerScreen(
     val activePlayerHolder: ActivePlayerHolder = koinInject()
     // DavyFlix: no holiday effects over a playing video.
     eu.dragowing.davyflix.theme.HideHolidayEffects()
+    // DavyFlix: the forced updater waits until this player closes.
+    eu.dragowing.davyflix.updater.UpdateWaitsForPlayback()
     val pictureInPictureCoordinator: SiloPictureInPictureCoordinator = koinInject()
     val playerSettingsStore: org.siloserver.silo.common.settings.PlayerSettingsStore = koinInject()
     val uiState by viewModel.presentationState.collectAsState()
