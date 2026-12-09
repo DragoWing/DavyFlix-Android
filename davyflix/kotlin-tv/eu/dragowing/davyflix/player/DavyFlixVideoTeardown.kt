@@ -2,7 +2,9 @@ package eu.dragowing.davyflix.player
 
 import android.util.Log
 import android.view.View
+import androidx.annotation.OptIn
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 
 /**
@@ -23,6 +25,7 @@ import androidx.media3.ui.PlayerView
 object DavyFlixVideoTeardown {
     private const val TAG = "DavyFlixVideoTeardown"
 
+    @OptIn(UnstableApi::class)
     fun release(view: PlayerView?, player: Player?) {
         runCatching {
             if (view != null) {
