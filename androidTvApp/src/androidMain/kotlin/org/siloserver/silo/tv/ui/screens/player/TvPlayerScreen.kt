@@ -642,10 +642,17 @@ fun TvPlayerScreen(
         if (!exitRequested) {
             exitRequested = true
             if (leaveRoom) watchParty?.leave()
+            // DavyFlix: release the decoder from the video surface before the
+            // asynchronous stop, so a tunneled codec (Shield) can never leave
+            // a freed frame on screen (noise and stripes) while the player
+            // closes. Position and duration are read first.
+            val exitPositionMs = mediaController?.currentPosition
+            val exitDurationMs = mediaController?.duration?.coerceAtLeast(0L)
+            eu.dragowing.davyflix.player.DavyFlixVideoTeardown.release(playerViewRef, sessionPlayer)
             mediaController?.let { controller ->
                 viewModel.stopSessionForExitAsync(
-                    positionMs = controller.currentPosition,
-                    durationMs = controller.duration.coerceAtLeast(0L),
+                    positionMs = exitPositionMs ?: controller.currentPosition,
+                    durationMs = exitDurationMs ?: controller.duration.coerceAtLeast(0L),
                 )
                 controller.pause()
                 controller.stop()
