@@ -278,6 +278,8 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                             )
+                            // DavyFlix: holiday effects (snow, stars) over the screens and menus.
+                            eu.dragowing.davyflix.theme.DavyFlixHolidayEffects(tv = false)
                             if (profileCoverVisible) {
                                 // Swallows touches too, so nothing on the previous
                                 // profile's screens can be tapped meanwhile.
