@@ -29,6 +29,15 @@ class DetailVersionSelectorTest {
     )?.fileId
 
     @Test
+    fun autoPicksAVersionInThePreferredAudioLanguageFirst() {
+        // DavyFlix: a 1080p German dub beats a 4K release in another language.
+        val english4k = FileVersion(10, resolution = "2160p")
+        val german1080 = FileVersion(11, resolution = "1080p", davyflixAudioLanguageMatch = true)
+        assertEquals(11, select(files = listOf(english4k, german1080)))
+        assertEquals(11, selectPlaybackVersion(listOf(english4k, german1080), null, null).fileId)
+    }
+
+    @Test
     fun nothingPlayedOpensOnThePreferredCutWithItsBestFile() {
         assertEquals(1, select())
     }

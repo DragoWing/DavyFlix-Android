@@ -143,7 +143,8 @@ private val PlaybackEdition.preference: Int
  * unknown resolution is picked only when no file's resolution is known.
  */
 private fun autoFile(candidates: List<FileVersion>, cap: Int?): FileVersion {
-    val ordered = candidates.sortedWith(SERVER_ORDER)
+    // DavyFlix: Auto picks among the versions in the profile's audio language first.
+    val ordered = candidates.preferAudioLanguageMatches().sortedWith(SERVER_ORDER)
     val known = ordered.filter { resolutionRank(it.resolution) > 0 }
     if (known.isEmpty()) return ordered.first()
     if (cap == null) return known.first()

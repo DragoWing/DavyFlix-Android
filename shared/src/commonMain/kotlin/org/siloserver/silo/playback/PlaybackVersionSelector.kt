@@ -14,12 +14,18 @@ fun selectPlaybackVersion(
     if (lastFileId != null) {
         versions.firstOrNull { it.fileId == lastFileId }?.let { return it }
     }
+    // DavyFlix: Auto picks among the versions in the profile's audio language first.
+    return selectAutoPlaybackVersion(versions.preferAudioLanguageMatches(), preferredQuality)
+}
 
+private fun selectAutoPlaybackVersion(
+    versions: List<FileVersion>,
+    preferredQuality: String?,
+): FileVersion {
     val target = videoQualityPreference(preferredQuality) ?: PLAYBACK_QUALITY_AUTO
     if (target == PLAYBACK_QUALITY_AUTO) {
         return versions.bestAvailable()
     }
-
     val preferredRank = playbackResolutionRank(target)
     return versions
         .sortedWith(
@@ -60,3 +66,10 @@ private fun List<FileVersion>.bestAvailable(): FileVersion {
 }
 
 private val RESOLUTION_HEIGHT_REGEX = Regex("""\b(\d{3,4})(?:p|i)?\b""")
+
+/**
+ * DavyFlix: the versions the server marked as carrying the profile's preferred
+ * audio language, or all versions when none is marked.
+ */
+fun List<FileVersion>.preferAudioLanguageMatches(): List<FileVersion> =
+    filter { it.davyflixAudioLanguageMatch }.ifEmpty { this }
