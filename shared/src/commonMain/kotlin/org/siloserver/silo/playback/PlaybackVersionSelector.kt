@@ -22,7 +22,6 @@ private fun selectAutoPlaybackVersion(
     versions: List<FileVersion>,
     preferredQuality: String?,
 ): FileVersion {
-
     val target = videoQualityPreference(preferredQuality) ?: PLAYBACK_QUALITY_AUTO
     if (target == PLAYBACK_QUALITY_AUTO) {
         return versions.bestAvailable()
