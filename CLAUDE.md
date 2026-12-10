@@ -374,7 +374,9 @@ GER/DEU, DL, Multi met Duits) en vraagt het passende audiospoor. De app doet de 
   (`FileVersion.davyflixAudioLanguageMatch`). Auto kiest eerst daaruit, ook als een andere versie een hogere resolutie
   heeft (`preferAudioLanguageMatches` in `PlaybackVersionSelector.kt`, gebruikt door `selectPlaybackVersion` en
   `autoFile` in `DetailVersionSelector.kt`). De server laat `last_file_id` weg als die versie niet in de voorkeurstaal is
-  en een andere wel; een vastgezette keuze (pin) wint nog steeds.
+  en een andere wel; de app doet hetzelfde met een `lastFileId` uit andere bronnen (startscherm, Doorgaan met kijken)
+  via `keepsPreferredAudioLanguage`. Een vastgezette keuze (pin) wint nog steeds. Zonder versie in de voorkeurstaal kiest
+  de server het spoor in de originele taal, niet het standaardspoor (vaak een dub).
 - Plekken (gemarkeerd met `// DavyFlix:`): `PlayerOverlay` (telefoon, `onSelectAudio`) en `TvDutchAutoSubtitles`
   in `TvDutchAiSubtitles.kt` (TV, `selectAudioOption`).
 
