@@ -370,6 +370,11 @@ GER/DEU, DL, Multi met Duits) en vraagt het passende audiospoor. De app doet de 
   geen eigen ondertiteltaal, dan krijgt `DutchAutoSubtitlesEffect` de audiotaal als ondertiteltaal: bestaand
   spoor aan, anders zoeken en downloaden, en voor Nederlands het AI-vangnet. Zelfde regel als de webspeler
   (`davyflixAudioFallbackSubtitle.ts`).
+- Versiekeuze: de server markeert versies in de voorkeurstaal met `davyflix_audio_language_match`
+  (`FileVersion.davyflixAudioLanguageMatch`). Auto kiest eerst daaruit, ook als een andere versie een hogere resolutie
+  heeft (`preferAudioLanguageMatches` in `PlaybackVersionSelector.kt`, gebruikt door `selectPlaybackVersion` en
+  `autoFile` in `DetailVersionSelector.kt`). De server laat `last_file_id` weg als die versie niet in de voorkeurstaal is
+  en een andere wel; een vastgezette keuze (pin) wint nog steeds.
 - Plekken (gemarkeerd met `// DavyFlix:`): `PlayerOverlay` (telefoon, `onSelectAudio`) en `TvDutchAutoSubtitles`
   in `TvDutchAiSubtitles.kt` (TV, `selectAudioOption`).
 

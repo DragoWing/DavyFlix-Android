@@ -419,6 +419,8 @@ data class FileVersion(
     @SerialName("marker_segments") val markerSegments: List<MarkerSegment>? = null,
     /** The server publishes seek-bar previews for this file (`TrickplayV2Api`). */
     @SerialName("trickplay_available") val trickplayAvailable: Boolean = false,
+    // DavyFlix: the server marks versions in the profile's preferred audio language.
+    @SerialName("davyflix_audio_language_match") val davyflixAudioLanguageMatch: Boolean = false,
 )
 
 @Serializable

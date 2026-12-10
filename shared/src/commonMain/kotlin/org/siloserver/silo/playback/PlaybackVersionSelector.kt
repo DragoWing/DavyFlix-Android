@@ -5,15 +5,17 @@ import org.siloserver.silo.model.playback.PLAYBACK_QUALITY_AUTO
 import org.siloserver.silo.model.playback.videoQualityPreference
 
 fun selectPlaybackVersion(
-    versions: List<FileVersion>,
+    allVersions: List<FileVersion>,
     lastFileId: Int?,
     preferredQuality: String?,
 ): FileVersion {
-    require(versions.isNotEmpty()) { "versions must not be empty" }
+    require(allVersions.isNotEmpty()) { "versions must not be empty" }
 
     if (lastFileId != null) {
-        versions.firstOrNull { it.fileId == lastFileId }?.let { return it }
+        allVersions.firstOrNull { it.fileId == lastFileId }?.let { return it }
     }
+    // DavyFlix: Auto picks among the versions in the profile's audio language first.
+    val versions = allVersions.preferAudioLanguageMatches()
 
     val target = videoQualityPreference(preferredQuality) ?: PLAYBACK_QUALITY_AUTO
     if (target == PLAYBACK_QUALITY_AUTO) {
@@ -60,3 +62,10 @@ private fun List<FileVersion>.bestAvailable(): FileVersion {
 }
 
 private val RESOLUTION_HEIGHT_REGEX = Regex("""\b(\d{3,4})(?:p|i)?\b""")
+
+/**
+ * DavyFlix: the versions the server marked as carrying the profile's preferred
+ * audio language, or all versions when none is marked.
+ */
+fun List<FileVersion>.preferAudioLanguageMatches(): List<FileVersion> =
+    filter { it.davyflixAudioLanguageMatch }.ifEmpty { this }
