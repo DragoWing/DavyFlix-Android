@@ -37,13 +37,17 @@ fun selectDetailPlaybackVersion(
 ): FileVersion? {
     if (versions.isEmpty()) return null
     versions.firstOrNull { it.fileId == pinnedFileId }?.let { return it }
+    // DavyFlix: a last-played version outside the preferred audio language does not steer Auto.
+    val lastPlayedFileId = lastFileId?.takeIf { id ->
+        versions.firstOrNull { it.fileId == id }?.keepsPreferredAudioLanguage(versions) ?: true
+    }
     val cap = qualityCap(preferredQuality)
     val editions = playbackEditions(versions, variants)
     if (editions.isEmpty()) return autoFile(versions.firstParts(versions), cap)
     val edition = editionId?.let { id -> editions.firstOrNull { it.id == id } }
-        ?: lastPlayedEdition(editions, lastFileId, lastEditionKey)
+        ?: lastPlayedEdition(editions, lastPlayedFileId, lastEditionKey)
         ?: openingEdition(editions, cap)
-    val lastFile = versions.firstOrNull { it.fileId == lastFileId }
+    val lastFile = versions.firstOrNull { it.fileId == lastPlayedFileId }
     if (inProgress && lastFile != null && lastFile.fileId in edition.fileIds &&
         firstPlaybackPart(versions, lastFile).fileId != lastFile.fileId
     ) {

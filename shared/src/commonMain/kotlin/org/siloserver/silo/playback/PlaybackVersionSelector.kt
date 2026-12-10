@@ -12,7 +12,11 @@ fun selectPlaybackVersion(
     require(versions.isNotEmpty()) { "versions must not be empty" }
 
     if (lastFileId != null) {
-        versions.firstOrNull { it.fileId == lastFileId }?.let { return it }
+        // DavyFlix: a last-played version outside the preferred audio language
+        // loses to a version in that language.
+        versions.firstOrNull { it.fileId == lastFileId }
+            ?.takeIf { it.keepsPreferredAudioLanguage(versions) }
+            ?.let { return it }
     }
     // DavyFlix: Auto picks among the versions in the profile's audio language first.
     return selectAutoPlaybackVersion(versions.preferAudioLanguageMatches(), preferredQuality)
@@ -73,3 +77,10 @@ private val RESOLUTION_HEIGHT_REGEX = Regex("""\b(\d{3,4})(?:p|i)?\b""")
  */
 fun List<FileVersion>.preferAudioLanguageMatches(): List<FileVersion> =
     filter { it.davyflixAudioLanguageMatch }.ifEmpty { this }
+
+/**
+ * DavyFlix: whether this version may stay the default: it carries the
+ * preferred audio language, or no version does.
+ */
+fun FileVersion.keepsPreferredAudioLanguage(versions: List<FileVersion>): Boolean =
+    davyflixAudioLanguageMatch || versions.none { it.davyflixAudioLanguageMatch }

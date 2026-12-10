@@ -35,6 +35,9 @@ class DetailVersionSelectorTest {
         val german1080 = FileVersion(11, resolution = "1080p", davyflixAudioLanguageMatch = true)
         assertEquals(11, select(files = listOf(english4k, german1080)))
         assertEquals(11, selectPlaybackVersion(listOf(english4k, german1080), null, null).fileId)
+        // The last-played English release no longer wins over the German dub.
+        assertEquals(11, select(files = listOf(english4k, german1080), lastFileId = 10, inProgress = true))
+        assertEquals(11, selectPlaybackVersion(listOf(english4k, german1080), 10, null).fileId)
     }
 
     @Test
