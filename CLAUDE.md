@@ -32,7 +32,8 @@ zodat upstream-bestanden bijna ongewijzigd blijven en "Sync fork" zonder conflic
   `python3 davyflix/scripts/generate_branding.py` (vereist `pip install pillow` en `ffmpeg`).
   Het script vervangt het woord "Silo" door "DavyFlix" in elke string van de gegenereerde
   catalogus (`android-shared/src/androidMain/res/values*/strings_catalog.xml`), behalve
-  "Silo Diagnostics", "SiloCast" en strings over Roku (de Roku draait de officiële Silo-app).
+  "Silo Diagnostics", "SiloCast", strings over Roku (de Roku draait de officiële Silo-app) en de
+  boerderij-avatar "silo" (`profiles_farm_silo`, `KEEP_KEYS` in het script).
 - Opstartanimatie: `davyflix/kotlin/eu/dragowing/davyflix/DavyFlixStartupSplash.kt` tekent het
   DavyFlix-logo (`davyflix_splash_mark`) met een fade, schaal en één pulse in Compose. Het script
   overschrijft ook de Silo-video's `startup_splash.mp4` en `startup_splash_hd.mp4` en
@@ -373,12 +374,18 @@ GER/DEU, DL, Multi met Duits) en vraagt het passende audiospoor. De app doet de 
 - Versiekeuze: de server markeert versies in de voorkeurstaal met `davyflix_audio_language_match`
   (`FileVersion.davyflixAudioLanguageMatch`). Auto kiest eerst daaruit, ook als een andere versie een hogere resolutie
   heeft (`preferAudioLanguageMatches` in `PlaybackVersionSelector.kt`, gebruikt door `selectPlaybackVersion` en
-  `autoFile` in `DetailVersionSelector.kt`). De server laat `last_file_id` weg als die versie niet in de voorkeurstaal is
+  `autoFile` in `DetailVersionSelector.kt`); binnen die selectie volgt Auto de servervolgorde (upstream #1133). De server laat `last_file_id` weg als die versie niet in de voorkeurstaal is
   en een andere wel; de app doet hetzelfde met een `lastFileId` uit andere bronnen (startscherm, Doorgaan met kijken)
   via `keepsPreferredAudioLanguage`. Een vastgezette keuze (pin) wint nog steeds. Zonder versie in de voorkeurstaal kiest
   de server het spoor in de originele taal, niet het standaardspoor (vaak een dub).
 - Plekken (gemarkeerd met `// DavyFlix:`): `PlayerOverlay` (telefoon, `onSelectAudio`) en `TvDutchAutoSubtitles`
   in `TvDutchAiSubtitles.kt` (TV, `selectAudioOption`).
+
+## Snelle start van films en series
+
+`PlaybackBufferPolicy` (gedeeld, telefoon en TV) start direct play en remux na 0,5 s buffer, zoals upstream, en een
+transcode na 1 s (`TRANSCODE_START_MS`, upstream 1,5 s), zodat een Real-Debrid/AIOStreams-stream sneller beeld geeft.
+Gemarkeerd met `// DavyFlix:`; zet het na een sync terug als upstream het wijzigt.
 
 ## Ondertitels op het detailscherm
 
@@ -458,7 +465,8 @@ Daarvoor stuurt de speler sneller voortgang:
   van meer dan 5 s ten opzichte van gewoon doorspelen (seek) maken de reporter direct wakker
   (`davyflixNudgeOnChange`, na 300 ms rust één melding). Telefoon en TV delen deze code.
 - Appnaam: `X-Silo-Client` is "DavyFlix Android" of "DavyFlix Android TV" (`clientNameFor` in
-  `AndroidDeviceMetadataProvider`), met de versie in `X-Silo-Client-Version`. De workflow zet het kanaal op
+  `AndroidDeviceMetadataProvider`), met de versie in `X-Silo-Client-Version`. De User-Agent begint met
+  `DavyFlix-Android` of `DavyFlix-Android-TV` (`SiloUserAgent.install` in `SiloApplication`/`SiloTvApplication`). De workflow zet het kanaal op
   `release` voor een release en `dev` voor andere builds, dus "(sideload)" verschijnt niet meer.
 - Gemarkeerd met `// DavyFlix:`; zet het na een sync terug als upstream het verplaatst.
 

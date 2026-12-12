@@ -67,7 +67,8 @@ class PlaybackBufferPolicyTest {
     @Test
     fun `playback starts on a small cushion and recovers quickly after a stall`() {
         val policy = PlaybackBufferPolicy.forConditions(roomy)
-        assertEquals(1_000, policy.bufferForPlaybackMs) // DavyFlix: faster start
+        assertEquals(500, policy.bufferForPlaybackMs)
+        assertEquals(1_000, policy.transcodeBufferForPlaybackMs) // DavyFlix: faster transcode start
         assertEquals(5_000, policy.bufferForPlaybackAfterRebufferMs)
     }
 
@@ -85,6 +86,7 @@ class PlaybackBufferPolicyTest {
         listOf(roomy, lowRam, PlaybackBufferDeviceProfile.Unknown).forEach { profile ->
             val policy = PlaybackBufferPolicy.forConditions(profile)
             assertTrue(policy.bufferForPlaybackMs <= policy.minBufferMs, "start for $profile")
+            assertTrue(policy.transcodeBufferForPlaybackMs <= policy.minBufferMs, "transcode start for $profile")
             assertTrue(
                 policy.bufferForPlaybackAfterRebufferMs <= policy.minBufferMs,
                 "rebuffer for $profile",

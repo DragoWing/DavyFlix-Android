@@ -61,6 +61,7 @@
     <string name="settingsManifest_playback_auto_skip_intro_description">Salta automaticamente le intro quando DavyFlix riesce a rilevarle.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Salta automaticamente i riassunti “nelle puntate precedenti” quando DavyFlix riesce a rilevarli.</string>
     <string name="settingsManifest_playback_buffering_quality_mode_description">Cosa fa DavyFlix con la qualità Auto quando la riproduzione continua a fare buffering. DavyFlix chiede sempre prima di abbassare una qualità che hai scelto tu.</string>
+    <string name="settingsManifest_playback_connection_path_description">Anche con Solo connessione diretta, DavyFlix usa la connessione alla rete locale quando è disponibile.</string>
     <string name="settingsManifest_playback_intro_skip_mode_description">Cosa fa DavyFlix quando inizia una intro: la lascia, mostra un pulsante Salta intro oppure la salta e offre la possibilità di annullare.</string>
     <string name="settingsManifest_playback_max_bitrate_kbps_description">Limita la larghezza di banda che la riproduzione può usare. Senza limite, DavyFlix sceglie in base alla risoluzione selezionata.</string>
     <string name="settingsManifest_playback_preferred_quality_description">Scegli la qualità che DavyFlix deve preferire.</string>

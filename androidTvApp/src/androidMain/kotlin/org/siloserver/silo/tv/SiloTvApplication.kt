@@ -37,6 +37,13 @@ class SiloTvApplication : Application(), Configuration.Provider, SingletonImageL
         DiagnosticsStartup.installCrashCapture(this)
         // DavyFlix: lock the app to the server baked in at build time.
         eu.dragowing.davyflix.DavyFlixServer.install(BuildConfig.DEFAULT_SERVER_URL)
+        // Before any request: every HTTP client sends this as its User-Agent.
+        org.siloserver.silo.network.SiloUserAgent.install(
+            product = "DavyFlix-Android-TV", // DavyFlix: own product name
+            version = BuildConfig.VERSION_NAME,
+            build = org.siloserver.silo.common.network.normalizedClientBuildNumber(BuildConfig.BUILD_NUMBER),
+            channel = BuildConfig.RELEASE_CHANNEL,
+        )
         // Before any request: v2 problem details show in the app's language.
         org.siloserver.silo.common.i18n.ServerText.install(this)
         org.siloserver.silo.common.i18n.LocaleFormat.refresh(this)

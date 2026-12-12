@@ -61,6 +61,7 @@
     <string name="settingsManifest_playback_auto_skip_intro_description">Sla intro’s automatisch over wanneer DavyFlix ze kan detecteren.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Sla samenvattingen van “eerder in” automatisch over wanneer DavyFlix ze kan detecteren.</string>
     <string name="settingsManifest_playback_buffering_quality_mode_description">Wat DavyFlix met Auto doet als het afspelen blijft bufferen. DavyFlix vraagt het altijd eerst voordat een door jou gekozen kwaliteit omlaag gaat.</string>
+    <string name="settingsManifest_playback_connection_path_description">Ook met Alleen direct gebruikt DavyFlix de lokale netwerkverbinding als die beschikbaar is.</string>
     <string name="settingsManifest_playback_intro_skip_mode_description">Wat DavyFlix doet als een intro begint: niets, een knop Intro overslaan aanbieden, of de intro overslaan en ongedaan maken aanbieden.</string>
     <string name="settingsManifest_playback_max_bitrate_kbps_description">Beperk hoeveel bandbreedte het afspelen mag gebruiken. Zonder limiet kiest DavyFlix op basis van de gekozen resolutie.</string>
     <string name="settingsManifest_playback_preferred_quality_description">Kies de kwaliteit die DavyFlix moet verkiezen.</string>

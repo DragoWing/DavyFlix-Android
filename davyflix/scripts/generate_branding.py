@@ -45,6 +45,10 @@ SILO_WORD = re.compile(r"(?<![A-Za-z])Silo(?![A-Za-z])(?!\s+Diagnostics)")
 # the app the user has to open on the Roku.
 KEEP_KEY_WHEN_ENGLISH_CONTAINS = ("Roku",)
 
+# Strings where "silo" is the farm building, not the product (the farm avatar
+# set), keep the word in every language.
+KEEP_KEYS = {"profiles_farm_silo"}
+
 DENSITIES = {"mdpi": 1.0, "hdpi": 1.5, "xhdpi": 2.0, "xxhdpi": 3.0, "xxxhdpi": 4.0}
 
 
@@ -214,7 +218,7 @@ def string_overrides() -> None:
         element.get("name")
         for element in english
         if any(word in "".join(element.itertext()) for word in KEEP_KEY_WHEN_ENGLISH_CONTAINS)
-    }
+    } | KEEP_KEYS
 
     def overridable(element: ET.Element) -> bool:
         if element.tag not in ("string", "plurals", "string-array"):

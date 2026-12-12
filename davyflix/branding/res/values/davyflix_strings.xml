@@ -51,6 +51,7 @@
     <string name="settingsManifest_playback_auto_skip_intro_description">Jump past intros automatically when DavyFlix can detect them.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Skip \"previously on\" recaps automatically when DavyFlix can detect them.</string>
     <string name="settingsManifest_playback_buffering_quality_mode_description">What DavyFlix does on Auto when playback keeps buffering. DavyFlix always asks before lowering a quality you picked.</string>
+    <string name="settingsManifest_playback_connection_path_description">Direct only still uses the local network connection when one is available.</string>
     <string name="settingsManifest_playback_intro_skip_mode_description">What DavyFlix does when an intro starts: leave it alone, offer a Skip Intro button, or skip it and offer an undo.</string>
     <string name="settingsManifest_playback_max_bitrate_kbps_description">Cap how much bandwidth playback may use. No cap means DavyFlix picks for the chosen resolution.</string>
     <string name="settingsManifest_playback_preferred_quality_description">Pick the quality DavyFlix should prefer.</string>
