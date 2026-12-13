@@ -201,11 +201,6 @@ object TvPlaybackFormatting {
             }
             resolvedAudioCodec(version)?.let { add(it) }
         }
-        // DavyFlix: an AIOStreams row often only has its label; use what the stream card parsed from it.
-        if (tokens.isEmpty()) {
-            eu.dragowing.davyflix.streams.StreamCardFormatter.format(version).summary
-                .takeIf { it.isNotBlank() }?.let { return it }
-        }
         return if (tokens.isEmpty()) text.auto else tokens.joinToString(" · ")
     }
 

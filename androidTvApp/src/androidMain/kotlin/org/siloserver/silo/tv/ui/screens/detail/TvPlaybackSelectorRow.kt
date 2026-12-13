@@ -21,7 +21,6 @@ import org.siloserver.silo.model.catalog.FileVersion
 import org.siloserver.silo.tv.ui.components.TvAnchoredSelectorMenu
 import org.siloserver.silo.tv.ui.components.TvSelectorOption
 import org.siloserver.silo.tv.ui.components.TvSelectorTriggerStyle
-import eu.dragowing.davyflix.streams.StreamCardFormatter
 
 // ---------------------------------------------------------------------------
 // Inline playback-selection row — Compose-for-TV port of silo-apple's
@@ -99,8 +98,6 @@ internal fun TvPlaybackActionSelectors(
     onTriggerFocused: (FocusRequester) -> Unit = {},
     /** Reports whether the Edition trigger is shown. */
     onEditionsShown: (Boolean) -> Unit = {},
-    /** DavyFlix: the title's original language, so a stream card can mark a dub. */
-    originalLanguage: String? = null,
 ) {
     val text = rememberTvPlaybackText()
     val autoVersionDetail = stringResource(CommonR.string.detail_autoVersion)
@@ -132,8 +129,6 @@ internal fun TvPlaybackActionSelectors(
                     detail = TvPlaybackFormatting.versionDetailLabel(version, text),
                     selected = selectedVersionFileId == version.fileId,
                     onSelect = { onSelectVersion(version.fileId) },
-                    // DavyFlix: stream card with badges, languages, clean release name and scraper.
-                    streamCard = StreamCardFormatter.format(version, originalLanguage),
                 ),
             )
         }

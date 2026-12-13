@@ -73,9 +73,6 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import org.siloserver.silo.common.i18n.displayUppercase
-import eu.dragowing.davyflix.streams.StreamCardBody
-import eu.dragowing.davyflix.streams.StreamCardInfo
-import eu.dragowing.davyflix.theme.DavyFlixThemeState
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerType
 
@@ -104,8 +101,6 @@ data class TvSelectorOption(
     val selected: Boolean,
     val onSelect: () -> Unit,
     val enabled: Boolean = true,
-    /** DavyFlix: renders the row as a stream card (badges, languages, release, scraper). */
-    val streamCard: StreamCardInfo? = null,
 )
 
 /** Trigger chrome used by the selector without changing its anchored menu. */
@@ -348,18 +343,13 @@ internal fun TvAnchoredSelectorMenu(
                     runCatching { requester.requestFocus() }
                 }
             }
-            // DavyFlix: stream cards need a wider, taller panel so no badge is cut off.
-            val streamCards = options.any { it.streamCard != null }
             Column(
                 // focusGroup is load-bearing, not decoration: key modifiers only
                 // see events on nodes that sit in the focus hierarchy, so without
                 // it the handler below is never called and the d-pad falls
                 // straight through to Compose's own focus search.
                 modifier = Modifier
-                    .widthIn(
-                        min = if (streamCards) StreamMenuMinWidth else SelectorMenuMinWidth,
-                        max = if (streamCards) StreamMenuMaxWidth else SelectorMenuMaxWidth,
-                    )
+                    .widthIn(min = SelectorMenuMinWidth, max = SelectorMenuMaxWidth)
                     .tvSkylinePanelChrome(corner = 20.dp)
                     .padding(start = 10.dp, end = 10.dp, top = 14.dp, bottom = 10.dp)
                     .focusGroup()
@@ -394,7 +384,7 @@ internal fun TvAnchoredSelectorMenu(
                 Box {
                 Column(
                     modifier = Modifier
-                        .heightIn(max = if (streamCards) StreamMenuMaxListHeight else SelectorMenuMaxListHeight)
+                        .heightIn(max = SelectorMenuMaxListHeight)
                         .selectorMenuEdgeFade(
                             fadeTop = menuScrollState.canScrollBackward,
                             fadeBottom = menuScrollState.canScrollForward,
@@ -541,10 +531,6 @@ private val SelectorMenuMaxWidth = 400.dp
 
 /** Five two-line rows of options; anything longer scrolls within the panel. */
 private val SelectorMenuMaxListHeight = 270.dp
-// DavyFlix: stream-card menu (version picker) sizes.
-private val StreamMenuMinWidth = 520.dp
-private val StreamMenuMaxWidth = 620.dp
-private val StreamMenuMaxListHeight = 390.dp
 private val SelectorMenuScrollEdgeHeight = 26.dp
 
 /**
@@ -613,10 +599,6 @@ private fun SelectorMenuRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    option.streamCard?.let { card ->
-        StreamCardMenuRow(option, card, focused, interactionSource, onClick, modifier)
-        return
-    }
     val visual = tvSelectorRowVisualState(focused, option.selected, option.enabled)
     val shape = RoundedCornerShape(10.dp)
     Row(
@@ -660,77 +642,6 @@ private fun SelectorMenuRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 2.dp),
-                )
-            }
-        }
-    }
-}
-
-/**
- * DavyFlix: a version row as a stream card. Focus draws a theme-coloured ring with a soft
- * accent fill (no inverted white capsule, so the coloured badges stay readable); the current
- * choice keeps a faint fill and an accent check.
- */
-@Composable
-private fun StreamCardMenuRow(
-    option: TvSelectorOption,
-    card: StreamCardInfo,
-    focused: Boolean,
-    interactionSource: MutableInteractionSource,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val accent = DavyFlixThemeState.palette.accent
-    val shape = RoundedCornerShape(12.dp)
-    val fill = when {
-        focused -> accent.copy(alpha = 0.20f)
-        option.selected -> SiloOnSurface.copy(alpha = 0.075f)
-        else -> Color.Transparent
-    }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp)
-            .clip(shape)
-            .background(fill)
-            .border(
-                width = if (focused) 2.5.dp else 1.dp,
-                color = if (focused) accent else SiloOnSurface.copy(alpha = if (option.selected) 0.22f else 0.06f),
-                shape = shape,
-            )
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                enabled = option.enabled,
-                onClick = onClick,
-            )
-            .semantics {
-                this.selected = option.selected
-                contentDescription = listOfNotNull(
-                    card.title ?: option.title,
-                    card.badges.joinToString(", ") { it.text }.takeIf { it.isNotBlank() },
-                    card.languages.joinToString(", ") { it.label }.takeIf { it.isNotBlank() },
-                    card.addon,
-                ).joinToString(". ")
-            }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        StreamCardBody(
-            info = card,
-            fallbackTitle = option.title,
-            selected = option.selected,
-            content = if (option.enabled) SiloOnSurface else SiloOnSurface.copy(alpha = 0.38f),
-            tv = true,
-            modifier = Modifier.weight(1f),
-        )
-        Box(modifier = Modifier.width(30.dp), contentAlignment = Alignment.CenterEnd) {
-            if (option.selected) {
-                Icon(
-                    imageVector = Icons.Rounded.Check,
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.size(22.dp),
                 )
             }
         }

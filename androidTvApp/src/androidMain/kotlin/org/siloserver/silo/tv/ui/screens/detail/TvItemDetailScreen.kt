@@ -2228,7 +2228,6 @@ private fun HeroActionRow(
                 }
 
                 TvPlaybackActionSelectors(
-                    originalLanguage = detail.originalLanguage, // DavyFlix: "Dub" on the stream cards
                     versions = selectorVersions,
                     playbackVariants = if (isSeriesOrSeason) nextUpDetail?.playbackVariants.orEmpty() else detail.playbackVariants,
                     currentVersion = selectedVersion,
