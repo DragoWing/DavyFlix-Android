@@ -43,7 +43,29 @@ data class StreamLanguage(val code: String, val flag: String?, val name: String,
 
 object StreamCardFormatter {
 
+    private const val CACHE_SIZE = 512
+
+    /** Cards by (version, original language). Pickers re-read the same versions on every recomposition. */
+    private val cache = object : LinkedHashMap<Pair<FileVersion, String?>, StreamCardInfo>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<FileVersion, String?>, StreamCardInfo>?) =
+            size > CACHE_SIZE
+    }
+
+    private val EMPTY = StreamCardInfo(title = null, addon = null, service = null, badges = emptyList(), languages = emptyList())
+
+    /**
+     * The card for [version]. Cached, and never throws: a label the parser cannot read gives an
+     * empty card, and the picker falls back to its plain title.
+     */
     fun format(version: FileVersion, originalLanguage: String? = null): StreamCardInfo {
+        val key = version to originalLanguage
+        synchronized(cache) { cache[key] }?.let { return it }
+        val info = runCatching { compute(version, originalLanguage) }.getOrDefault(EMPTY)
+        synchronized(cache) { cache[key] = info }
+        return info
+    }
+
+    private fun compute(version: FileVersion, originalLanguage: String?): StreamCardInfo {
         val providerText = providerText(version)
         val lines = providerText?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
         val nameLine = lines.firstOrNull().orEmpty()
@@ -121,14 +143,14 @@ object StreamCardFormatter {
     fun cleanTitle(raw: String): String {
         var text = stripLeadingSymbols(raw.trim())
         text = VIDEO_EXTENSION.replace(text, "")
-        text = Regex("(?i)^(\\[\\s*)?(www\\.)?[a-z0-9-]+\\.(com|org|net|to|me|cc|io|xyz)(\\s*])?\\s*[-–]?\\s*").replace(text, "")
+        text = RX0.replace(text, "")
         // Dots and underscores between words become spaces; keep 5.1, 7.1, H.264 and the like.
-        text = Regex("(?<!\\d)([1-9])\\.([0-9])(?!\\d)").replace(text, "$1\u0000$2")
-        text = Regex("(?i)\\b(h)\\.(26[45])").replace(text, "$1\u0000$2")
+        text = RX1.replace(text, "$1\u0000$2")
+        text = RX2.replace(text, "$1\u0000$2")
         text = text.replace('.', ' ').replace('\u0000', '.')
         text = text.replace('_', ' ')
         text = text.filter { it.isLetterOrDigit() || it.isWhitespace() || it in ".-+()[]&',!:" }
-        return text.replace(Regex("\\s+"), " ").trim(' ', '-', '.')
+        return text.replace(RX3, " ").trim(' ', '-', '.')
     }
 
     // --- Quality -------------------------------------------------------------
@@ -137,11 +159,11 @@ object StreamCardFormatter {
         val structured = version.resolution?.lowercase()?.trim().orEmpty() +
             " " + version.videoTracks?.firstOrNull()?.resolution?.lowercase().orEmpty()
         fun pick(value: String): String? = when {
-            Regex("2160|\\b4k\\b|\\buhd\\b").containsMatchIn(value) -> "4K"
+            RX4.containsMatchIn(value) -> "4K"
             "1440" in value -> "1440p"
             "1080" in value -> "1080p"
             "720" in value -> "720p"
-            Regex("576|480|\\bsd\\b").containsMatchIn(value) -> "SD"
+            RX5.containsMatchIn(value) -> "SD"
             else -> null
         }
         pick(structured)?.let { return it }
@@ -156,13 +178,13 @@ object StreamCardFormatter {
     private fun source(text: String): String? {
         val t = text.lowercase()
         return when {
-            Regex("\\bremux\\b").containsMatchIn(t) -> "REMUX"
-            Regex("blu-?ray|\\bbdrip\\b|\\bbrrip\\b|\\bbd\\b").containsMatchIn(t) -> "BluRay"
-            Regex("web-?dl|\\bweb\\b(?!-?rip)").containsMatchIn(t) -> "WEB-DL"
-            Regex("web-?rip").containsMatchIn(t) -> "WEBRip"
-            Regex("\\bhdtv\\b").containsMatchIn(t) -> "HDTV"
-            Regex("\\bdvd(rip)?\\b").containsMatchIn(t) -> "DVD"
-            Regex("\\b(cam|hdcam|camrip|telesync|hdts)\\b").containsMatchIn(t) -> "CAM"
+            RX6.containsMatchIn(t) -> "REMUX"
+            RX7.containsMatchIn(t) -> "BluRay"
+            RX8.containsMatchIn(t) -> "WEB-DL"
+            RX9.containsMatchIn(t) -> "WEBRip"
+            RX10.containsMatchIn(t) -> "HDTV"
+            RX11.containsMatchIn(t) -> "DVD"
+            RX12.containsMatchIn(t) -> "CAM"
             else -> null
         }
     }
@@ -172,11 +194,11 @@ object StreamCardFormatter {
         val dvTrack = version.videoTracks.orEmpty().any { !it.dolbyVision.isNullOrBlank() || it.dolbyVisionProfile != null }
         val t = text.lowercase()
         val dv = dvTrack || "dolby vision" in formats || "dovi" in formats ||
-            Regex("\\b(dv|dovi)\\b|dolby ?vision").containsMatchIn(t)
-        val hdr10Plus = "hdr10+" in formats || "hdr10plus" in formats || Regex("hdr10(\\+|plus)").containsMatchIn(t)
-        val hdr10 = "hdr10" in formats || Regex("\\bhdr10\\b(?!\\+|plus)").containsMatchIn(t)
-        val hlg = "hlg" in formats || Regex("\\bhlg\\b").containsMatchIn(t)
-        val hdrAny = version.hdr || formats.isNotBlank() || Regex("\\bhdr\\b").containsMatchIn(t)
+            RX13.containsMatchIn(t)
+        val hdr10Plus = "hdr10+" in formats || "hdr10plus" in formats || RX14.containsMatchIn(t)
+        val hdr10 = "hdr10" in formats || RX15.containsMatchIn(t)
+        val hlg = "hlg" in formats || RX16.containsMatchIn(t)
+        val hdrAny = version.hdr || formats.isNotBlank() || RX17.containsMatchIn(t)
         return buildList {
             if (dv) add("Dolby Vision")
             when {
@@ -190,11 +212,11 @@ object StreamCardFormatter {
 
     private fun videoCodec(version: FileVersion, text: String): String? {
         fun pick(value: String): String? = when {
-            Regex("hevc|h\\.?265|x265").containsMatchIn(value) -> "HEVC"
-            Regex("\\bav1\\b").containsMatchIn(value) -> "AV1"
-            Regex("\\bavc\\b|h\\.?264|x264").containsMatchIn(value) -> "H.264"
-            Regex("vp9").containsMatchIn(value) -> "VP9"
-            Regex("xvid|divx").containsMatchIn(value) -> "XviD"
+            RX18.containsMatchIn(value) -> "HEVC"
+            RX19.containsMatchIn(value) -> "AV1"
+            RX20.containsMatchIn(value) -> "H.264"
+            RX21.containsMatchIn(value) -> "VP9"
+            RX22.containsMatchIn(value) -> "XviD"
             else -> null
         }
         return pick((version.codecVideo ?: version.videoTracks?.firstOrNull()?.codec).orEmpty().lowercase())
@@ -206,25 +228,25 @@ object StreamCardFormatter {
         val trackCodecs = (listOfNotNull(version.codecAudio) + version.audioTracks.orEmpty().mapNotNull { it.codec })
             .joinToString(" ").lowercase()
         fun pick(value: String): String? = when {
-            Regex("truehd|true-hd").containsMatchIn(value) -> "TrueHD"
-            Regex("dts[- ]?x\\b|dts:x").containsMatchIn(value) -> "DTS:X"
-            Regex("dts[- ]?hd[- ]?ma|dts-?ma").containsMatchIn(value) -> "DTS-HD MA"
-            Regex("dts[- ]?hd").containsMatchIn(value) -> "DTS-HD"
-            Regex("\\bdts\\b").containsMatchIn(value) -> "DTS"
-            Regex("e-?ac-?3|ddp|dd\\+|\\bec-3\\b|dolby digital plus").containsMatchIn(value) -> "EAC3"
-            Regex("\\bac-?3\\b|\\bdd\\b|dd5|dolby digital").containsMatchIn(value) -> "AC3"
-            Regex("\\bflac\\b").containsMatchIn(value) -> "FLAC"
-            Regex("\\bopus\\b").containsMatchIn(value) -> "Opus"
-            Regex("\\baac\\b").containsMatchIn(value) -> "AAC"
-            Regex("\\bpcm\\b|\\blpcm\\b").containsMatchIn(value) -> "PCM"
-            Regex("\\bmp3\\b").containsMatchIn(value) -> "MP3"
+            RX23.containsMatchIn(value) -> "TrueHD"
+            RX24.containsMatchIn(value) -> "DTS:X"
+            RX25.containsMatchIn(value) -> "DTS-HD MA"
+            RX26.containsMatchIn(value) -> "DTS-HD"
+            RX27.containsMatchIn(value) -> "DTS"
+            RX28.containsMatchIn(value) -> "EAC3"
+            RX29.containsMatchIn(value) -> "AC3"
+            RX30.containsMatchIn(value) -> "FLAC"
+            RX31.containsMatchIn(value) -> "Opus"
+            RX32.containsMatchIn(value) -> "AAC"
+            RX33.containsMatchIn(value) -> "PCM"
+            RX34.containsMatchIn(value) -> "MP3"
             else -> null
         }
         val codec = pick(t) ?: pick(trackCodecs)
         val defaultTrack = version.audioTracks?.firstOrNull { it.isDefault } ?: version.audioTracks?.firstOrNull()
         val channels = defaultTrack?.channels?.let { ch ->
             when (ch) { 8 -> "7.1"; 6 -> "5.1"; 2 -> "2.0"; 1 -> "1.0"; else -> null }
-        } ?: Regex("(?<![\\d.])([1-9]\\.[01])(?!\\d)").findAll(t.replace(Regex("[hx]\\.26[45]"), ""))
+        } ?: RX35.findAll(t.replace(RX36, ""))
             .map { it.groupValues[1] }.firstOrNull { it in setOf("7.1", "5.1", "2.0", "6.1") }
         val atmos = "atmos" in t || "atmos" in trackCodecs ||
             version.audioTracks.orEmpty().any { it.title?.contains("atmos", ignoreCase = true) == true }
@@ -261,15 +283,20 @@ object StreamCardFormatter {
 
     // --- Provider facts --------------------------------------------------------
 
-    private val SERVICES = linkedMapOf(
-        "real-?debrid|realdebrid|\\brd\\b" to "RD",
-        "all-?debrid|alldebrid|\\bad\\b" to "AD",
-        "premiumize|\\bpm\\b" to "PM",
-        "torbox|\\btb\\b" to "TB",
-        "debrid-?link|\\[dl[+⚡\\]]" to "DL",
-        "easydebrid" to "ED",
-        "offcloud" to "OC",
-        "pikpak|\\bpkp\\b" to "PikPak",
+    private val SERVICES = linkedMapOf<Regex, String>(
+        Regex("real-?debrid|realdebrid|\\brd\\b") to "RD",
+        Regex("all-?debrid|alldebrid|\\bad\\b") to "AD",
+        Regex("premiumize|\\bpm\\b") to "PM",
+        Regex("torbox|\\btb\\b") to "TB",
+        Regex("debrid-?link|\\[dl[+⚡\\]]") to "DL",
+        Regex("easydebrid") to "ED",
+        Regex("offcloud") to "OC",
+        Regex("pikpak|\\bpkp\\b") to "PikPak",
+    )
+
+    private val SERVICE_NAMES = listOf(
+        Regex("real-?debrid|realdebrid") to "RD", Regex("all-?debrid|alldebrid") to "AD", Regex("premiumize") to "PM",
+        Regex("torbox") to "TB", Regex("debrid-?link") to "DL", Regex("easydebrid") to "ED", Regex("offcloud") to "OC",
     )
 
     private val SHORT_CODES = mapOf(
@@ -279,16 +306,13 @@ object StreamCardFormatter {
     /** Service code from the stream name line (AIOStreams puts "[RD⚡]" or "RD+" there). */
     private fun debridService(nameLine: String, text: String): String? {
         val name = nameLine.lowercase()
-        SERVICES.forEach { (pattern, code) -> if (Regex(pattern).containsMatchIn(name)) return code }
+        SERVICES.forEach { (pattern, code) -> if (pattern.containsMatchIn(name)) return code }
         // Full service names and bracketed or "+" codes ("[RD+]", "TB⚡") anywhere in the label.
         val all = text.lowercase()
-        Regex("(?:\\[|\\b)(rd|ad|pm|tb|dl|ed|oc|pkp)(?:\\+|⚡|\\s*download|])").find(all)?.let { match ->
+        RX37.find(all)?.let { match ->
             return SHORT_CODES[match.groupValues[1]]
         }
-        listOf(
-            "real-?debrid|realdebrid" to "RD", "all-?debrid|alldebrid" to "AD", "premiumize" to "PM",
-            "torbox" to "TB", "debrid-?link" to "DL", "easydebrid" to "ED", "offcloud" to "OC",
-        ).forEach { (pattern, code) -> if (Regex(pattern).containsMatchIn(all)) return code }
+        SERVICE_NAMES.forEach { (pattern, code) -> if (pattern.containsMatchIn(all)) return code }
         return null
     }
 
@@ -297,11 +321,11 @@ object StreamCardFormatter {
         if (text == null) return null
         val name = nameLine.lowercase()
         val all = text.lowercase()
-        if ("⏳" in text || Regex("uncached|not cached|niet gecachet|\\bdownload\\]|\\w+ download\\b").containsMatchIn(name) ||
+        if ("⏳" in text || RX38.containsMatchIn(name) ||
             "uncached" in all
         ) return false
-        if ("⚡" in text || Regex("\\b(rd|ad|pm|tb|dl|ed|oc|pkp)\\+").containsMatchIn(all) ||
-            Regex("\\binstant\\b|\\bcached\\b").containsMatchIn(all)
+        if ("⚡" in text || RX39.containsMatchIn(all) ||
+            RX40.containsMatchIn(all)
         ) return true
         return null
     }
@@ -314,15 +338,19 @@ object StreamCardFormatter {
         "Meteor", "Cinemeta", "Webstreamr", "SeaDex", "AnimeTosho", "Torrents DB", "TorrentsDB",
     )
 
+    private val ADDON_PATTERNS: List<Pair<String, Regex>> by lazy {
+        ADDONS.map { name ->
+            name to Regex("(?i)(?<![\\p{L}\\p{N}])" + Regex.escape(name) + "(?![\\p{L}\\p{N}])")
+        }
+    }
+
     /** "🔍 Torrentio" line of the AIOStreams formatter, else a known addon name in the label. */
     private fun addon(lines: List<String>, text: String): String? {
         lines.firstOrNull { it.contains("🔍") }?.let { line ->
             line.substringAfter("🔍").trim().split('|', '·', '•').firstOrNull()?.let(::stripLeadingSymbols)
                 ?.trim()?.takeIf { it.isNotEmpty() && it.length <= 40 }?.let { return it }
         }
-        return ADDONS.firstOrNull { name ->
-            Regex("(?i)(?<![\\p{L}\\p{N}])${Regex.escape(name)}(?![\\p{L}\\p{N}])").containsMatchIn(text)
-        }
+        return ADDON_PATTERNS.firstOrNull { (_, pattern) -> pattern.containsMatchIn(text) }?.first
     }
 
     // --- Languages --------------------------------------------------------------
@@ -436,7 +464,7 @@ object StreamCardFormatter {
 
     private fun wordLanguages(text: String): List<String> {
         val result = mutableListOf<String>()
-        Regex("[\\p{L}][\\p{L}-]*").findAll(text).forEach { match ->
+        RX41.findAll(text).forEach { match ->
             val word = match.value
             LANGUAGE_WORDS[word.lowercase(Locale.ROOT)]?.let { result.add(it); return@forEach }
             if (word in SCENE_CODES) normalizeLanguage(word)?.let(result::add)
@@ -479,3 +507,48 @@ object StreamCardFormatter {
         return result
     }
 }
+
+
+// Compiled once: format() runs for every version on every picker, so no Regex is built per call.
+private val RX0 = Regex("(?i)^(\\[\\s*)?(www\\.)?[a-z0-9\\-]+\\.(com|org|net|to|me|cc|io|xyz)(\\s*\\])?\\s*[\\-–]?\\s*")
+private val RX1 = Regex("(?<!\\d)([1-9])\\.([0-9])(?!\\d)")
+private val RX2 = Regex("(?i)\\b(h)\\.(26[45])")
+private val RX3 = Regex("\\s+")
+private val RX4 = Regex("2160|\\b4k\\b|\\buhd\\b")
+private val RX5 = Regex("576|480|\\bsd\\b")
+private val RX6 = Regex("\\bremux\\b")
+private val RX7 = Regex("blu-?ray|\\bbdrip\\b|\\bbrrip\\b|\\bbd\\b")
+private val RX8 = Regex("web-?dl|\\bweb\\b(?!-?rip)")
+private val RX9 = Regex("web-?rip")
+private val RX10 = Regex("\\bhdtv\\b")
+private val RX11 = Regex("\\bdvd(rip)?\\b")
+private val RX12 = Regex("\\b(cam|hdcam|camrip|telesync|hdts)\\b")
+private val RX13 = Regex("\\b(dv|dovi)\\b|dolby ?vision")
+private val RX14 = Regex("hdr10(\\+|plus)")
+private val RX15 = Regex("\\bhdr10\\b(?!\\+|plus)")
+private val RX16 = Regex("\\bhlg\\b")
+private val RX17 = Regex("\\bhdr\\b")
+private val RX18 = Regex("hevc|h\\.?265|x265")
+private val RX19 = Regex("\\bav1\\b")
+private val RX20 = Regex("\\bavc\\b|h\\.?264|x264")
+private val RX21 = Regex("vp9")
+private val RX22 = Regex("xvid|divx")
+private val RX23 = Regex("truehd|true-hd")
+private val RX24 = Regex("dts[\\- ]?x\\b|dts:x")
+private val RX25 = Regex("dts[\\- ]?hd[\\- ]?ma|dts-?ma")
+private val RX26 = Regex("dts[\\- ]?hd")
+private val RX27 = Regex("\\bdts\\b")
+private val RX28 = Regex("e-?ac-?3|ddp|dd\\+|\\bec-3\\b|dolby digital plus")
+private val RX29 = Regex("\\bac-?3\\b|\\bdd\\b|dd5|dolby digital")
+private val RX30 = Regex("\\bflac\\b")
+private val RX31 = Regex("\\bopus\\b")
+private val RX32 = Regex("\\baac\\b")
+private val RX33 = Regex("\\bpcm\\b|\\blpcm\\b")
+private val RX34 = Regex("\\bmp3\\b")
+private val RX35 = Regex("(?<![\\d.])([1-9]\\.[01])(?!\\d)")
+private val RX36 = Regex("[hx]\\.26[45]")
+private val RX37 = Regex("(?:\\[|\\b)(rd|ad|pm|tb|dl|ed|oc|pkp)(?:\\+|⚡|\\s*download|\\])")
+private val RX38 = Regex("uncached|not cached|niet gecachet|\\bdownload\\]|\\w+ download\\b")
+private val RX39 = Regex("\\b(rd|ad|pm|tb|dl|ed|oc|pkp)\\+")
+private val RX40 = Regex("\\binstant\\b|\\bcached\\b")
+private val RX41 = Regex("[\\p{L}][\\p{L}\\-]*")
