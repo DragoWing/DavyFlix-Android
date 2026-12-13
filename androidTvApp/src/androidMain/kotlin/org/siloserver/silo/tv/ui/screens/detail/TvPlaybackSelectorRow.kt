@@ -8,7 +8,6 @@ import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -114,10 +113,6 @@ internal fun TvPlaybackActionSelectors(
     val currentEdition = editions.firstOrNull { currentVersion?.fileId in it.fileIds }
         ?: editions.firstOrNull()
     val scopedVersions = if (showEditions) currentEdition?.versions.orEmpty() else versions
-    // DavyFlix: parse the stream cards once per version list, not on every recomposition.
-    val streamCards = remember(scopedVersions, originalLanguage) {
-        scopedVersions.associate { it.fileId to StreamCardFormatter.format(it, originalLanguage) }
-    }
     val versionOptions = buildList {
         // Auto picks within the current edition, so it is always offered.
         add(
@@ -138,7 +133,7 @@ internal fun TvPlaybackActionSelectors(
                     selected = selectedVersionFileId == version.fileId,
                     onSelect = { onSelectVersion(version.fileId) },
                     // DavyFlix: stream card with badges, languages, clean release name and scraper.
-                    streamCard = streamCards[version.fileId],
+                    streamCard = StreamCardFormatter.format(version, originalLanguage),
                 ),
             )
         }

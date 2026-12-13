@@ -319,7 +319,7 @@ fun VersionPickerSheet(
         itemsIndexed(versions) { index, version ->
             // DavyFlix: one stream card per version (badges, languages, clean name, scraper).
             StreamPickerItem(
-                info = remember(version, originalLanguage) { StreamCardFormatter.format(version, originalLanguage) },
+                info = StreamCardFormatter.format(version, originalLanguage),
                 fallbackTitle = formatVersionTitle(resources, version),
                 isSelected = index == selectedIndex,
                 onClick = { onSelect(index) },

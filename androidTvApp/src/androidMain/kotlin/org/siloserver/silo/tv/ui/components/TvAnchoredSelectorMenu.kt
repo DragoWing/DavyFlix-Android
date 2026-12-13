@@ -356,11 +356,9 @@ internal fun TvAnchoredSelectorMenu(
                 // it the handler below is never called and the d-pad falls
                 // straight through to Compose's own focus search.
                 modifier = Modifier
-                    // DavyFlix: a fixed width for stream cards, so the popup never asks the
-                    // wrapping badge rows of every card for their intrinsic width.
-                    .then(
-                        if (streamCards) Modifier.width(StreamMenuWidth)
-                        else Modifier.widthIn(min = SelectorMenuMinWidth, max = SelectorMenuMaxWidth),
+                    .widthIn(
+                        min = if (streamCards) StreamMenuMinWidth else SelectorMenuMinWidth,
+                        max = if (streamCards) StreamMenuMaxWidth else SelectorMenuMaxWidth,
                     )
                     .tvSkylinePanelChrome(corner = 20.dp)
                     .padding(start = 10.dp, end = 10.dp, top = 14.dp, bottom = 10.dp)
@@ -544,7 +542,8 @@ private val SelectorMenuMaxWidth = 400.dp
 /** Five two-line rows of options; anything longer scrolls within the panel. */
 private val SelectorMenuMaxListHeight = 270.dp
 // DavyFlix: stream-card menu (version picker) sizes.
-private val StreamMenuWidth = 580.dp
+private val StreamMenuMinWidth = 520.dp
+private val StreamMenuMaxWidth = 620.dp
 private val StreamMenuMaxListHeight = 390.dp
 private val SelectorMenuScrollEdgeHeight = 26.dp
 
