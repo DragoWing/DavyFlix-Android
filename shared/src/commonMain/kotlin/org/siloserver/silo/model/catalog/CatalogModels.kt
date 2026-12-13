@@ -421,6 +421,8 @@ data class FileVersion(
     @SerialName("trickplay_available") val trickplayAvailable: Boolean = false,
     // DavyFlix: the server marks versions in the profile's preferred audio language.
     @SerialName("davyflix_audio_language_match") val davyflixAudioLanguageMatch: Boolean = false,
+    // DavyFlix: clean release name (virtual rows: the provider's release identity) for the stream cards.
+    @SerialName("release_name") val releaseName: String? = null,
 )
 
 @Serializable

@@ -76,6 +76,10 @@ import org.siloserver.silo.player.trackLanguageEnglishName
 import org.siloserver.silo.playback.autoVersion
 import org.siloserver.silo.playback.hasResumePoint
 import org.siloserver.silo.playback.selectDetailPlaybackVersion
+import eu.dragowing.davyflix.streams.StreamCardBody
+import eu.dragowing.davyflix.streams.StreamCardFormatter
+import eu.dragowing.davyflix.streams.StreamCardInfo
+import eu.dragowing.davyflix.theme.DavyFlixThemeState
 
 /**
  * One iOS-style row inside [PlaybackSelectorCard]. Icon + group label lead,
@@ -269,6 +273,7 @@ fun EditionVersionSelectorRows(
     if (showVersionPicker) {
         VersionPickerSheet(
             versions = versions,
+            originalLanguage = detail.originalLanguage, // DavyFlix: "Dub" on the stream cards
             selectedIndex = versions.indexOfFirst { it.fileId == selectedVersion?.fileId }
                 .takeIf { it >= 0 && !isAutoVersion },
             onSelect = { index ->
@@ -294,6 +299,7 @@ fun VersionPickerSheet(
     selectedIndex: Int?,
     onSelect: (Int?) -> Unit,
     onDismiss: () -> Unit,
+    originalLanguage: String? = null,
 ) {
     val resources = localizedResources()
     PickerSheetScaffold(title = stringResource(CommonR.string.detail_picker_selectVersion), onDismiss = onDismiss) {
@@ -311,10 +317,10 @@ fun VersionPickerSheet(
         }
 
         itemsIndexed(versions) { index, version ->
-            PickerItem(
-                title = formatVersionTitle(resources, version),
-                subtitle = formatVersionSubtitle(resources, version),
-                badges = buildVersionBadges(version),
+            // DavyFlix: one stream card per version (badges, languages, clean name, scraper).
+            StreamPickerItem(
+                info = StreamCardFormatter.format(version, originalLanguage),
+                fallbackTitle = formatVersionTitle(resources, version),
                 isSelected = index == selectedIndex,
                 onClick = { onSelect(index) },
             )
@@ -560,6 +566,48 @@ private fun PickerItem(
     }
 }
 
+/** DavyFlix: a version row as a stream card; the selected one gets a theme-coloured edge. */
+@Composable
+private fun StreamPickerItem(
+    info: StreamCardInfo,
+    fallbackTitle: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    val accent = DavyFlixThemeState.palette.accent
+    val shape = RoundedCornerShape(10.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 5.dp)
+            .clip(shape)
+            .background(if (isSelected) accent.copy(alpha = 0.12f) else Color.Transparent)
+            .border(if (isSelected) 1.5.dp else 0.dp, if (isSelected) accent else Color.Transparent, shape)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        StreamCardBody(
+            info = info,
+            fallbackTitle = fallbackTitle,
+            selected = isSelected,
+            content = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+            if (isSelected) {
+                Icon(
+                    imageVector = Icons.Outlined.Check,
+                    contentDescription = stringResource(CommonR.string.detail_picker_selected),
+                    tint = accent,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun BadgePill(text: String) {
     Text(
@@ -709,6 +757,8 @@ fun formatVersionMenuLabel(resources: Resources, version: FileVersion): String {
     formatHdrLabel(version)?.let { parts.add(it) }
     formatVideoCodecLabel(version.codecVideo)?.let { parts.add(it) }
     formatPrimaryAudioSummary(resources, version)?.let { parts.add(it) }
+    // DavyFlix: an AIOStreams row often only has its label; use what the stream card parsed from it.
+    if (parts.isEmpty()) StreamCardFormatter.format(version).summary.takeIf { it.isNotBlank() }?.let(parts::add)
     return parts.joinToString(" · ").ifBlank { resources.getString(CommonR.string.detail_defaultVersion) }
 }
 

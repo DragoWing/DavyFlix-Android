@@ -248,6 +248,8 @@ internal data class FileVersionReadV2(
     @SerialName("presentation_part_total") val presentationPartTotal: Int? = null,
     // DavyFlix: the server marks versions in the profile's preferred audio language; Auto picks among them.
     @SerialName("davyflix_audio_language_match") val davyflixAudioLanguageMatch: Boolean = false,
+    // DavyFlix: clean release name for the stream cards.
+    @SerialName("release_name") val releaseName: String? = null,
 ) {
     fun toDomain() = FileVersion(
         fileId = checkedIntId(fileId),
@@ -274,6 +276,7 @@ internal data class FileVersionReadV2(
         presentationPartIndex = presentationPartIndex,
         presentationPartTotal = presentationPartTotal,
         davyflixAudioLanguageMatch = davyflixAudioLanguageMatch,
+        releaseName = releaseName,
     )
 }
 

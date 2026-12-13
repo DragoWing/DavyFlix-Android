@@ -1,16 +1,29 @@
 package org.siloserver.silo.android.ui.screens.player
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import eu.dragowing.davyflix.streams.StreamCardBody
+import eu.dragowing.davyflix.streams.StreamCardFormatter
+import eu.dragowing.davyflix.theme.DavyFlixThemeState
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.siloserver.silo.android.ui.util.formatBytes
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.model.catalog.FileVersion
-import org.siloserver.silo.model.catalog.editionLabel
 
 /**
  * Picks which file version of the title plays: resolution and HDR as the
@@ -33,23 +46,32 @@ fun VersionSelector(
         PlayerMenuScrollColumn {
             Spacer(Modifier.height(4.dp))
             versions.forEachIndexed { index, version ->
-                PlayerTrackRow(
-                    title = buildString {
-                        version.editionLabel?.let { append(it).append(" · ") }
-                        append(version.resolution ?: unknownResolution)
-                    },
-                    chips = listOfNotNull("HDR".takeIf { version.hdr }),
-                    detail = buildList {
-                        version.codecVideo?.uppercase()?.let(::add)
-                        version.codecAudio?.let { audioCodecDisplayName(it) }?.let(::add)
-                        if (version.fileSize > 0) add(formatBytes(version.fileSize))
-                    }.joinToString(" · ").ifBlank { null },
-                    selected = selectedIndex == index,
-                    onClick = {
-                        onSelect(index)
-                        controller.dismiss()
-                    },
-                )
+                // DavyFlix: the same stream card as the detail page's version sheet.
+                val info = remember(version) { StreamCardFormatter.format(version) }
+                val selected = selectedIndex == index
+                val accent = DavyFlixThemeState.palette.accent
+                val shape = RoundedCornerShape(12.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .background(if (selected) accent.copy(alpha = 0.14f) else Color.Transparent)
+                        .border(if (selected) 1.5.dp else 0.dp, if (selected) accent else Color.Transparent, shape)
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = {
+                            onSelect(index)
+                            controller.dismiss()
+                        })
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    StreamCardBody(
+                        info = info,
+                        fallbackTitle = version.resolution ?: unknownResolution,
+                        selected = selected,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
             }
             Spacer(Modifier.height(8.dp))
         }

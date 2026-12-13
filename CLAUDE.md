@@ -381,6 +381,25 @@ GER/DEU, DL, Multi met Duits) en vraagt het passende audiospoor. De app doet de 
 - Plekken (gemarkeerd met `// DavyFlix:`): `PlayerOverlay` (telefoon, `onSelectAudio`) en `TvDutchAutoSubtitles`
   in `TvDutchAiSubtitles.kt` (TV, `selectAudioOption`).
 
+## Streamkeuze als kaarten (AIOStreams)
+
+De versiekiezer toont elke stream als kaart, zoals een strakke AIOStreams-formatter: bovenaan badges (resolutie,
+bron zoals REMUX/WEB-DL, Dolby Vision/HDR10+/HDR, videocodec, Atmos en audiocodec met kanalen, grootte, groen
+"⚡ RD Instant"/"Cached" of oranje "⏳ … download"), daaronder de audiotalen ("🇬🇧 Engels", "🇩🇪 Duits Dub",
+"Multi / Dual Audio"), de schone releasenaam en de scraper ("🔍 Torrentio"). De volgorde blijft die van de server
+("Trust server order").
+
+- Parser: `davyflix/kotlin-shared/eu/dragowing/davyflix/streams/StreamCardInfo.kt` (`StreamCardFormatter`). Leest de
+  velden van de versie (`release_name`, resolutie, codecs, HDR, grootte, audiosporen) en voor `virtual://`-rijen het
+  label van de addon dat de server in `edition_raw` bewaart (naam + beschrijving). Talen van de ondertitelregel
+  ("💬 Dutch", "NL subs") tellen niet; woorden in de titel vóór jaar/resolutie ook niet. "Dub" alleen als de taal
+  afwijkt van de originele taal van de titel. Test: `StreamCardFormatterTest` in `android-shared`.
+- Kaart: `StreamCard.kt` (`StreamCardBody`, gedeeld). Telefoon: `VersionPickerSheet` in `MediaSelectors.kt` en
+  `VersionSelector` in de speler; TV: `TvSelectorOption.streamCard` in `TvAnchoredSelectorMenu` (breder paneel,
+  focusrand en check in de themakleur) vanuit `TvPlaybackSelectorRow`. Lege versielabels vallen terug op
+  `StreamCardInfo.summary`. `FileVersion.releaseName` is toegevoegd. Alle plekken zijn gemarkeerd met `// DavyFlix:`.
+- De web-UI toont het AIOStreams-label zelf al; daar verandert niets.
+
 ## Snelle start van films en series
 
 `PlaybackBufferPolicy` (gedeeld, telefoon en TV) start direct play en remux na 0,5 s buffer, zoals upstream, en een
