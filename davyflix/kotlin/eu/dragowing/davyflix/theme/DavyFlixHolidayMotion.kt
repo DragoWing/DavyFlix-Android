@@ -42,6 +42,14 @@ object DavyFlixHolidayMotionSettings {
     private const val PREFS = "davyflix_holiday_motion"
     private const val KEY_MODE = "mode"
     private const val KEY_AUTO_LIGHT = "auto_light"
+    private const val KEY_CHOICE_VERSION = "choice_version"
+
+    /**
+     * Bumped when the device default changes: a choice saved under an older version is
+     * dropped once, so a device that picked "Volledig" when that was still the (wrong)
+     * recommendation follows the new default. Picking again afterwards sticks.
+     */
+    private const val CHOICE_VERSION = 2
 
     /** The saved choice; null means the device default ([recommended]). */
     private var chosen by mutableStateOf<DavyFlixHolidayMotion?>(null)
@@ -138,6 +146,9 @@ object DavyFlixHolidayMotionSettings {
         if (loaded) return
         loaded = true
         val prefs = prefs(context)
+        if (prefs.getInt(KEY_CHOICE_VERSION, 1) < CHOICE_VERSION) {
+            prefs.edit().remove(KEY_MODE).putInt(KEY_CHOICE_VERSION, CHOICE_VERSION).apply()
+        }
         chosen = DavyFlixHolidayMotion.fromId(prefs.getString(KEY_MODE, null))
         autoLight = prefs.getBoolean(KEY_AUTO_LIGHT, false)
     }
