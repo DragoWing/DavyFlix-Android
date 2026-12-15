@@ -26,7 +26,18 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
@@ -41,9 +52,10 @@ import kotlinx.coroutines.delay
  * across over rising embers at Halloween (see [DavyFlixHoliday]).
  *
  * How much is drawn follows [DavyFlixHolidayMotionSettings] (per device):
- * - Full: the shapes above, at most 30 fps, also while navigating.
- * - Light (default on low-RAM boxes such as a KPN TV+ Box): 12 plain dots at
- *   20 fps without glow, frozen while the remote or touch is in use, while a
+ * - Full: the shapes above, at most 30 fps, also while navigating. A [HolidayJankMeter]
+ *   watches the frame times; if the screen stutters, the device switches to Light by itself.
+ * - Light (default on low-RAM boxes such as a KPN TV+ Box): 12 snowflakes from
+ *   one prebuilt bitmap (other holidays: plain dots) at 20 fps without glow, frozen while the remote or touch is in use, while a
  *   dialog, sheet or menu window has focus, so scrolling gets the GPU.
  * - Off: nothing; the holiday colours stay.
  *
@@ -75,6 +87,8 @@ fun DavyFlixHolidayEffects(tv: Boolean, modifier: Modifier = Modifier) {
     val inputPaused = light && DavyFlixHolidayEffectsGate.inputPaused
     val running = !light || (windowFocused && !inputPaused)
     val clock = remember { HolidayClock() }
+    val view = LocalView.current
+    val refreshRate = remember(view) { view.display?.refreshRate ?: 60f }
 
     if (light && inputPaused) {
         // Resume once the remote or finger has been still for a moment.
@@ -90,11 +104,13 @@ fun DavyFlixHolidayEffects(tv: Boolean, modifier: Modifier = Modifier) {
     LaunchedEffect(holiday, running, light) {
         if (!running) return@LaunchedEffect
         val frame = if (light) LIGHT_FRAME_NANOS else FRAME_NANOS
+        val meter = if (!light && DavyFlixHolidayMotionSettings.shouldMeasure(context)) HolidayJankMeter(refreshRate) else null
         val base = clock.seconds
         val start = withFrameNanos { it }
         var last = start
         while (true) {
             withFrameNanos { now ->
+                if (meter?.onFrame(now) == true) DavyFlixHolidayMotionSettings.reportStutter(context)
                 if (now - last >= frame) {
                     last = now
                     clock.seconds = base + (now - start) / 1_000_000_000f
@@ -102,10 +118,14 @@ fun DavyFlixHolidayEffects(tv: Boolean, modifier: Modifier = Modifier) {
             }
         }
     }
+    val density = LocalDensity.current
+    val flake = remember(light, holiday, density) {
+        if (light && holiday == DavyFlixHoliday.Christmas) lightFlake(density) else null
+    }
     Canvas(modifier.fillMaxSize().graphicsLayer()) {
         val t = clock.seconds
         if (light) {
-            particles.forEach { drawLight(holiday, it, t) }
+            particles.forEach { drawLight(holiday, it, t, flake) }
         } else {
             particles.forEach { draw(holiday, it, t) }
         }
@@ -205,7 +225,7 @@ private fun specs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
  * glitter falls, Halloween embers rise.
  */
 private fun lightSpecs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
-    DavyFlixHoliday.Christmas -> listOf(Spec(Kind.Snow, 1f, 1.6f..3f, 16f..28f))
+    DavyFlixHoliday.Christmas -> listOf(Spec(Kind.Snow, 1f, 4f..8f, 16f..28f))
     DavyFlixHoliday.NewYear -> listOf(Spec(Kind.Glitter, 1f, 1.2f..2.2f, 16f..28f))
     DavyFlixHoliday.Halloween -> listOf(Spec(Kind.Ember, 1f, 1.2f..2.4f, 16f..30f))
 }
@@ -299,8 +319,12 @@ private fun DrawScope.draw(holiday: DavyFlixHoliday, p: Particle, t: Float) {
     }
 }
 
-/** The light mode: one plain circle per particle, no glow, no paths. */
-private fun DrawScope.drawLight(holiday: DavyFlixHoliday, p: Particle, t: Float) {
+/**
+ * The light mode: no paths, no glow. Snowflakes are one prebuilt bitmap ([lightFlake]) copied
+ * at each flake's place without turning, the cheapest thing a GPU can draw; the other
+ * holidays draw one plain circle per particle.
+ */
+private fun DrawScope.drawLight(holiday: DavyFlixHoliday, p: Particle, t: Float, flake: ImageBitmap?) {
     val h = size.height
     val unit = p.sizeDp.dp.toPx()
     val progress = ((t / p.period) + p.phase) % 1f
@@ -308,7 +332,38 @@ private fun DrawScope.drawLight(holiday: DavyFlixHoliday, p: Particle, t: Float)
     val rising = p.kind == Kind.Ember
     val y = if (rising) h + unit * 2 - progress * h * 0.72f else -unit * 2 + progress * (h + unit * 4)
     val alpha = p.peak * edgeFade(progress, 0.08f)
-    drawCircle(holiday.effectColor.copy(alpha = alpha), unit, Offset(x, y))
+    if (p.kind == Kind.Snow && flake != null) {
+        val side = (unit * 2).toInt().coerceAtLeast(2)
+        drawImage(
+            flake,
+            dstOffset = IntOffset((x - side / 2f).toInt(), (y - side / 2f).toInt()),
+            dstSize = IntSize(side, side),
+            alpha = alpha,
+            colorFilter = ColorFilter.tint(holiday.effectColor),
+        )
+    } else {
+        drawCircle(holiday.effectColor.copy(alpha = alpha), unit, Offset(x, y))
+    }
+}
+
+/** One white six-armed snowflake, rendered once into a bitmap for the light mode. */
+private fun lightFlake(density: Density): ImageBitmap {
+    val px = with(density) { 24.dp.roundToPx() }.coerceAtLeast(16)
+    val bitmap = ImageBitmap(px, px)
+    val canvas = androidx.compose.ui.graphics.Canvas(bitmap)
+    CanvasDrawScope().draw(density, LayoutDirection.Ltr, canvas, Size(px.toFloat(), px.toFloat())) {
+        val arm = px / 2f - with(density) { 1.5.dp.toPx() }
+        translate(px / 2f, px / 2f) {
+            scale(arm, arm, pivot = Offset.Zero) {
+                drawPath(
+                    SnowflakePath,
+                    Color.White,
+                    style = Stroke(width = with(density) { 1.6.dp.toPx() } / arm, cap = StrokeCap.Round),
+                )
+            }
+        }
+    }
+    return bitmap
 }
 
 /** A four-pointed sparkle of radius 10 around the origin, with a light core. */
@@ -326,7 +381,7 @@ private val BatPath: Path = PathParser()
     )
     .toPath()
 
-private val BatColor = androidx.compose.ui.graphics.Color(0xFF8B5CB0)
+private val BatColor = Color(0xFF8B5CB0)
 
 /**
  * A six-armed snowflake with arm length 1, built once: each arm has two pairs

@@ -491,7 +491,7 @@ gaat. App ("DavyFlix Android" / "DavyFlix Android TV") en apparaat leest de serv
 ## Thema's (kleurthema per profiel)
 
 Elk profiel kiest een donker kleurthema: DavyFlix Emerald (standaard), Midnight Blue, Crimson Cinema,
-Royal Amethyst of Amber Gold. De keuze is de serverinstelling `ui.davyflix_theme` (profielscope, in het
+Royal Amethyst, Amber Gold of Rose Pink. De keuze is de serverinstelling `ui.davyflix_theme` (profielscope, in het
 settings-contract van DragoWing/DavyFlix), dus dezelfde op de website, de telefoon en de TV.
 
 - Kleuren: `davyflix/kotlin-shared/eu/dragowing/davyflix/theme/DavyFlixPalette.kt` (`DavyFlixThemeId`,
@@ -534,9 +534,12 @@ vervangen tijdelijk het profielthema van iedereen; daarna geldt weer het eigen t
   `MainActivity` en `MainTvActivity`; `HideHolidayEffects()` in `PlayerScreen` en `TvPlayerScreen` zet hem uit
   zolang er video speelt. Uit als de systeemanimaties uit staan.
 - Feestdag-animaties per apparaat (`DavyFlixHolidayMotion.kt`, keuze in Thema onder de themakaarten): Volledig,
-  Licht of Uit; de feestdagkleuren blijven altijd. Standaard Licht op zwakke hardware (`isLowRamDevice`, minder dan
-  ~2,5 GB RAM, ≤ 2 cores of < 49 Hz; een NVIDIA Shield altijd Volledig), anders Volledig. Volledig blijft ook tijdens
-  het navigeren bewegen. Licht: 12 simpele stipjes op 20 fps zonder gloed, stil tijdens D-pad- of aanraakinvoer
+  Licht of Uit; de feestdagkleuren blijven altijd. Standaard Licht op weinig werkgeheugen: tv-kastjes (leanback)
+  onder ~3,5 GB RAM, telefoons onder ~2,5 GB, of `isLowRamDevice`, ≤ 2 cores of < 49 Hz; een NVIDIA Shield altijd
+  Volledig. Anders Volledig. Daarnaast meet `HolidayJankMeter` in Volledig de frametijden: duurt na 5 s opstarten
+  meer dan een vijfde van de frames in 15 s langer dan 2,5 schermframes, dan gaat het apparaat vanzelf en blijvend
+  naar Licht (`auto_light`, ook bij veel RAM; niet op een Shield en niet als iemand zelf een stand koos). Volledig blijft ook tijdens
+  het navigeren bewegen. Licht: 12 sneeuwvlokjes uit één vooraf getekende bitmap (zonder draaien; andere feestdagen stipjes) op 20 fps zonder gloed, stil tijdens D-pad- of aanraakinvoer
   (`onHolidayEffectsUserInput` in `dispatchKeyEvent`/`dispatchTouchEvent` van `MainActivity` en `MainTvActivity`,
   hervat na 0,9 s) en zolang een dialoog, sheet of menu het venster de focus afneemt. In de lichte stand
   (`DavyFlixHolidayMotionSettings.lightUi`) vervallen op TV ook de gloed rond de gefocuste kaart

@@ -136,6 +136,29 @@ enum class DavyFlixThemeId(
             onAccent = Color(0xFF1A1203),
         ),
     ),
+    RosePink(
+        id = "rose-pink",
+        displayName = "Rose Pink",
+        description = "Donker pruim met zachtroze accenten",
+        palette = DavyFlixPalette(
+            background = Color(0xFF120A0F),
+            backgroundDeep = Color(0xFF0C0609),
+            surface = Color(0xFF170D13),
+            surfaceVariant = Color(0xFF1B1017),
+            surfaceElevated = Color(0xFF24151E),
+            containerLowest = Color(0xFF0A0508),
+            containerLow = Color(0xFF190E15),
+            container = Color(0xFF20131B),
+            containerHigh = Color(0xFF2A1923),
+            containerHighest = Color(0xFF341F2C),
+            groupedCell = Color(0xFF1E1119),
+            border = Color(0xFF3A2230),
+            navSurface = Color(0xFF1E1119),
+            accent = Color(0xFFEC4899),
+            accentStrong = Color(0xFFF472B6),
+            onAccent = Color(0xFF2A0718),
+        ),
+    ),
     ;
 
     companion object {
