@@ -1,5 +1,6 @@
 package eu.dragowing.davyflix.theme
 
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,12 +10,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -23,11 +26,13 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 /**
  * DavyFlix fork: the holiday's light effect over the app's screens and menus:
@@ -35,12 +40,18 @@ import kotlin.random.Random
  * gold stars twinkling over drifting glitter at New Year, bats flapping
  * across over rising embers at Halloween (see [DavyFlixHoliday]).
  *
- * Light on purpose, also on an NVIDIA Shield: one Canvas with a few dozen
- * small shapes (one prebuilt snowflake path, reused), redrawn at most 30 times a second. Only the draw phase reads the
- * clock, so nothing recomposes per frame. The Canvas has no pointer, click or
- * focus modifiers, so touches and D-pad focus pass straight through to the
- * screen below. Not drawn while a video player is open ([HideHolidayEffects])
- * or when the system turned animations off.
+ * How much is drawn follows [DavyFlixHolidayMotionSettings] (per device):
+ * - Full: the shapes above, at most 30 fps, also while navigating.
+ * - Light (default on low-RAM boxes such as a KPN TV+ Box): 12 plain dots at
+ *   20 fps without glow, frozen while the remote or touch is in use, while a
+ *   dialog, sheet or menu window has focus, so scrolling gets the GPU.
+ * - Off: nothing; the holiday colours stay.
+ *
+ * One Canvas in its own graphics layer: only the draw phase reads the clock,
+ * so nothing recomposes per frame and the screens below are not re-recorded.
+ * No pointer, click or focus modifiers, so touches and D-pad focus pass
+ * straight through. Not drawn while a video player is open
+ * ([HideHolidayEffects]) or when the system turned animations off.
  */
 @Composable
 fun DavyFlixHolidayEffects(tv: Boolean, modifier: Modifier = Modifier) {
@@ -53,24 +64,51 @@ fun DavyFlixHolidayEffects(tv: Boolean, modifier: Modifier = Modifier) {
         }.getOrDefault(false)
     }
     if (animationsOff) return
+    val motion = DavyFlixHolidayMotionSettings.mode(context)
+    if (motion == DavyFlixHolidayMotion.Off) return
+    val light = motion == DavyFlixHolidayMotion.Light
 
-    val particles = remember(holiday, tv) { buildParticles(holiday, if (tv) 32 else 26) }
-    var seconds by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(holiday) {
+    val particles = remember(holiday, tv, light) {
+        buildParticles(holiday, count = if (light) LIGHT_COUNT else if (tv) 32 else 26, light = light)
+    }
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    val inputPaused = light && DavyFlixHolidayEffectsGate.inputPaused
+    val running = !light || (windowFocused && !inputPaused)
+    val clock = remember { HolidayClock() }
+
+    if (light && inputPaused) {
+        // Resume once the remote or finger has been still for a moment.
+        LaunchedEffect(Unit) {
+            while (true) {
+                val wait = DavyFlixHolidayEffectsGate.lastInputAt + RESUME_AFTER_INPUT_MS - SystemClock.uptimeMillis()
+                if (wait <= 0) break
+                delay(wait)
+            }
+            DavyFlixHolidayEffectsGate.inputPaused = false
+        }
+    }
+    LaunchedEffect(holiday, running, light) {
+        if (!running) return@LaunchedEffect
+        val frame = if (light) LIGHT_FRAME_NANOS else FRAME_NANOS
+        val base = clock.seconds
         val start = withFrameNanos { it }
         var last = start
         while (true) {
             withFrameNanos { now ->
-                if (now - last >= FRAME_NANOS) {
+                if (now - last >= frame) {
                     last = now
-                    seconds = (now - start) / 1_000_000_000f
+                    clock.seconds = base + (now - start) / 1_000_000_000f
                 }
             }
         }
     }
-    Canvas(modifier.fillMaxSize()) {
-        val t = seconds
-        particles.forEach { draw(holiday, it, t) }
+    Canvas(modifier.fillMaxSize().graphicsLayer()) {
+        val t = clock.seconds
+        if (light) {
+            particles.forEach { drawLight(holiday, it, t) }
+        } else {
+            particles.forEach { draw(holiday, it, t) }
+        }
     }
 }
 
@@ -86,11 +124,33 @@ fun HideHolidayEffects() {
     }
 }
 
+/**
+ * Called by the activities for every key and touch event. In the light mode
+ * the effect freezes until input has been still for a moment. Cheap: one
+ * timestamp, and a state write only when the effect was running.
+ */
+fun onHolidayEffectsUserInput() {
+    DavyFlixHolidayEffectsGate.lastInputAt = SystemClock.uptimeMillis()
+    if (!DavyFlixHolidayEffectsGate.inputPaused && DavyFlixThemeState.holiday != null) {
+        DavyFlixHolidayEffectsGate.inputPaused = true
+    }
+}
+
 internal object DavyFlixHolidayEffectsGate {
     var hidden by mutableIntStateOf(0)
+    var inputPaused by mutableStateOf(false)
+    var lastInputAt = 0L
+}
+
+/** The effect's clock; survives pauses so the flakes continue where they froze. */
+private class HolidayClock {
+    var seconds by mutableFloatStateOf(0f)
 }
 
 private const val FRAME_NANOS = 33_000_000L
+private const val LIGHT_FRAME_NANOS = 50_000_000L
+private const val LIGHT_COUNT = 12
+private const val RESUME_AFTER_INPUT_MS = 900L
 
 private enum class Kind { Snow, Star, Glitter, Bat, Ember }
 
@@ -110,7 +170,10 @@ private class Particle(
     val flap: Float,
     /** 1 flies to the right, -1 to the left (bat). */
     val dir: Float,
-)
+) {
+    /** The snowflake's stroke, made once for the screen density instead of every frame. */
+    var stroke: Stroke? = null
+}
 
 private class Spec(
     val kind: Kind,
@@ -137,10 +200,20 @@ private fun specs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
     )
 }
 
-private fun buildParticles(holiday: DavyFlixHoliday, count: Int): List<Particle> {
+/**
+ * The light mode: plain dots only, no paths or glow. Snow falls, New Year
+ * glitter falls, Halloween embers rise.
+ */
+private fun lightSpecs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
+    DavyFlixHoliday.Christmas -> listOf(Spec(Kind.Snow, 1f, 1.6f..3f, 16f..28f))
+    DavyFlixHoliday.NewYear -> listOf(Spec(Kind.Glitter, 1f, 1.2f..2.2f, 16f..28f))
+    DavyFlixHoliday.Halloween -> listOf(Spec(Kind.Ember, 1f, 1.2f..2.4f, 16f..30f))
+}
+
+private fun buildParticles(holiday: DavyFlixHoliday, count: Int, light: Boolean): List<Particle> {
     val random = Random(holiday.ordinal * 7919 + 17)
     fun ClosedFloatingPointRange<Float>.pick() = start + random.nextFloat() * (endInclusive - start)
-    return specs(holiday).flatMap { spec ->
+    return (if (light) lightSpecs(holiday) else specs(holiday)).flatMap { spec ->
         List(maxOf(1, (count * spec.share).toInt())) {
             Particle(
                 kind = spec.kind,
@@ -177,7 +250,8 @@ private fun DrawScope.draw(holiday: DavyFlixHoliday, p: Particle, t: Float) {
                         drawPath(
                             SnowflakePath,
                             color.copy(alpha = alpha),
-                            style = Stroke(width = 1.3.dp.toPx() / unit, cap = StrokeCap.Round),
+                            style = p.stroke ?: Stroke(width = 1.3.dp.toPx() / unit, cap = StrokeCap.Round)
+                                .also { p.stroke = it },
                         )
                     }
                 }
@@ -223,6 +297,18 @@ private fun DrawScope.draw(holiday: DavyFlixHoliday, p: Particle, t: Float) {
             drawCircle(color.copy(alpha = alpha), unit, Offset(x, y))
         }
     }
+}
+
+/** The light mode: one plain circle per particle, no glow, no paths. */
+private fun DrawScope.drawLight(holiday: DavyFlixHoliday, p: Particle, t: Float) {
+    val h = size.height
+    val unit = p.sizeDp.dp.toPx()
+    val progress = ((t / p.period) + p.phase) % 1f
+    val x = p.x * size.width + sin(2 * PI.toFloat() * progress) * p.sway * size.width
+    val rising = p.kind == Kind.Ember
+    val y = if (rising) h + unit * 2 - progress * h * 0.72f else -unit * 2 + progress * (h + unit * 4)
+    val alpha = p.peak * edgeFade(progress, 0.08f)
+    drawCircle(holiday.effectColor.copy(alpha = alpha), unit, Offset(x, y))
 }
 
 /** A four-pointed sparkle of radius 10 around the origin, with a light core. */

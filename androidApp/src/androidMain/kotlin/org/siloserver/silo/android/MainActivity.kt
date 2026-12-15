@@ -310,8 +310,16 @@ class MainActivity : ComponentActivity() {
      * volume HUD. Repeated ACTION_DOWN events intentionally remain individual
      * remote steps when the user holds a button.
      */
+    // DavyFlix: the light holiday effect pauses while the screen is touched.
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        eu.dragowing.davyflix.theme.onHolidayEffectsUserInput()
+        return super.dispatchTouchEvent(ev)
+    }
+
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // DavyFlix: the light holiday effect pauses while keys are in use.
+        eu.dragowing.davyflix.theme.onHolidayEffectsUserInput()
         val step = when (event.keyCode) {
             KeyEvent.KEYCODE_VOLUME_UP -> 1
             KeyEvent.KEYCODE_VOLUME_DOWN -> -1

@@ -517,7 +517,12 @@ private fun TvDetailEpisodeCard(
                 .height(stillHeight)
                 .then(if (usesSeriesGeometry) Modifier.scale(scale) else Modifier)
                 .shadow(
-                    elevation = if (isFocused) CardOutline.shadowElevation else 8.dp,
+                    // DavyFlix: no resting shadow in the light mode (weak TV boxes).
+                    elevation = when {
+                        isFocused -> CardOutline.shadowElevation
+                        eu.dragowing.davyflix.theme.DavyFlixHolidayMotionSettings.lightUi -> 0.dp
+                        else -> 8.dp
+                    },
                     shape = shape,
                     ambientColor = Color.Black,
                     spotColor = Color.Black,

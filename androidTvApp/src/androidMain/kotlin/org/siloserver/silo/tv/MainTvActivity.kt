@@ -347,6 +347,8 @@ class MainTvActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // DavyFlix: the light holiday effect pauses while the remote is in use.
+        eu.dragowing.davyflix.theme.onHolidayEffectsUserInput()
         // Desktop TV emulators deliver the host keyboard's Escape key as
         // KEYCODE_ESCAPE, not always as Android's KEYCODE_BACK. Translate it
         // before normal window dispatch so a focused popup/menu gets first

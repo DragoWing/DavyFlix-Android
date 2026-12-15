@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
@@ -183,6 +184,9 @@ private fun ThemePickerScreen(isTv: Boolean, onBack: () -> Unit) {
                     },
                 )
             }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                HolidayMotionPicker(isTv = isTv)
+            }
         }
     }
     if (isTv) {
@@ -253,6 +257,60 @@ private fun ThemeCard(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.Filled.Check, contentDescription = "Gekozen", tint = p.onAccent, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * "Feestdag-animaties": Volledig, Licht or Uit for this device. The holiday
+ * colours stay in every mode.
+ */
+@Composable
+private fun HolidayMotionPicker(isTv: Boolean) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val current = DavyFlixHolidayMotionSettings.mode(context)
+    val recommended = remember { DavyFlixHolidayMotionSettings.recommended(context) }
+    val palette = DavyFlixThemeState.palette
+    Column(Modifier.padding(top = if (isTv) 12.dp else 8.dp)) {
+        Text(
+            "Feestdag-animaties",
+            color = TextPrimary,
+            fontSize = if (isTv) 20.sp else 18.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            "Sneeuw, sterretjes en vleermuisjes tijdens de feestdagen. Geldt alleen voor dit apparaat; " +
+                "aanbevolen hier: ${recommended.label}.",
+            color = TextSecondary,
+            fontSize = if (isTv) 15.sp else 14.sp,
+        )
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(if (isTv) 16.dp else 8.dp)) {
+            DavyFlixHolidayMotion.entries.forEach { mode ->
+                val selected = mode == current
+                val interaction = remember { MutableInteractionSource() }
+                val focused by interaction.collectIsFocusedAsState()
+                Surface(
+                    onClick = { DavyFlixHolidayMotionSettings.select(context, mode) },
+                    interactionSource = interaction,
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (selected) palette.accent.copy(alpha = 0.18f) else palette.surface,
+                    border = BorderStroke(
+                        if (focused || selected) 2.dp else 1.dp,
+                        when {
+                            focused -> Color.White
+                            selected -> palette.accent
+                            else -> Color.White.copy(alpha = 0.10f)
+                        },
+                    ),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+                        Text(mode.label, color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text(mode.description, color = TextSecondary, fontSize = 13.sp)
                     }
                 }
             }

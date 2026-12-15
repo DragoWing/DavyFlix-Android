@@ -91,7 +91,9 @@ object CardOutline {
     /** The focused card's drop shadow, in place of a light glow. */
     // DavyFlix: a soft glow in the theme accent.
     val shadowColor: Color get() = eu.dragowing.davyflix.theme.DavyFlixThemeState.palette.glow
-    val shadowElevation = 12.dp
+    // DavyFlix: no glow in the light mode (weak TV boxes), so poster rows scroll smoothly.
+    val shadowElevation: androidx.compose.ui.unit.Dp
+        get() = if (eu.dragowing.davyflix.theme.DavyFlixHolidayMotionSettings.lightUi) 0.dp else 12.dp
 }
 
 /** The [CardOutline] lift, or none when the system asks for reduced motion. */
