@@ -272,7 +272,8 @@ private fun ThemeCard(
 private fun HolidayMotionPicker(isTv: Boolean) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val current = DavyFlixHolidayMotionSettings.mode(context)
-    val recommended = remember { DavyFlixHolidayMotionSettings.recommended(context) }
+    val recommended = DavyFlixHolidayMotionSettings.recommended(context)
+    val ram = remember { DavyFlixHolidayMotionSettings.totalRamGb(context) }
     val palette = DavyFlixThemeState.palette
     Column(Modifier.padding(top = if (isTv) 12.dp else 8.dp)) {
         Text(
@@ -283,7 +284,7 @@ private fun HolidayMotionPicker(isTv: Boolean) {
         )
         Text(
             "Sneeuw, sterretjes en vleermuisjes tijdens de feestdagen. Geldt alleen voor dit apparaat; " +
-                "aanbevolen hier: ${recommended.label}.",
+                "aanbevolen hier: ${recommended.label}" + (ram?.let { " ($it GB werkgeheugen)" } ?: "") + ".",
             color = TextSecondary,
             fontSize = if (isTv) 15.sp else 14.sp,
         )

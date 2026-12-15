@@ -109,6 +109,13 @@ object DavyFlixHolidayMotionSettings {
         return chosen == null && !autoLight && !isShield()
     }
 
+    /** This device's RAM in GB with one decimal, shown next to the recommendation; null if unknown. */
+    fun totalRamGb(context: Context): String? = runCatching {
+        val am = context.getSystemService(ActivityManager::class.java) ?: return@runCatching null
+        val memory = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        if (memory.totalMem <= 0) null else String.format(java.util.Locale.GERMANY, "%.1f", memory.totalMem / 1_000_000_000.0)
+    }.getOrNull()
+
     private fun isShield() = Build.MANUFACTURER.equals("NVIDIA", ignoreCase = true)
 
     private fun isLightDevice(context: Context): Boolean = lightDevice ?: detectLightDevice(context).also { lightDevice = it }
