@@ -2,6 +2,7 @@ package eu.dragowing.davyflix.theme
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.view.Display
@@ -80,7 +81,7 @@ object DavyFlixHolidayMotionSettings {
         prefs(context).edit().putString(KEY_MODE, mode.id).apply()
     }
 
-    /** Light on low-end hardware (low RAM, few cores, low refresh rate), otherwise full. */
+    /** Light on TV boxes other than a Shield and on low-end phones (low RAM, few cores, low refresh rate), otherwise full. */
     fun recommended(context: Context): DavyFlixHolidayMotion =
         if (isLightDevice(context)) DavyFlixHolidayMotion.Light else DavyFlixHolidayMotion.Full
 
@@ -89,6 +90,9 @@ object DavyFlixHolidayMotionSettings {
     private fun detectLightDevice(context: Context): Boolean = runCatching {
         // An NVIDIA Shield (also the 2 GB tube) handles the full effect easily.
         if (Build.MANUFACTURER.equals("NVIDIA", ignoreCase = true)) return@runCatching false
+        // Every other TV box starts light: their RAM figures (KPN TV+ Box and the like) say too little
+        // about the weak GPU that has to composite the effect over the poster rows.
+        if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) return@runCatching true
         val am = context.getSystemService(ActivityManager::class.java)
         if (am?.isLowRamDevice == true) return@runCatching true
         val memory = ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) }
