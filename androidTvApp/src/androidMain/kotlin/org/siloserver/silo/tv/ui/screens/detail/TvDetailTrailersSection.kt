@@ -156,7 +156,16 @@ private fun TvDetailTrailerCard(
             modifier = Modifier
                 .width(235.dp)
                 .height(132.dp)
-                .shadow(if (isFocused) 16.dp else 7.dp, cardShape, clip = false)
+                // DavyFlix: no trailer-card shadows in the light mode (weak TV boxes).
+                .shadow(
+                    when {
+                        eu.dragowing.davyflix.theme.DavyFlixHolidayMotionSettings.lightUi -> 0.dp
+                        isFocused -> 16.dp
+                        else -> 7.dp
+                    },
+                    cardShape,
+                    clip = false,
+                )
                 .clip(cardShape)
                 .background(DarkSurfaceElevated)
                 .then(

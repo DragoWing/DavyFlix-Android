@@ -47,6 +47,7 @@ object DavyFlixThemeController {
         appContext = app.applicationContext
         DavyFlixThemeState.current = DavyFlixThemeId.fromId(prefs().getString(LAST, null))
         DavyFlixHolidayController.install(app)
+        DavyFlixHolidayMotionSettings.install(app)
         app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) {
                 if (SystemClock.elapsedRealtime() - lastRefreshAt > REFRESH_INTERVAL_MS) refresh()

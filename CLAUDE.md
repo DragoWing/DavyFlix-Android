@@ -533,6 +533,14 @@ vervangen tijdelijk het profielthema van iedereen; daarna geldt weer het eigen t
   leest de klok), zonder pointer- of focus-modifiers, dus nooit in de weg van aanraken of de D-pad. Staat in
   `MainActivity` en `MainTvActivity`; `HideHolidayEffects()` in `PlayerScreen` en `TvPlayerScreen` zet hem uit
   zolang er video speelt. Uit als de systeemanimaties uit staan.
+- Feestdag-animaties per apparaat (`DavyFlixHolidayMotion.kt`, keuze in Thema onder de themakaarten): Volledig,
+  Licht of Uit; de feestdagkleuren blijven altijd. Standaard Licht op zwakke hardware (`isLowRamDevice`, minder dan
+  ~2,5 GB RAM, ≤ 2 cores of < 49 Hz; een NVIDIA Shield altijd Volledig), anders Volledig. Volledig blijft ook tijdens
+  het navigeren bewegen. Licht: 12 simpele stipjes op 20 fps zonder gloed, stil tijdens D-pad- of aanraakinvoer
+  (`onHolidayEffectsUserInput` in `dispatchKeyEvent`/`dispatchTouchEvent` van `MainActivity` en `MainTvActivity`,
+  hervat na 0,9 s) en zolang een dialoog, sheet of menu het venster de focus afneemt. In de lichte stand
+  (`DavyFlixHolidayMotionSettings.lightUi`) vervallen op TV ook de gloed rond de gefocuste kaart
+  (`CardOutline.shadowElevation`) en de rustschaduwen in `TvDetailEpisodeRail` en `TvDetailTrailersSection`.
 - Plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`.
 
 ## Bouwen en releasen
