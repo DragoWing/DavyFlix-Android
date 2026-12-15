@@ -81,7 +81,7 @@ object DavyFlixHolidayMotionSettings {
         prefs(context).edit().putString(KEY_MODE, mode.id).apply()
     }
 
-    /** Light on TV boxes other than a Shield and on low-end phones (low RAM, few cores, low refresh rate), otherwise full. */
+    /** Light on low-RAM hardware (TV boxes under ~3.5 GB, phones under ~2.5 GB), few cores or a low refresh rate; else full. */
     fun recommended(context: Context): DavyFlixHolidayMotion =
         if (isLightDevice(context)) DavyFlixHolidayMotion.Light else DavyFlixHolidayMotion.Full
 
@@ -90,13 +90,12 @@ object DavyFlixHolidayMotionSettings {
     private fun detectLightDevice(context: Context): Boolean = runCatching {
         // An NVIDIA Shield (also the 2 GB tube) handles the full effect easily.
         if (Build.MANUFACTURER.equals("NVIDIA", ignoreCase = true)) return@runCatching false
-        // Every other TV box starts light: their RAM figures (KPN TV+ Box and the like) say too little
-        // about the weak GPU that has to composite the effect over the poster rows.
-        if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) return@runCatching true
         val am = context.getSystemService(ActivityManager::class.java)
         if (am?.isLowRamDevice == true) return@runCatching true
         val memory = ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) }
-        if (memory.totalMem in 1 until LIGHT_RAM_BYTES) return@runCatching true
+        // TV boxes (KPN TV+ Box and the like) pair their RAM with a weak GPU, so they get a higher bar.
+        val tv = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+        if (memory.totalMem in 1 until if (tv) LIGHT_TV_RAM_BYTES else LIGHT_RAM_BYTES) return@runCatching true
         if (Runtime.getRuntime().availableProcessors() <= 2) return@runCatching true
         val display = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
         display != null && display.refreshRate in 1f..48f
@@ -111,6 +110,9 @@ object DavyFlixHolidayMotionSettings {
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** Devices with less than ~2.5 GB RAM (KPN TV+ Box and similar) get the light mode. */
+    /** Phones with less than ~2.5 GB RAM get the light mode. */
     private const val LIGHT_RAM_BYTES = 2_600_000_000L
+
+    /** TV boxes with less than ~3.5 GB RAM (most boxes except a Shield Pro or newer 4 GB boxes) get the light mode. */
+    private const val LIGHT_TV_RAM_BYTES = 3_600_000_000L
 }
