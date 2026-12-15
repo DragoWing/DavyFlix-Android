@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
@@ -41,7 +42,8 @@ import kotlinx.coroutines.delay
  * across over rising embers at Halloween (see [DavyFlixHoliday]).
  *
  * How much is drawn follows [DavyFlixHolidayMotionSettings] (per device):
- * - Full: the shapes above, at most 30 fps, also while navigating.
+ * - Full: the shapes above, at most 30 fps, also while navigating. A [HolidayJankMeter]
+ *   watches the frame times; if the screen stutters, the device switches to Light by itself.
  * - Light (default on low-RAM boxes such as a KPN TV+ Box): 12 plain dots at
  *   20 fps without glow, frozen while the remote or touch is in use, while a
  *   dialog, sheet or menu window has focus, so scrolling gets the GPU.
@@ -75,6 +77,8 @@ fun DavyFlixHolidayEffects(tv: Boolean, modifier: Modifier = Modifier) {
     val inputPaused = light && DavyFlixHolidayEffectsGate.inputPaused
     val running = !light || (windowFocused && !inputPaused)
     val clock = remember { HolidayClock() }
+    val view = LocalView.current
+    val refreshRate = remember(view) { view.display?.refreshRate ?: 60f }
 
     if (light && inputPaused) {
         // Resume once the remote or finger has been still for a moment.
@@ -90,11 +94,13 @@ fun DavyFlixHolidayEffects(tv: Boolean, modifier: Modifier = Modifier) {
     LaunchedEffect(holiday, running, light) {
         if (!running) return@LaunchedEffect
         val frame = if (light) LIGHT_FRAME_NANOS else FRAME_NANOS
+        val meter = if (!light && DavyFlixHolidayMotionSettings.shouldMeasure(context)) HolidayJankMeter(refreshRate) else null
         val base = clock.seconds
         val start = withFrameNanos { it }
         var last = start
         while (true) {
             withFrameNanos { now ->
+                if (meter?.onFrame(now) == true) DavyFlixHolidayMotionSettings.reportStutter(context)
                 if (now - last >= frame) {
                     last = now
                     clock.seconds = base + (now - start) / 1_000_000_000f

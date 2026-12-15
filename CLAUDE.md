@@ -536,7 +536,9 @@ vervangen tijdelijk het profielthema van iedereen; daarna geldt weer het eigen t
 - Feestdag-animaties per apparaat (`DavyFlixHolidayMotion.kt`, keuze in Thema onder de themakaarten): Volledig,
   Licht of Uit; de feestdagkleuren blijven altijd. Standaard Licht op weinig werkgeheugen: tv-kastjes (leanback)
   onder ~3,5 GB RAM, telefoons onder ~2,5 GB, of `isLowRamDevice`, ≤ 2 cores of < 49 Hz; een NVIDIA Shield altijd
-  Volledig. Anders Volledig. Volledig blijft ook tijdens
+  Volledig. Anders Volledig. Daarnaast meet `HolidayJankMeter` in Volledig de frametijden: duurt na 5 s opstarten
+  meer dan een vijfde van de frames in 15 s langer dan 2,5 schermframes, dan gaat het apparaat vanzelf en blijvend
+  naar Licht (`auto_light`, ook bij veel RAM; niet op een Shield en niet als iemand zelf een stand koos). Volledig blijft ook tijdens
   het navigeren bewegen. Licht: 12 simpele stipjes op 20 fps zonder gloed, stil tijdens D-pad- of aanraakinvoer
   (`onHolidayEffectsUserInput` in `dispatchKeyEvent`/`dispatchTouchEvent` van `MainActivity` en `MainTvActivity`,
   hervat na 0,9 s) en zolang een dialoog, sheet of menu het venster de focus afneemt. In de lichte stand
