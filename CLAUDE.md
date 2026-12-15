@@ -491,7 +491,7 @@ gaat. App ("DavyFlix Android" / "DavyFlix Android TV") en apparaat leest de serv
 ## Thema's (kleurthema per profiel)
 
 Elk profiel kiest een donker kleurthema: DavyFlix Emerald (standaard), Midnight Blue, Crimson Cinema,
-Royal Amethyst of Amber Gold. De keuze is de serverinstelling `ui.davyflix_theme` (profielscope, in het
+Royal Amethyst, Amber Gold of Rose Pink. De keuze is de serverinstelling `ui.davyflix_theme` (profielscope, in het
 settings-contract van DragoWing/DavyFlix), dus dezelfde op de website, de telefoon en de TV.
 
 - Kleuren: `davyflix/kotlin-shared/eu/dragowing/davyflix/theme/DavyFlixPalette.kt` (`DavyFlixThemeId`,
