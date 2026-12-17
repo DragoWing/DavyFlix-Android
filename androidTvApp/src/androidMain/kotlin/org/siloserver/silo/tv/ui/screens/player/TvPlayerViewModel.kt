@@ -244,6 +244,9 @@ internal const val TV_SUBTITLE_LOG_TAG = "TvSubtitle"
  */
 private const val PLAYBACK_PAUSE_GRACE_MS = 1_500L
 
+// DavyFlix: how long a download waits for its realtime ready row (davyflixAwaitReadyRow).
+private const val DAVYFLIX_READY_ROW_WAIT_MS = 6_000L
+
 /** Reduced to the fields that can identify the track across index spaces. */
 internal fun PlayerTrackEntry.toMountedAudioTrack(): MountedAudioTrack = MountedAudioTrack(
     ordinal = index,
@@ -7553,13 +7556,20 @@ class TvPlayerViewModel(
 
     private var subtitleDownloadGeneration = 0L
 
-    fun downloadSubtitle(result: SubtitleResult) {
+    /**
+     * DavyFlix: [automatic] is the automatic subtitles' download
+     * (`DutchAutoSubtitlesEffect`): its result comes from the page's search for
+     * this very file, not from this screen's search, so the search-list check
+     * below dropped it without a word and the subtitle never arrived during
+     * playback.
+     */
+    fun downloadSubtitle(result: SubtitleResult, automatic: Boolean = false) {
         val mediaFileId = _uiState.value.mediaFileId ?: return
         val sessionId = _uiState.value.sessionId
         // A result found for another file must never be stored on this one,
         // including a row still on screen after a new search cleared it.
         val search = _subtitleSearch.value
-        if (search.fileId != mediaFileId || result !in search.results) return
+        if (!automatic && (search.fileId != mediaFileId || result !in search.results)) return
         if (_subtitleSearch.value.downloadingResultId != null) return
         _subtitleSearch.update { it.copy(downloadingResultId = result.id, error = null) }
         val generation = ++subtitleDownloadGeneration
@@ -7646,6 +7656,8 @@ class TvPlayerViewModel(
                     tvSubtitleIdentity(readyRow),
                 )
                 if (selected) pendingAuthoritativeSubtitleDownloadId = null
+            } else if (autoSelectSubtitleId != null) {
+                davyflixAwaitReadyRow(autoSelectSubtitleId, sessionId)
             }
             return true
         }
@@ -7685,6 +7697,29 @@ class TvPlayerViewModel(
             subtitleTracks = downloadedRows,
             autoSelectDownloadId = autoSelectSubtitleId,
         )
+    }
+
+    /**
+     * DavyFlix: the new row of a download normally arrives as a realtime
+     * `subtitle_ready` event. The server only sends it to a session whose
+     * realtime connection is open, so a download that finished before it
+     * connected (the page's prefetch, a slow TV) never arrived, and the
+     * subtitle only showed after starting again. Without the row after a few
+     * seconds, reload the session's subtitle inventory the way upstream does
+     * for an unreadable ready event.
+     */
+    private fun davyflixAwaitReadyRow(subtitleId: Int, sessionId: String) {
+        viewModelScope.launch {
+            delay(DAVYFLIX_READY_ROW_WAIT_MS)
+            val state = _uiState.value
+            if (state.sessionId != sessionId || pendingAuthoritativeSubtitleDownloadId != subtitleId) return@launch
+            if (state.subtitleUrls.any { it.downloadId == subtitleId }) return@launch
+            startProtocolV3Replan(
+                classification = "subtitle_inventory_changed",
+                notice = "Subtitle inventory changed. Refreshing playback metadata.",
+                state = state,
+            )
+        }
     }
 
     /** Applies one exact server-minted V3 inventory row from realtime. */

@@ -6214,13 +6214,20 @@ class PlayerViewModel(
     /** Download a search result; on success merge + auto-select the new track. */
     private var subtitleDownloadGeneration = 0L
 
-    fun downloadSubtitle(result: SubtitleResult) {
+    /**
+     * DavyFlix: [automatic] is the automatic subtitles' download
+     * (`DutchAutoSubtitlesEffect`): its result comes from the page's search for
+     * this very file, not from this screen's search, so the search-list check
+     * below dropped it without a word and the subtitle never arrived during
+     * playback.
+     */
+    fun downloadSubtitle(result: SubtitleResult, automatic: Boolean = false) {
         val mediaFileId = _uiState.value.mediaFileId ?: return
         val sessionId = _uiState.value.sessionId
         // A result found for another file must never be stored on this one,
         // including a row still on screen after a new search cleared it.
         val tools = _subtitleTools.value
-        if (tools.searchFileId != mediaFileId || result !in tools.searchResults) return
+        if (!automatic && (tools.searchFileId != mediaFileId || result !in tools.searchResults)) return
         if (_subtitleTools.value.downloadingKey != null) return
         val key = "${result.provider}:${result.id}"
         _subtitleTools.update { it.copy(downloadingKey = key, searchError = null) }

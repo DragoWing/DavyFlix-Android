@@ -351,6 +351,13 @@ het profiel (`reconcileExternallySelectedSubtitle`); dan zet hij de vastgelegde 
 staat als "niets aan" (`selectedKnown`), en komt het spoor in de taal binnen terwijl er gezocht of gedownload wordt,
 dan zet hij het meteen aan (`selectArrived`), zonder herstart. Een keuze van de kijker blijft altijd mogelijk.
 Plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`.
+
+De automatische download gaat via `downloadSubtitle(result, automatic = true)` (telefoon en TV): sinds upstream #1194
+weigert `downloadSubtitle` stil elk resultaat dat niet uit de eigen zoeklijst van de speler komt, en het resultaat van
+de automatische ondertitels komt uit de zoektocht van de pagina. Daardoor kwam de ondertitel tijdens het kijken nooit
+binnen, alleen na opnieuw starten. Op TV wacht een download daarna op de realtime `subtitle_ready`-rij; komt die niet
+binnen 6 s (de server stuurt hem alleen naar een sessie met open realtimeverbinding), dan laadt `davyflixAwaitReadyRow`
+de sporenlijst van de sessie opnieuw (`subtitle_inventory_changed`).
 Meldt de TV-speler binnen 5 seconden na het aanzetten dat het spoor niet laadt (`subtitleFailureId`,
 `failureNonce`), dan telt het niet en zoekt hij alsnog. Modus "Uit" (`subtitleMode`) slaat alles over.
 
