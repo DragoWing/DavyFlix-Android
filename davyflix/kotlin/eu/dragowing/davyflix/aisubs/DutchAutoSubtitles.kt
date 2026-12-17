@@ -219,6 +219,13 @@ object DutchAutoSubtitles {
     fun targetLanguage(preferred: String?): String? =
         DutchAiSubtitles.normalize(preferred).takeIf { it.length in 2..3 && it.all(Char::isLetter) && it != "und" }
 
+    /**
+     * True when [language] is a real language code (en, eng, nl, dut…). An
+     * unnamed track ("Subtitle 2", `und`, no code) is never switched on by
+     * itself and does not count as a subtitle that is on.
+     */
+    fun hasLanguage(language: String?): Boolean = targetLanguage(language) != null
+
     /** Searches the server's subtitle providers in [language] for [mediaFileId]. */
     suspend fun search(mediaFileId: Int, language: String = DutchAiSubtitles.LANGUAGE): List<SubtitleResult> {
         val repository = repository() ?: return emptyList()
@@ -298,6 +305,13 @@ fun DutchAutoSubtitlesEffect(
         ?.takeUnless { subtitleMode?.trim()?.lowercase() == "off" }
     val wantsDutch = target == DutchAiSubtitles.LANGUAGE
 
+    // The track that is on, unless it has no real language: an unnamed track
+    // ("Subtitle 2", `und`) the player switched on at start counts as nothing,
+    // so the right subtitle still replaces it as soon as it is there.
+    fun selectedKnown(): Int? = latestSelected?.takeUnless { index ->
+        latestTracks.firstOrNull { it.index == index }?.let { !DutchAutoSubtitles.hasLanguage(it.language) } == true
+    }
+
     // The page's subtitle pop-up lists what the player loaded.
     LaunchedEffect(mediaFileId, tracks) {
         mediaFileId?.let { DetailSubtitles.recordPlayerTracks(it, tracks) }
@@ -339,7 +353,7 @@ fun DutchAutoSubtitlesEffect(
                 val full = latestTracks.filter {
                     !it.unplayable && it.forced != true && DutchAiSubtitles.normalize(it.language) == language
                 }
-                val selected = latestSelected
+                val selected = selectedKnown()
                 if (selected != null || latestPlayerOnlySelected) return@withTimeoutOrNull
                 if (latestPlayerOnly.any { DutchAiSubtitles.normalize(it) == language }) return@withTimeoutOrNull
                 val best = DutchAutoSubtitles.bestTrack(full, latestRelease)
@@ -348,7 +362,7 @@ fun DutchAutoSubtitlesEffect(
                     asked++
                     latestSelect(best.index)
                     withTimeoutOrNull(DutchAutoSubtitles.SELECT_CONFIRM_MS) {
-                        snapshotFlow { latestSelected }.first { it != null }
+                        snapshotFlow { selectedKnown() }.first { it != null }
                     }
                 } else {
                     kotlinx.coroutines.delay(1_000)
@@ -421,7 +435,7 @@ fun DutchAutoSubtitlesEffect(
             }
             val loadFailed = failureBefore != null && latestFailure != failureBefore
             if (!loadFailed) {
-                if (latestSelected == null) latestSelect(best.index)
+                if (selectedKnown() == null) latestSelect(best.index)
                 search.cancel()
                 return@LaunchedEffect
             }
@@ -450,15 +464,30 @@ fun DutchAutoSubtitlesEffect(
             if (plan.kind != DutchAiSubtitles.KIND_EXISTING) start(plan)
         }
 
+        // A track in the language arrived while waiting (another device, the AI
+        // button, a late inventory): switch it on now, during playback.
+        fun selectArrived() {
+            if (selectedKnown() != null || latestPlayerOnlySelected) return
+            DutchAutoSubtitles.bestTrack(fullDutch(), latestRelease)?.let { latestSelect(it.index) }
+        }
+
         if (prefetch != null) {
             val storedId = prefetch.await()
-            if (fullDutch().isNotEmpty() || inPlayer()) return@LaunchedEffect
+            if (inPlayer()) return@LaunchedEffect
+            if (fullDutch().isNotEmpty()) {
+                selectArrived()
+                return@LaunchedEffect
+            }
             if (storedId == null) safetyNet() else latestStored(storedId)
             return@LaunchedEffect
         }
         val result = search.await()
         // A Dutch track may have appeared while the search ran (another device, the AI button).
-        if (fullDutch().isNotEmpty() || inPlayer() || latestPlayerOnlySelected) return@LaunchedEffect
+        if (inPlayer() || latestPlayerOnlySelected) return@LaunchedEffect
+        if (fullDutch().isNotEmpty()) {
+            selectArrived()
+            return@LaunchedEffect
+        }
         if (result == null) safetyNet() else latestDownload(result)
     }
 }

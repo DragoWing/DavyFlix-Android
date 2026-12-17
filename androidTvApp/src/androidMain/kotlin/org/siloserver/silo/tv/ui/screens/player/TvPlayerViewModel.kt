@@ -6467,8 +6467,18 @@ class TvPlayerViewModel(
         priority: TvSubtitleMountPriority = TvSubtitleMountPriority.Auto,
     ) {
         // DavyFlix: play an embedded track from the stream when it carries one.
-        val identity = eu.dragowing.davyflix.aisubs.TvInBandSubtitles
+        val inBand = eu.dragowing.davyflix.aisubs.TvInBandSubtitles
             .preferInBand(requested, state.subtitleUrls, state.subtitleTracks)
+        // DavyFlix: never switch on an unnamed track ("Subtitle 2", und) by
+        // ourselves; subtitles stay off until a track in the language is there.
+        val identity = if (
+            priority == TvSubtitleMountPriority.Auto &&
+            eu.dragowing.davyflix.aisubs.TvAutoSubtitleGuard.unnamed(inBand, state.subtitleUrls, state.subtitleTracks)
+        ) {
+            SubtitleIdentity.Off
+        } else {
+            inBand
+        }
         // Provenance is recorded BEFORE the already-committed shortcut below,
         // which publishes no transaction and returns. Exit persistence reads
         // this marker to tell an app-made choice from the viewer's, so leaving
@@ -6561,6 +6571,22 @@ class TvPlayerViewModel(
             selectionInFlight = autoSubtitleSelectionInFlight ||
                 subtitleRemountReselection.hasPendingOwner,
         ) ?: return
+
+        // DavyFlix: Media3 switches on a track the file flags as default as
+        // soon as the stream loads. An unnamed one ("Subtitle 2", und) or a full
+        // track in another language than the profile's is not adopted: the
+        // committed choice (often Off for a moment) is put back instead, and the
+        // automatic subtitles switch on the right track once it is there.
+        val mediaPick = subtitle.firstOrNull { it.isSelected }
+        if (mediaPick != null && !manualSubtitleSelectionApplied &&
+            eu.dragowing.davyflix.aisubs.TvAutoSubtitleGuard.refusesAdoption(
+                mediaPick, state.subtitleUrls, subtitle, state.preferredTextLanguage,
+            )
+        ) {
+            SubDiag.log("AUTO refuse Media3 pick $observed -> ${state.committedSubtitleIdentity}")
+            applyAutomaticSubtitleSelection(state.committedSubtitleIdentity, state)
+            return
+        }
 
         Log.w(
             TV_SUBTITLE_LOG_TAG,

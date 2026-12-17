@@ -136,7 +136,17 @@ internal fun resolveMobileAutoSubtitleSelection(
     return when (resolution) {
         AutoSubtitleResolution.NoChange -> MobileSubtitleAutoSelection.NoChange
         AutoSubtitleResolution.Disable -> MobileSubtitleAutoSelection.Disable
-        is AutoSubtitleResolution.Select -> MobileSubtitleAutoSelection.Select(resolution.candidate.selectionIndex)
+        is AutoSubtitleResolution.Select -> {
+            val ordinal = resolution.candidate.selectionIndex
+            // DavyFlix: never switch on an unnamed track ("Subtitle 2", und) by
+            // ourselves, not even from a remembered series choice: subtitles stay
+            // off until a track in the profile's language is there.
+            if (!eu.dragowing.davyflix.aisubs.DutchAutoSubtitles.hasLanguage(subtitles.getOrNull(ordinal)?.language)) {
+                MobileSubtitleAutoSelection.Disable
+            } else {
+                MobileSubtitleAutoSelection.Select(ordinal)
+            }
+        }
     }
 }
 
