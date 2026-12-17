@@ -338,6 +338,19 @@ een volledig spoor met een echte taalcode in de voorkeurstaal telt (`DutchAutoSu
 tegen. Op TV tellen ook de sporen die alleen de speler in de stream vindt en waar geen serverrij bij hoort
 (`TvInBandSubtitles.playerOnly`, bijv. een AIOStreams-stream zonder door de server gelijste ingebouwde sporen): staat zo'n
 spoor in de taal erin of aan, dan zoekt, downloadt en vertaalt hij niets (`playerOnlyLanguages`, `playerOnlySelected`).
+Alleen zo'n spoor in de voorkeurstaal telt als "staat al aan": Media3 zet bij het laden zelf het spoor aan dat het
+bestand als standaard markeert, vaak een naamloos "Subtitle 2", en dat hield de hele keten tegen tot je de aflevering
+opnieuw startte.
+
+Naamloze sporen ("Subtitle 1/2", `und`, geen taalcode) zet de speler nooit zelf aan; de ondertitels blijven dan even
+uit tot er een spoor in de voorkeurstaal is (`DutchAutoSubtitles.hasLanguage`). TV: `TvAutoSubtitleGuard`
+(`davyflix/kotlin-tv/.../aisubs/`) maakt van zo'n automatische keuze Uit (`applyAutomaticSubtitleSelection`) en neemt
+een spoor dat Media3 zelf aanzette niet over als het naamloos is of een volledig spoor in een andere taal dan die van
+het profiel (`reconcileExternallySelectedSubtitle`); dan zet hij de vastgelegde keuze terug. Telefoon:
+`resolveMobileAutoSubtitleSelection` geeft dan Uit. In `DutchAutoSubtitlesEffect` telt een naamloos spoor dat aan
+staat als "niets aan" (`selectedKnown`), en komt het spoor in de taal binnen terwijl er gezocht of gedownload wordt,
+dan zet hij het meteen aan (`selectArrived`), zonder herstart. Een keuze van de kijker blijft altijd mogelijk.
+Plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`.
 Meldt de TV-speler binnen 5 seconden na het aanzetten dat het spoor niet laadt (`subtitleFailureId`,
 `failureNonce`), dan telt het niet en zoekt hij alsnog. Modus "Uit" (`subtitleMode`) slaat alles over.
 

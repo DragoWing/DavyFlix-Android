@@ -177,9 +177,6 @@ fun TvDutchAutoSubtitles(
     // The stream's own tracks that no server row stands for: they count as
     // existing subtitles, so one in the language stops the search and download.
     val playerOnly = TvInBandSubtitles.playerOnly(state.subtitleUrls, state.subtitleTracks)
-    val playerOnlySelected = (state.committedSubtitleIdentity as? SubtitleIdentity.LocalMedia3)?.let { identity ->
-        playerOnly.any { it.trackId != null && it.trackId == identity.media.trackId }
-    } == true || playerOnly.any { it.isSelected }
     val scope = rememberCoroutineScope()
     // DavyFlix: the preferred audio language's track in a multi-audio stream,
     // and without a dub, subtitles in that language (audio/PreferredAudioLanguage.kt).
@@ -190,6 +187,23 @@ fun TvDutchAutoSubtitles(
         catalogAudioTracks = catalogAudio,
         currentPlanTrackIndex = state.playbackPlan?.selectedTracks?.audioIndex,
     )
+    val subtitleTarget = PreferredAudioLanguage.subtitleTarget(
+        subtitleLanguage = state.preferredTextLanguage,
+        audioPreference = state.preferredAudioLanguage,
+        playingAudioLanguage = selectedAudio?.let(catalogAudio::getOrNull)?.language
+            ?: state.audioTracks.firstOrNull { it.isSelected }?.language,
+    )
+    // Only a stream track in the wanted language counts as "already on". The
+    // player itself may switch on a track the file flags as default at start
+    // (an unnamed "Subtitle 2", or another language); that one must not stop
+    // the right subtitle from being found and switched on.
+    val targetCode = DutchAutoSubtitles.targetLanguage(subtitleTarget)
+    val playerOnlySelected = targetCode != null && playerOnly
+        .filter { DutchAiSubtitles.normalize(it.language) == targetCode }
+        .any { track ->
+            track.isSelected || (state.committedSubtitleIdentity as? SubtitleIdentity.LocalMedia3)
+                ?.let { track.trackId != null && track.trackId == it.media.trackId } == true
+        }
     PreferredAudioTrackEffect(
         mediaFileId = audioFileId,
         preferredLanguage = state.preferredAudioLanguage,
@@ -203,12 +217,7 @@ fun TvDutchAutoSubtitles(
     DutchAutoSubtitlesEffect(
         mediaFileId = state.mediaFileId,
         sessionId = state.sessionId,
-        preferredLanguage = PreferredAudioLanguage.subtitleTarget(
-            subtitleLanguage = state.preferredTextLanguage,
-            audioPreference = state.preferredAudioLanguage,
-            playingAudioLanguage = selectedAudio?.let(catalogAudio::getOrNull)?.language
-                ?: state.audioTracks.firstOrNull { it.isSelected }?.language,
-        ),
+        preferredLanguage = subtitleTarget,
         tracks = state.subtitleUrls,
         selectedServerIndex = selected,
         playerOnlyLanguages = playerOnly.filterNot { it.isForced }.map { it.language },
