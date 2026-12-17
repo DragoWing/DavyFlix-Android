@@ -12,6 +12,11 @@
     <string name="cast_picker_updateTv">Kemas kini DavyFlix pada TV ini untuk menggunakan profil anda</string>
     <string name="cast_remote_error_accountUnavailable">Akaun DavyFlix yang aktif tidak tersedia.</string>
     <string name="cast_remote_error_updateBoth">Kemas kini DavyFlix pada kedua-dua peranti untuk menggunakan Kawalan jauh.</string>
+    <string name="curation_endTranslation">DavyFlix tidak dapat menemui kerja terjemahan itu. Semak item ini untuk melihat perubahan.</string>
+    <string name="curation_locksManagerFooter">Medan yang dikunci dikekalkan apabila DavyFlix memuat semula metadata daripada pembekal.</string>
+    <string name="curation_replaceMessage">Gantikan “%1$s” dengan “%2$s”? DavyFlix akan mengemas kini padanan dan memuat semula metadata item ini.</string>
+    <string name="curation_resetAlertMessage">DavyFlix akan mengalih keluar kunci medan, memulihkan metadata pembekal dan mengosongkan medan yang tiada nilai daripada pembekal.</string>
+    <string name="curation_stillRunning">DavyFlix masih memproses “%1$s”.</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="other">Laporan merangkumi versi dan binaan apl DavyFlix, versi Android, model peranti, butiran ranap dan log diagnostik yang anda semak. Bukti kelayakan pemasangan bernama samaran tidak dipautkan kepada akaun pada pelayan yang anda hos sendiri. Nama pengguna, e-mel, profil, alamat pelayan dan ID sesi main balik tidak disertakan. Laporan tidak sekali-kali dihantar secara automatik dan boleh disimpan sehingga %1$d hari.</item>
     </plurals>
@@ -48,6 +53,7 @@
     <string name="settings_cards_unsupported">Kemas kini pelayan DavyFlix anda untuk menyesuaikan kad media.</string>
     <string name="settings_episodes_footer">Undur semasa sambung semula melangkau ke belakang apabila anda kembali ke tajuk yang separa ditonton. Gesaan masih menonton menetapkan bilangan episod yang dimainkan berturut-turut sebelum DavyFlix bertanya sama ada anda masih menonton.</string>
     <string name="settings_homeSections_loadFailed">DavyFlix tidak dapat memuat semula baris Laman Utama. Cuba lagi apabila pelayan boleh dicapai.</string>
+    <string name="settings_homeSections_saveFailed">DavyFlix tidak dapat menyimpan baris Laman Utama.</string>
     <string name="settings_notifications_inAppFooter">Tunjukkan makluman dalam DavyFlix apabila keluaran baharu tiba.</string>
     <string name="settings_profileLaunch_afterOneHour_detail">Tunjukkan Siapa yang menonton apabila anda meninggalkan DavyFlix selama 1 jam.</string>
     <string name="settings_profileLaunch_afterTwelveHours_detail">Tunjukkan Siapa yang menonton apabila anda meninggalkan DavyFlix selama 12 jam.</string>
@@ -55,7 +61,7 @@
     <string name="settings_profileSelection_footer">Pilih bila DavyFlix bertanya siapa yang menonton. Ini hanya digunakan pada peranti ini.</string>
     <string name="settings_streaming_footer">%1$s Paksa laluan HDR membenarkan main balik HDR apabila TV ini tidak melaporkan sokongan. Pilihan ini tidak memaksa output HDMI ke HDR; Android mungkin masih menukar gambar kepada SDR. Dayakan pilihan ini hanya jika anda telah mengesahkan TV anda menyokong format sumber. Format yang tidak disokong mungkin menghasilkan skrin hitam atau warna yang salah. Bar hitam sebenar menghentikan DavyFlix daripada melukis bar di sekeliling gambar semasa main balik. Cuba pilihan ini jika bar kelihatan kelabu dalam HDR atau Dolby Vision, dan matikannya semula jika bar menjadi lebih cerah atau menunjukkan garis nipis.</string>
     <string name="settingsManifest_catalog_metadata_language_description">Bahasa sandaran yang diutamakan DavyFlix untuk tajuk, penerangan dan karya seni.</string>
-    <string name="settingsManifest_playback_audio_language_description">Pilih bahasa pertuturan yang patut diutamakan dahulu oleh DavyFlix.</string>
+    <string name="settingsManifest_playback_audio_language_description">Pilih bahasa pertuturan yang dimainkan dahulu oleh DavyFlix. Bahasa asal memilih bahasa yang digunakan semasa setiap tajuk dihasilkan.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Langkau intro secara automatik apabila DavyFlix dapat mengesannya.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Langkau imbasan “sebelum ini” secara automatik apabila DavyFlix dapat mengesannya.</string>
     <string name="settingsManifest_playback_buffering_quality_mode_description">Tindakan DavyFlix pada Auto apabila main balik terus menimbal. DavyFlix sentiasa bertanya sebelum menurunkan kualiti yang anda pilih.</string>
@@ -74,10 +80,26 @@
     <string name="setup_step_open">Buka DavyFlix pada telefon anda</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix tidak dapat mengesahkan penambahan tajuk ini ke kegemaran anda dengan pelayan, jadi tajuk ini tidak ditunjukkan sebagai disimpan.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix tidak dapat mengesahkan penambahan tajuk ini ke senarai tontonan anda dengan pelayan, jadi tajuk ini tidak ditunjukkan sebagai disimpan.</string>
+    <string name="shell_membership_notConfirmed_clearNotInterested">DavyFlix tidak dapat mengesahkan dengan pelayan bahawa tajuk ini dikembalikan ke dalam cadangan anda, jadi tajuk ini tidak ditunjukkan sebagai telah diubah.</string>
+    <string name="shell_membership_notConfirmed_markNotInterested">DavyFlix tidak dapat mengesahkan dengan pelayan bahawa tajuk ini ditanda Tidak berminat, jadi tajuk ini tidak ditunjukkan sebagai telah ditanda.</string>
     <string name="shell_membership_notConfirmed_removeFavorite">DavyFlix tidak dapat mengesahkan pengalihan keluar tajuk ini daripada kegemaran anda dengan pelayan, jadi tajuk ini tidak ditunjukkan sebagai disimpan.</string>
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix tidak dapat mengesahkan pengalihan keluar tajuk ini daripada senarai tontonan anda dengan pelayan, jadi tajuk ini tidak ditunjukkan sebagai disimpan.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">Akaun ini tidak log masuk dengan kata laluan DavyFlix. Minta bantuan pentadbir pelayan anda.</string>
     <string name="signIn_passwordChange_unconfirmedLead">DavyFlix tidak dapat menyemak sama ada kata laluan baharu anda telah disimpan. Cuba lagi sebentar lagi.</string>
+    <string name="siloSync_welcomeTitle">Selamat datang ke DavyFlix</string>
+    <string name="sync_customPageHelp">Android mungkin membuka pautan tersuai dalam pelayar anda. Kongsi pautan itu dengan DavyFlix, atau imbas atau tampalkannya dalam DavyFlix Sync. Jika kunci laluan tidak tersedia untuk tapak ini, gunakan kod pemulihan atau peranti lain. Gunakan geganti penggandingan yang sama pada kedua-dua peranti.</string>
+    <string name="sync_locked">Buka kunci untuk meneruskan dengan DavyFlix Sync</string>
+    <string name="sync_offerAfterWatch">Simpan senarai pelayan anda supaya anda boleh menggunakannya pada peranti lain. Anda juga boleh menyediakan DavyFlix Sync kemudian dalam Tetapan.</string>
+    <string name="sync_pageAccess">Apl ini memberikan nama ini. DavyFlix belum mengesahkan penerbitnya. Pilih akaun yang hendak dikongsi.</string>
+    <string name="sync_pageOpen">Imbas dengan DavyFlix</string>
+    <string name="sync_passkeyName">Pelayan DavyFlix</string>
+    <string name="sync_recoveryPrintHelp">Rahsiakan kod ini. Untuk memulihkan senarai pelayan anda, buka DavyFlix Sync dan imbas kod ini atau masukkan teks di bawah. Jika anda menetapkan kata laluan pemulihan, anda juga akan memerlukannya.</string>
+    <string name="sync_scanDevice">Pada telefon anda yang lain, buka Peranti dalam DavyFlix dan pilih Tambah peranti peribadi. Imbas kod ini dengan telefon itu.</string>
+    <string name="sync_stopUsing">Berhenti menggunakan DavyFlix Sync</string>
+    <string name="sync_title">DavyFlix Sync</string>
+    <string name="sync_tvCodeUnavailable">Kod tidak tersedia. Buka DavyFlix pada telefon yang menggunakan Wi-Fi yang sama untuk mencari TV ini.</string>
+    <string name="sync_tvSetupHelp">Imbas kod ini dengan telefon anda, atau buka DavyFlix pada Wi-Fi yang sama dan pilih TV ini.</string>
+    <string name="sync_updateRequired">Kemas kini DavyFlix untuk membuka versi senarai yang disimpan ini.</string>
     <string name="tvSetup_phoneDetail">Buka DavyFlix pada telefon atau tablet di Wi‑Fi yang sama. Terima kad persediaan dan DavyFlix akan membawa pelayan dan akaun ke sini dengan selamat.</string>
     <string name="tvSignIn_error_networkEmailInUse">Akaun dengan e-mel anda sudah wujud. Log masuk ke akaun itu dengan DavyFlix pada telefon anda atau di web, sambungkan %1$s dalam Tetapan log masuk, kemudian cuba lagi.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Sudah log masuk ke DavyFlix pada telefon anda? Buka DavyFlix pada Wi‑Fi yang sama dan telefon itu boleh log masuk ke TV ini untuk anda.</string>

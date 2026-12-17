@@ -31,6 +31,7 @@ data class WatchPartyFeatures(
     val maxMemberStateIds: Int,
     val voteHostOverride: Boolean,
     val sourceFallback: Boolean,
+    val partyUpgrades: Boolean = false,
 )
 
 sealed interface WatchPartyAvailability {
@@ -69,6 +70,7 @@ fun watchPartyAvailability(
     if (room.allowed != true || !playback.allowed) return WatchPartyAvailability.NotAllowed
     return WatchPartyAvailability.Available(
         WatchPartyFeatures(
+            partyUpgrades = room.partyUpgrades,
             stagedSelection = room.stagedSelection,
             stopPlayback = room.stopPlayback,
             selectionModeSwitch = room.selectionModeSwitch,

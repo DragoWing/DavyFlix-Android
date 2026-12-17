@@ -1,6 +1,5 @@
 package org.siloserver.silo.tv.ui.screens.detail
 
-import org.siloserver.silo.common.i18n.LocaleFormat
 import org.siloserver.silo.common.i18n.localizedResources
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -57,10 +56,10 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import org.siloserver.silo.model.catalog.Season
-import org.siloserver.silo.model.catalog.isSpecialsForDisplay
+import org.siloserver.silo.common.ui.seasonLabel
+import org.siloserver.silo.model.catalog.isSpecialsForDisplay // DavyFlix
 import org.siloserver.silo.tv.ui.theme.TvControlCorner
 import android.content.res.Resources
-import org.siloserver.silo.common.R as CommonR
 
 /**
  * Horizontal scroll of season chips. Mirrors `TVSeasonChipRow` on tvOS:
@@ -412,11 +411,11 @@ private fun TvSeasonChip(
 }
 
 internal fun tvSeasonPickerLabel(resources: Resources, season: Season): String {
-    if (season.isSpecialsForDisplay()) return resources.getString(CommonR.string.detail_specials)
+    if (season.isSpecialsForDisplay()) return resources.seasonLabel(season)
     // DavyFlix: a real name ("Murder House") shows as is; the server's numbered
     // stand-in ("Season 3", "Seizoen 3") reads as the localized "Seizoen 3".
     return season.title?.takeIf { it.isNotBlank() && !isNumberedSeasonStandIn(it, season.seasonNumber) }
-        ?: resources.getString(CommonR.string.detail_season, LocaleFormat.integer(season.seasonNumber))
+        ?: resources.seasonLabel(season)
 }
 
 // DavyFlix: "Season 3" / "Seizoen 3" names the season only by its number.

@@ -12,6 +12,11 @@
     <string name="cast_picker_updateTv">請更新這台電視上的 DavyFlix 以使用你的個人檔案</string>
     <string name="cast_remote_error_accountUnavailable">目前的 DavyFlix 帳號無法使用。</string>
     <string name="cast_remote_error_updateBoth">請在兩部裝置上更新 DavyFlix 以使用遙控功能。</string>
+    <string name="curation_endTranslation">DavyFlix 找不到翻譯作業。請檢查項目是否有變更。</string>
+    <string name="curation_locksManagerFooter">DavyFlix 從提供者重新整理中繼資料時，會保留已鎖定的欄位。</string>
+    <string name="curation_replaceMessage">要將「%1$s」取代為「%2$s」嗎？DavyFlix 將更新配對並重新整理其中繼資料。</string>
+    <string name="curation_resetAlertMessage">DavyFlix 會移除欄位鎖定、還原提供者的中繼資料，並清除提供者沒有提供值的欄位。</string>
+    <string name="curation_stillRunning">DavyFlix 仍在處理「%1$s」。</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="other">報告包含 DavyFlix App 版本與組建編號、Android 版本、裝置型號、當機詳細資料，以及你檢閱過的診斷記錄。假名化的安裝憑證不會連結至你自架伺服器上的帳號。報告不含使用者名稱、電子郵件、個人檔案、伺服器位址和播放工作階段 ID。報告絕不會自動傳送，最多可能保留 %1$d 天。</item>
     </plurals>
@@ -48,6 +53,7 @@
     <string name="settings_cards_unsupported">請更新你的 DavyFlix 伺服器以自訂媒體卡片。</string>
     <string name="settings_episodes_footer">「繼續播放時倒轉」會在你回到看到一半的作品時往回跳轉。「仍在觀看提示」可設定連續播放幾集後，DavyFlix 會詢問你是否仍在觀看。</string>
     <string name="settings_homeSections_loadFailed">DavyFlix 無法重新整理首頁列。請在可連線至伺服器時再試一次。</string>
+    <string name="settings_homeSections_saveFailed">DavyFlix 無法儲存首頁列。</string>
     <string name="settings_notifications_inAppFooter">有新作品推出時，在 DavyFlix 內顯示提醒。</string>
     <string name="settings_profileLaunch_afterOneHour_detail">離開 DavyFlix 1 小時後，顯示「誰在觀看」。</string>
     <string name="settings_profileLaunch_afterTwelveHours_detail">離開 DavyFlix 12 小時後，顯示「誰在觀看」。</string>
@@ -55,7 +61,7 @@
     <string name="settings_profileSelection_footer">選擇 DavyFlix 何時詢問誰在觀看。此設定只會套用至此裝置。</string>
     <string name="settings_streaming_footer">%1$s「強制 HDR 直通」可在這台電視未回報支援時允許 HDR 播放。這不會強制 HDMI 輸出切換為 HDR；Android 仍可能將畫面轉換為 SDR。請先確認你的電視支援來源格式再開啟。不支援的格式可能造成黑畫面或色彩錯誤。「真黑邊」會讓 DavyFlix 在播放期間不繪製畫面周圍的黑邊。若黑邊在 HDR 或 Dolby Vision 下看起來偏灰，可以試試看；若黑邊變亮或出現細線，請再次關閉。</string>
     <string name="settingsManifest_catalog_metadata_language_description">DavyFlix 在標題、簡介和圖片上優先使用的備用語言。</string>
-    <string name="settingsManifest_playback_audio_language_description">選擇 DavyFlix 優先使用的語音語言。</string>
+    <string name="settingsManifest_playback_audio_language_description">選擇 DavyFlix 優先播放的語音語言。選擇「原始語言」時，會使用每部作品製作時的語言。</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">DavyFlix 偵測到片頭時自動略過。</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">DavyFlix 偵測到「前情提要」時自動略過。</string>
     <string name="settingsManifest_playback_buffering_quality_mode_description">設為自動時，若播放持續緩衝，DavyFlix 要怎麼處理。降低你手動選擇的畫質前，DavyFlix 一律會先詢問。</string>
@@ -74,10 +80,26 @@
     <string name="setup_step_open">在手機上開啟 DavyFlix</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix 無法向伺服器確認已將此項目加入你的最愛，因此不會顯示為已儲存。</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix 無法向伺服器確認已將此項目加入你的待看清單，因此不會顯示為已儲存。</string>
+    <string name="shell_membership_notConfirmed_clearNotInterested">DavyFlix 無法向伺服器確認已將此作品放回你的推薦中，因此不會顯示為已變更。</string>
+    <string name="shell_membership_notConfirmed_markNotInterested">DavyFlix 無法向伺服器確認已將此作品標記為「不感興趣」，因此不會顯示為已標記。</string>
     <string name="shell_membership_notConfirmed_removeFavorite">DavyFlix 無法向伺服器確認已將此項目從你的最愛中移除，因此不會顯示為已儲存。</string>
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix 無法向伺服器確認已將此項目從你的待看清單中移除，因此不會顯示為已儲存。</string>
     <string name="signIn_passwordChange_error_noSiloPassword">這個帳號不是使用 DavyFlix 密碼登入。請向你的伺服器管理員尋求協助。</string>
     <string name="signIn_passwordChange_unconfirmedLead">DavyFlix 無法確認你的新密碼是否已儲存。請稍後再試一次。</string>
+    <string name="siloSync_welcomeTitle">歡迎使用 DavyFlix</string>
+    <string name="sync_customPageHelp">Android 可能會在瀏覽器中開啟自訂連結。請將連結分享給 DavyFlix，或在 DavyFlix Sync 中掃描或貼上連結。如果此網站無法使用通行密鑰，請改用復原碼或其他裝置。兩部裝置請使用相同的配對中繼。</string>
+    <string name="sync_locked">解鎖以繼續使用 DavyFlix Sync</string>
+    <string name="sync_offerAfterWatch">儲存你的伺服器清單，以便在其他裝置上使用。你也可以稍後在「設定」中設定 DavyFlix Sync。</string>
+    <string name="sync_pageAccess">此名稱由 App 提供，DavyFlix 尚未驗證其發行者。請選擇要分享的帳號。</string>
+    <string name="sync_pageOpen">使用 DavyFlix 掃描</string>
+    <string name="sync_passkeyName">DavyFlix 伺服器</string>
+    <string name="sync_recoveryPrintHelp">請妥善保密。若要還原你的伺服器清單，請開啟 DavyFlix Sync 並掃描此代碼，或輸入下方的文字。如果你設定了復原密碼，也需要輸入該密碼。</string>
+    <string name="sync_scanDevice">在你的另一支手機上開啟 DavyFlix 中的「裝置」，然後選擇「新增個人裝置」，再用那支手機掃描此代碼。</string>
+    <string name="sync_stopUsing">停止使用 DavyFlix Sync</string>
+    <string name="sync_title">DavyFlix Sync</string>
+    <string name="sync_tvCodeUnavailable">無法取得代碼。請在連上同一個 Wi-Fi 的手機上開啟 DavyFlix 來尋找這台電視。</string>
+    <string name="sync_tvSetupHelp">使用手機掃描此代碼，或在同一個 Wi-Fi 上開啟 DavyFlix 並選擇這台電視。</string>
+    <string name="sync_updateRequired">請更新 DavyFlix 以開啟此版本的已儲存清單。</string>
     <string name="tvSetup_phoneDetail">在連上同一個 Wi‑Fi 的手機或平板電腦上開啟 DavyFlix。接受設定卡片後，DavyFlix 會安全地帶入伺服器和帳號。</string>
     <string name="tvSignIn_error_networkEmailInUse">已有帳號使用你的電子郵件。請在手機或網頁上使用 DavyFlix 登入該帳號，在登入設定中連結 %1$s，然後再試一次。</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">已在手機上登入 DavyFlix？在同一個 Wi‑Fi 下開啟 App，就能幫這台電視登入。</string>
