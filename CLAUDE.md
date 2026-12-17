@@ -270,10 +270,9 @@ zijn eigen plan (`plan()` hieronder). Het AI-vangnet stuurt meteen het eigen pla
   ondertitel vanzelf aangaat zodra de server klaar is.
 - Telefoon: knop bovenaan het ondertitelmenu in `TracksSheet` (boven Uit en de sporen), logica en
   kaart in `PlayerOverlay`.
-- TV: eerste rij van de ondertitellijst in `HudSubtitlesPane` (`TvPlayerHud`), één keer omhoog
-  vanaf het huidige spoor, OK start hem. De knop Ondertiteling in de bedieningsbalk opent dat volledige
-  paneel (alle sporen, Ondertitels zoeken, AI), niet de korte lijst van upstream (`// DavyFlix:` bij
-  `onOpenQuickSubtitles` in `TvPlayerScreen`). De rij toont het percentage. De TV-only code staat in
+- TV: het ondertitelmenu van upstream (`HudSubtitlesMenu` in `TvPlayerHud`, sinds de sync van 17 december 2026)
+  krijgt de rij als eerste in "Meer zoeken" (de startrij als er nog geen sporen zijn) en bovenaan de
+  sporenpagina; OK start hem. De knop Ondertiteling in de bedieningsbalk opent dat menu al bij upstream. De rij toont het percentage. De TV-only code staat in
   `davyflix/kotlin-tv/eu/dragowing/davyflix/aisubs/TvDutchAiSubtitles.kt` (eigen `srcDir` in het
   DavyFlix-blok van `androidTvApp/build.gradle.kts`, omdat hij TV-spelerklassen gebruikt) en wordt
   aangeroepen vanuit `TvPlayerScreen`.
