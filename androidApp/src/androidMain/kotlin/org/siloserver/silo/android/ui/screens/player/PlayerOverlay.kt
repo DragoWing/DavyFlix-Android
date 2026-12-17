@@ -410,7 +410,8 @@ fun PlayerOverlay(
             val position = state.subtitleTracks.indexOfFirst { it.index == serverIndex }
             if (position >= 0) onSelectSubtitle(position)
         },
-        onDownload = viewModel::downloadSubtitle,
+        // DavyFlix: the automatic download is not from the search sheet.
+        onDownload = { viewModel.downloadSubtitle(it, automatic = true) },
         onStored = { subtitleId -> viewModel.refreshSubtitles(autoSelectSubtitleId = subtitleId) },
         audio = davyFlixAudioSources,
         playingRelease = DutchAutoSubtitles.playingRelease(

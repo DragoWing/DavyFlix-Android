@@ -223,7 +223,7 @@ fun TvDutchAutoSubtitles(
         playerOnlyLanguages = playerOnly.filterNot { it.isForced }.map { it.language },
         playerOnlySelected = playerOnlySelected,
         onSelect = viewModel::selectSubtitleOption,
-        onDownload = viewModel::downloadSubtitle,
+        onDownload = { viewModel.downloadSubtitle(it, automatic = true) },
         onStored = { subtitleId ->
             scope.launch { viewModel.refreshSubtitles(subtitleId, TvSubtitleRefreshSource.Download) }
         },
