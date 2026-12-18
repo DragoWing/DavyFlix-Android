@@ -71,11 +71,23 @@ object PreferredAudioLanguage {
     /** One audio track as the effect sees it. */
     data class Track(val language: String?, val title: String?)
 
-    /** The track to switch to, or null when the selected one already fits or none does. */
-    fun betterTrack(tracks: List<Track>, selected: Int?, preferred: String?): Int? {
-        if (tracks.size < 2 || base(preferred) == null) return null
+    /**
+     * The track to switch to, or null when the selected one already fits or none does.
+     * [playingLanguage] is the language of the track the player really plays: on a
+     * direct-played file the player can start the file's default track (a Turkish dub)
+     * while the server's plan names the English one, so the plan alone is not proof.
+     */
+    fun betterTrack(tracks: List<Track>, selected: Int?, preferred: String?, playingLanguage: String? = null): Int? {
+        val want = base(preferred)
+        if (tracks.size < 2 || want == null) return null
+        val playing = base(playingLanguage)
         val current = selected?.let(tracks::getOrNull)
-        if (current != null && trackMatches(current.language, current.title, preferred)) return null
+        if ((playing == null || playing == want) && current != null && trackMatches(current.language, current.title, preferred)) {
+            return null
+        }
+        if (playing != null && playing != want && current != null && trackMatches(current.language, current.title, preferred)) {
+            return selected
+        }
         return tracks.indexOfFirst { trackMatches(it.language, it.title, preferred) }.takeIf { it >= 0 }
     }
 }
@@ -94,9 +106,11 @@ fun PreferredAudioTrackEffect(
     selectedIndex: Int?,
     playerReady: Boolean,
     onSelect: (Int) -> Unit,
+    playingLanguage: String? = null,
 ) {
     val latestTracks by rememberUpdatedState(tracks)
     val latestSelected by rememberUpdatedState(selectedIndex)
+    val latestPlaying by rememberUpdatedState(playingLanguage)
     val latestSelect by rememberUpdatedState(onSelect)
     val handled = remember { mutableSetOf<Int>() }
     val active = mediaFileId != null && playerReady && PreferredAudioLanguage.base(preferredLanguage) != null
@@ -106,7 +120,7 @@ fun PreferredAudioTrackEffect(
         // Let the server's and Media3's own choice land first.
         delay(SETTLE_MS)
         if (!handled.add(fileId)) return@LaunchedEffect
-        PreferredAudioLanguage.betterTrack(latestTracks, latestSelected, preferredLanguage)?.let(latestSelect)
+        PreferredAudioLanguage.betterTrack(latestTracks, latestSelected, preferredLanguage, latestPlaying)?.let(latestSelect)
     }
 }
 
