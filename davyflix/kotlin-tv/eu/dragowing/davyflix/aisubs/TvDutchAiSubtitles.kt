@@ -213,6 +213,8 @@ fun TvDutchAutoSubtitles(
         selectedIndex = selectedAudio,
         playerReady = !state.awaitingFirstFrame,
         onSelect = viewModel::selectAudioOption,
+        // What Media3 really plays: a direct-played file can start its default dub.
+        playingLanguage = state.audioTracks.firstOrNull { it.isSelected }?.language,
     )
     DutchAutoSubtitlesEffect(
         mediaFileId = state.mediaFileId,
