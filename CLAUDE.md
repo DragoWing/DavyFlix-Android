@@ -386,6 +386,9 @@ GER/DEU, DL, Multi met Duits) en vraagt het passende audiospoor. De app doet de 
 - `PreferredAudioTrackEffect`: speelt een multi-audio stream 1,5 s na het eerste beeld nog een spoor in een
   andere taal terwijl er een in de voorkeurstaal is (ook herkend aan de titel, bijv. `und` met "Deutsch"), dan
   zet hij dat spoor één keer per bestand per spelerscherm aan. Een latere keuze van de kijker blijft staan.
+  Op TV kijkt hij ook naar de taal die Media3 echt speelt (`playingLanguage`): start een direct afgespeeld bestand
+  op zijn standaardspoor in een andere taal (bijv. een Turkse dub) terwijl het plan van de server Engels noemt, dan
+  schakelt hij meteen zodra de sporen bekend zijn, zonder de 1,5 s te wachten.
 - `subtitleTarget`: speelt er geen dub (het spelende spoor heeft een bekende andere taal) en heeft het profiel
   geen eigen ondertiteltaal, dan krijgt `DutchAutoSubtitlesEffect` de audiotaal als ondertiteltaal: bestaand
   spoor aan, anders zoeken en downloaden, en voor Nederlands het AI-vangnet. Zelfde regel als de webspeler

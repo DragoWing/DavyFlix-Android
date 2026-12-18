@@ -114,6 +114,20 @@ fun PreferredAudioTrackEffect(
     val latestSelect by rememberUpdatedState(onSelect)
     val handled = remember { mutableSetOf<Int>() }
     val active = mediaFileId != null && playerReady && PreferredAudioLanguage.base(preferredLanguage) != null
+    // The player already plays a known other language (a default dub the file flags):
+    // switch as soon as its tracks are known, before or right at the first frame,
+    // instead of letting the dub play for the settle delay.
+    val want = PreferredAudioLanguage.base(preferredLanguage)
+    val playingBase = PreferredAudioLanguage.base(playingLanguage)
+    val wrongNow = mediaFileId != null && want != null && playingBase != null && playingBase != want
+    LaunchedEffect(mediaFileId, wrongNow) {
+        val fileId = mediaFileId ?: return@LaunchedEffect
+        if (!wrongNow || fileId in handled) return@LaunchedEffect
+        val better = PreferredAudioLanguage.betterTrack(latestTracks, latestSelected, preferredLanguage, latestPlaying)
+            ?: return@LaunchedEffect
+        handled.add(fileId)
+        latestSelect(better)
+    }
     LaunchedEffect(mediaFileId, active) {
         val fileId = mediaFileId ?: return@LaunchedEffect
         if (!active || fileId in handled) return@LaunchedEffect
