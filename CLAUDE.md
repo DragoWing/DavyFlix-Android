@@ -568,6 +568,13 @@ vervangen tijdelijk het profielthema van iedereen; daarna geldt weer het eigen t
   (`CardOutline.shadowElevation`) en de rustschaduwen in `TvDetailEpisodeRail` en `TvDetailTrailersSection`.
 - Plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`.
 
+## Aanvraagstatus (geen download)
+
+De virtuele bibliotheek downloadt niets: een aanvraag in de wachtrij wacht tot de titel thuis te kijken is (digitale
+release). `davyflix/updater-res/values{,-nl}/davyflix_strings.xml` overschrijft daarom `requests_long_queued`
+("Wacht op release") en de stap `requests_stage_downloading` ("Klaarzetten") uit `strings_catalog.xml`. Komt zo'n key
+ooit ook in de gegenereerde branding-overlay (een "Silo"-tekst), haal hem dan hier weg en zet de tekst in het script.
+
 ## Bouwen en releasen
 
 - Lokaal: `./gradlew :androidApp:assembleDebug` en `./gradlew :androidTvApp:assembleDebug`.
