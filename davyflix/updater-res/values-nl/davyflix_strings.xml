@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-written DavyFlix strings (not generated; see CLAUDE.md). -->
+<resources>
+    <!-- DavyFlix: zie values/davyflix_strings.xml. -->
+    <string name="requests_long_queued">Wacht op release</string>
+    <string name="requests_stage_downloading">Klaarzetten</string>
+</resources>
