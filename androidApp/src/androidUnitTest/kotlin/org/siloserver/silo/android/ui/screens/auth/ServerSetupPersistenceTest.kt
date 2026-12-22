@@ -267,7 +267,7 @@ class ServerSetupPersistenceTest {
         awaitSettled(viewModel)
 
         assertEquals(
-            "This address is for Jellyfin-compatible apps. Use your main Silo server address instead.",
+            "This address is for Jellyfin-compatible apps. Use your main DavyFlix server address instead.", // DavyFlix: rebranded by davyflix/branding/res
             viewModel.uiState.value.error?.inEnglish(),
         )
         assertEquals(0, setupCalls)
@@ -291,7 +291,7 @@ class ServerSetupPersistenceTest {
         awaitSettled(viewModel)
 
         assertEquals(
-            "This address is for Jellyfin-compatible apps. Use your main Silo server address instead.",
+            "This address is for Jellyfin-compatible apps. Use your main DavyFlix server address instead.", // DavyFlix: rebranded by davyflix/branding/res
             viewModel.uiState.value.error?.inEnglish(),
         )
         assertEquals(emptyList(), tokenManager.serverUrlWrites)

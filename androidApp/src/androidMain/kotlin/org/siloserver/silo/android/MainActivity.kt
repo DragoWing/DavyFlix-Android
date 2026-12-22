@@ -309,6 +309,7 @@ class MainActivity : ComponentActivity() {
     }
 
     // DavyFlix: the light holiday effect pauses while keys are in use.
+    @android.annotation.SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         eu.dragowing.davyflix.theme.onHolidayEffectsUserInput()
         return super.dispatchKeyEvent(event)

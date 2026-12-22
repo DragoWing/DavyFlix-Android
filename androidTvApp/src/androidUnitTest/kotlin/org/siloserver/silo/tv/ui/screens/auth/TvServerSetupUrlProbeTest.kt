@@ -121,7 +121,7 @@ class TvServerSetupUrlProbeTest {
 
         val failure = assertIs<TvServerSetupProbeResult.Failure>(result)
         assertEquals(
-            "This address is for Jellyfin-compatible apps. Use your main Silo server address instead.",
+            "This address is for Jellyfin-compatible apps. Use your main DavyFlix server address instead.", // DavyFlix: rebranded by davyflix/branding/res
             failure.message.inEnglish(),
         )
         assertEquals(0, setupCalls)
@@ -137,7 +137,7 @@ class TvServerSetupUrlProbeTest {
 
         val failure = assertIs<TvServerSetupProbeResult.Failure>(result)
         assertEquals(
-            "This address is for Jellyfin-compatible apps. Use your main Silo server address instead.",
+            "This address is for Jellyfin-compatible apps. Use your main DavyFlix server address instead.", // DavyFlix: rebranded by davyflix/branding/res
             failure.message.inEnglish(),
         )
     }
