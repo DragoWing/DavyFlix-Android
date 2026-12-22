@@ -937,7 +937,7 @@ fun PlayerOverlay(
         // DavyFlix: the AI job's lines while it runs, until the finished track is on.
         eu.dragowing.davyflix.aisubs.AiLiveCueOverlay(
             jobId = subtitleTools.activeJob?.id,
-            visible = !tracksSheetVisible,
+            visible = trackPicker == null,
             fontSize = 18.sp,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -946,7 +946,7 @@ fun PlayerOverlay(
         )
 
         // DavyFlix: progress of the Dutch AI subtitle while the menu is closed.
-        if (davyFlixDutchAiPhase != null && !tracksSheetVisible &&
+        if (davyFlixDutchAiPhase != null && trackPicker == null &&
             !(davyFlixDutchAiPhase == "error" && aiFailureNotice != null)
         ) {
             val job = subtitleTools.activeJob
