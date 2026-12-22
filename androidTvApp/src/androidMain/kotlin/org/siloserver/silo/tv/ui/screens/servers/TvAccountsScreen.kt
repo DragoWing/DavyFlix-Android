@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import eu.dragowing.davyflix.settings.davyflixAccent
 import org.koin.compose.viewmodel.koinViewModel
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.common.i18n.stringResourceWithNames
@@ -51,6 +52,7 @@ import org.siloserver.silo.tv.ui.screens.settings.SettingsGroupHeaderStyle
 import org.siloserver.silo.tv.ui.screens.settings.SettingsGroupRowSpacing
 import org.siloserver.silo.tv.ui.screens.settings.SettingsPaneHeader
 import org.siloserver.silo.tv.ui.screens.settings.SettingsValueRow
+import org.siloserver.silo.tv.ui.screens.settings.TvSettingsCategory
 import org.siloserver.silo.tv.ui.theme.Spacing
 
 /**
@@ -130,6 +132,7 @@ fun TvAccountsScreen(
             icon = Icons.Outlined.Dns,
             title = stringResource(CommonR.string.accounts_title),
             blurb = stringResource(CommonR.string.servers_accounts_blurb),
+            accent = TvSettingsCategory.AccountServer.davyflixAccent, // DavyFlix: matches the settings category.
         )
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),

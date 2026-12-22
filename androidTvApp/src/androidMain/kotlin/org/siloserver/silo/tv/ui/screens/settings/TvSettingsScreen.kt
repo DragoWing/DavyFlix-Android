@@ -102,6 +102,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import eu.dragowing.davyflix.settings.davyflixAccent
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.siloserver.silo.common.R as CommonR
@@ -721,7 +722,8 @@ private fun SettingsRailCategoryRow(
             Icon(
                 imageVector = category.icon,
                 contentDescription = null,
-                tint = foreground,
+                // DavyFlix: colored per category like the phone app; dark on the focused platter.
+                tint = if (isFocused) foreground else category.davyflixAccent,
                 modifier = Modifier.size(17.dp),
             )
             Column(modifier = Modifier.weight(1f)) {
@@ -1002,12 +1004,18 @@ private fun SettingsPaneHeader(category: TvSettingsCategory) {
         icon = category.icon,
         title = stringResource(category.title),
         blurb = stringResource(category.blurb),
+        accent = category.davyflixAccent, // DavyFlix: colored per category like the phone app.
     )
 }
 
 /** The pane header for a settings page outside the rail (Settings › Accounts). */
 @Composable
-internal fun SettingsPaneHeader(icon: ImageVector, title: String, blurb: String) {
+internal fun SettingsPaneHeader(
+    icon: ImageVector,
+    title: String,
+    blurb: String,
+    accent: Color? = null, // DavyFlix: tints the glyph and its tile.
+) {
     Row(
         modifier = Modifier.padding(bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1017,14 +1025,14 @@ internal fun SettingsPaneHeader(icon: ImageVector, title: String, blurb: String)
             modifier = Modifier
                 .size(34.dp)
                 .clip(RoundedCornerShape(9.dp))
-                .background(TheatreGlassColors.Glass)
+                .background(accent?.copy(alpha = 0.14f) ?: TheatreGlassColors.Glass)
                 .border(1.dp, TheatreGlassColors.TopSpecular, RoundedCornerShape(9.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = TheatreGlassColors.PrimaryText,
+                tint = accent ?: TheatreGlassColors.PrimaryText,
                 modifier = Modifier.size(18.dp),
             )
         }

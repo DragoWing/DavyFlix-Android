@@ -538,6 +538,13 @@ settings-contract van DragoWing/DavyFlix), dus dezelfde op de website, de telefo
 - Alle plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`; zet ze na een sync terug als
   upstream ze verplaatst.
 
+## Gekleurde instellingen-iconen op TV
+
+Bij Silo heeft alleen de telefoon een kleur per instellingencategorie; DavyFlix doet dat op TV ook, met dezelfde
+kleuren (`SiloAccent` in `Color.kt` van de telefoon). Een gefocuste rij houdt het donkere icoon op de witte
+achtergrond. Kleuren: `davyflix/kotlin-tv/eu/dragowing/davyflix/settings/TvSettingsAccent.kt`; wijzigt upstream
+de telefoonkleuren, pas ze daar aan. Plekken, gemarkeerd met `// DavyFlix:`: `TvSettingsScreen` en `TvAccountsScreen`.
+
 ## Feestdag-thema's
 
 Kerst (6 t/m 27 december), Oud & Nieuw (28 december t/m 2 januari) en Halloween (25 oktober t/m 1 november)
