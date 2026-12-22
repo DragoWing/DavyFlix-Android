@@ -2235,12 +2235,8 @@ private fun TvProfileDropdown(
             },
         )
         if (showRequests) {
-            ProfileDropdownRow(
-                label = stringResource(CommonR.string.menu_requests),
-                icon = Icons.Filled.Inbox,
-                iconTint = TvAccent.Mint, // DavyFlix
-                onClick = onRequests,
-            )
+            // DavyFlix: iconTint. Keep the call on one line: TvUsabilityGuardTest matches its source text.
+            ProfileDropdownRow(label = stringResource(CommonR.string.menu_requests), icon = Icons.Filled.Inbox, iconTint = TvAccent.Mint, onClick = onRequests)
         }
         if (showWatchParty) {
             ProfileDropdownRow(
