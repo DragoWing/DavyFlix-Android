@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">מתבצע חיפוש טלוויזיות עם DavyFlix…</string>
     <string name="cast_picker_updateTv">יש לעדכן את DavyFlix בטלוויזיה הזו כדי להשתמש בפרופיל שלך</string>
     <string name="cast_remote_error_accountUnavailable">חשבון ה-DavyFlix הפעיל לא זמין.</string>
+    <string name="cast_remote_error_connectionFailed">החיבור ל-DavyFlix Cast נכשל.</string>
+    <string name="cast_remote_error_notConnected">אין חיבור ל-DavyFlix Cast.</string>
     <string name="cast_remote_error_updateBoth">יש לעדכן את DavyFlix בשני המכשירים כדי להשתמש בשלט הרחוק.</string>
     <string name="curation_endTranslation">עבודת התרגום לא נמצאה ב-DavyFlix. יש לבדוק אם חלו שינויים בפריט.</string>
     <string name="curation_locksManagerFooter">שדות נעולים נשמרים כש-DavyFlix מרענן מטא-נתונים מהספקים.</string>

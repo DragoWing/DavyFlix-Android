@@ -811,7 +811,7 @@ class TvSiloCastReceiver(
                 SiloCastMessage.Error(
                     SiloCastError(
                         code = "version_unsupported",
-                        message = "Update Silo on both devices to continue.",
+                        message = "Update DavyFlix on both devices to continue.", // DavyFlix
                     ),
                 ),
             )
@@ -875,7 +875,7 @@ class TvSiloCastReceiver(
                 session,
                 offer.requestId,
                 SiloCastHandoffCancelReason.VersionUnsupported,
-                "Update Silo on both devices to continue.",
+                "Update DavyFlix on both devices to continue.", // DavyFlix
             )
             return
         }
@@ -1143,7 +1143,7 @@ class TvSiloCastReceiver(
         if (!AndroidServerRegistry.serversMatch(launch.serverId, launchIdentity, identity.serverId, identity.serverIdentity)) {
             session.send(
                 SiloCastMessage.Error(
-                    SiloCastError(code = "server_mismatch", message = "This TV is connected to a different Silo server."),
+                    SiloCastError(code = "server_mismatch", message = "This TV is connected to a different DavyFlix server."), // DavyFlix
                 ),
             )
             return
@@ -1306,7 +1306,7 @@ class TvSiloCastReceiver(
         if (session.isAuthorized) return true
         session.send(
             SiloCastMessage.Error(
-                SiloCastError(code = "unauthorized", message = "Connect with a matching Silo account first."),
+                SiloCastError(code = "unauthorized", message = "Connect with a matching DavyFlix account first."), // DavyFlix
             ),
         )
         return false
@@ -1398,7 +1398,7 @@ class TvSiloCastReceiver(
                         SiloCastMessage.Error(
                             SiloCastError(
                                 code = "server_mismatch",
-                                message = "This TV is now playing from a different Silo server.",
+                                message = "This TV is now playing from a different DavyFlix server.", // DavyFlix
                             ),
                         ),
                     )

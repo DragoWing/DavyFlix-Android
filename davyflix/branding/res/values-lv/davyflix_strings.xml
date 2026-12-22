@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">Notiek DavyFlix televizoru meklēšana…</string>
     <string name="cast_picker_updateTv">Atjauniniet DavyFlix šajā televizorā, lai izmantotu savu profilu</string>
     <string name="cast_remote_error_accountUnavailable">Aktīvais DavyFlix konts nav pieejams.</string>
+    <string name="cast_remote_error_connectionFailed">Neizdevās izveidot DavyFlix Cast savienojumu.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast savienojums nav izveidots.</string>
     <string name="cast_remote_error_updateBoth">Atjauniniet DavyFlix abās ierīcēs, lai izmantotu tālvadību.</string>
     <string name="curation_endTranslation">DavyFlix neatrada tulkošanas darbu. Pārbaudiet, vai vienumā ir izmaiņas.</string>
     <string name="curation_locksManagerFooter">Kad DavyFlix atsvaidzina metadatus no nodrošinātājiem, bloķētie lauki tiek saglabāti.</string>

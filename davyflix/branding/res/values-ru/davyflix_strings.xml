@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">Поиск телевизоров с DavyFlix…</string>
     <string name="cast_picker_updateTv">Обновите DavyFlix на этом телевизоре, чтобы использовать свой профиль</string>
     <string name="cast_remote_error_accountUnavailable">Активный аккаунт DavyFlix недоступен.</string>
+    <string name="cast_remote_error_connectionFailed">Не удалось подключиться через DavyFlix Cast.</string>
+    <string name="cast_remote_error_notConnected">Нет подключения DavyFlix Cast.</string>
     <string name="cast_remote_error_updateBoth">Обновите DavyFlix на обоих устройствах, чтобы использовать пульт управления.</string>
     <string name="curation_endTranslation">DavyFlix не удалось найти задание перевода. Проверьте, изменился ли элемент.</string>
     <string name="curation_locksManagerFooter">Заблокированные поля сохраняются, когда DavyFlix обновляет метаданные от провайдеров.</string>

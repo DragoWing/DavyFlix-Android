@@ -36,10 +36,12 @@ BRAND = "DavyFlix"
 BACKGROUND = (11, 13, 18)
 BACKGROUND_HEX = "#FF0B0D12"
 
-# "Silo" as a word, except product names DavyFlix does not own: the Silo
-# project's hosted diagnostics service and the SiloCast protocol. ASCII
-# letter guards instead of \b, so "Silo" next to CJK text still matches.
+# "Silo" as a word, except the Silo project's hosted diagnostics service,
+# which DavyFlix does not own. ASCII letter guards instead of \b, so "Silo"
+# next to CJK text still matches.
 SILO_WORD = re.compile(r"(?<![A-Za-z])Silo(?![A-Za-z])(?!\s+Diagnostics)")
+# The cast feature as the user sees it ("SiloCast connection failed").
+SILOCAST_WORD = re.compile(r"(?<![A-Za-z])SiloCast(?![A-Za-z])")
 
 # Strings about the official Silo Roku app keep saying Silo, because that is
 # the app the user has to open on the Roku.
@@ -208,7 +210,7 @@ def splash_video(mark: Image.Image, relative: str, width: int, height: int, fps:
 
 
 def rebrand(text: str) -> str:
-    return SILO_WORD.sub(BRAND, text)
+    return SILO_WORD.sub(BRAND, SILOCAST_WORD.sub(BRAND + " Cast", text))
 
 
 def string_overrides() -> None:
@@ -228,7 +230,8 @@ def string_overrides() -> None:
             return False
         if element.get("translatable") == "false" and name != "app_name":
             return False
-        return bool(SILO_WORD.search("".join(element.itertext())))
+        text = "".join(element.itertext())
+        return bool(SILO_WORD.search(text) or SILOCAST_WORD.search(text))
 
     per_locale: dict[str, list[ET.Element]] = {}
     for folder in sorted(CATALOG.glob("values*")):

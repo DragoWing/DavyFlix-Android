@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">Hľadajú sa televízory s aplikáciou DavyFlix…</string>
     <string name="cast_picker_updateTv">Aktualizujte aplikáciu DavyFlix na tomto televízore, aby ste mohli použiť svoj profil</string>
     <string name="cast_remote_error_accountUnavailable">Aktívny účet DavyFlix nie je dostupný.</string>
+    <string name="cast_remote_error_connectionFailed">Pripojenie DavyFlix Cast zlyhalo.</string>
+    <string name="cast_remote_error_notConnected">Spojenie DavyFlix Cast nie je aktívne.</string>
     <string name="cast_remote_error_updateBoth">Aktualizujte aplikáciu DavyFlix na oboch zariadeniach, aby ste mohli používať diaľkové ovládanie.</string>
     <string name="curation_endTranslation">DavyFlix nenašlo úlohu prekladu. Skontrolujte zmeny v položke.</string>
     <string name="curation_locksManagerFooter">Uzamknuté polia sa zachovajú, keď DavyFlix obnovuje metadáta od poskytovateľov.</string>

@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">Đang tìm DavyFlix TV…</string>
     <string name="cast_picker_updateTv">Cập nhật DavyFlix trên TV này để dùng hồ sơ của bạn</string>
     <string name="cast_remote_error_accountUnavailable">Tài khoản DavyFlix đang dùng không khả dụng.</string>
+    <string name="cast_remote_error_connectionFailed">Kết nối DavyFlix Cast không thành công.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast chưa kết nối.</string>
     <string name="cast_remote_error_updateBoth">Cập nhật DavyFlix trên cả hai thiết bị để dùng Điều khiển từ xa.</string>
     <string name="curation_endTranslation">DavyFlix không tìm thấy công việc dịch. Kiểm tra mục này để xem các thay đổi.</string>
     <string name="curation_locksManagerFooter">Các trường đã khóa được giữ nguyên khi DavyFlix làm mới siêu dữ liệu từ nhà cung cấp.</string>

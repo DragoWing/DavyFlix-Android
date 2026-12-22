@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">Mencari TV DavyFlix…</string>
     <string name="cast_picker_updateTv">Perbarui DavyFlix di TV ini untuk menggunakan profil Anda</string>
     <string name="cast_remote_error_accountUnavailable">Akun DavyFlix yang aktif tidak tersedia.</string>
+    <string name="cast_remote_error_connectionFailed">Koneksi DavyFlix Cast gagal.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast tidak terhubung.</string>
     <string name="cast_remote_error_updateBoth">Perbarui DavyFlix di kedua perangkat untuk menggunakan Kontrol jarak jauh.</string>
     <string name="curation_endTranslation">DavyFlix tidak dapat menemukan pekerjaan terjemahan. Periksa perubahan pada item.</string>
     <string name="curation_locksManagerFooter">Kolom yang dikunci tetap dipertahankan saat DavyFlix menyegarkan metadata dari penyedia.</string>

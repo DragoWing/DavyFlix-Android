@@ -31,9 +31,15 @@ zodat upstream-bestanden bijna ongewijzigd blijven en "Sync fork" zonder conflic
 - Die map wordt gegenereerd. Nooit met de hand bewerken; draai
   `python3 davyflix/scripts/generate_branding.py` (vereist `pip install pillow` en `ffmpeg`).
   Het script vervangt het woord "Silo" door "DavyFlix" in elke string van de gegenereerde
-  catalogus (`android-shared/src/androidMain/res/values*/strings_catalog.xml`), behalve
-  "Silo Diagnostics", "SiloCast", strings over Roku (de Roku draait de officiële Silo-app) en de
-  boerderij-avatar "silo" (`profiles_farm_silo`, `KEEP_KEYS` in het script).
+  catalogus (`android-shared/src/androidMain/res/values*/strings_catalog.xml`) en "SiloCast" door
+  "DavyFlix Cast", behalve "Silo Diagnostics" (de hosted dienst van het Silo-project), strings over Roku
+  (de Roku draait de officiële Silo-app) en de boerderij-avatar "silo" (`profiles_farm_silo`, `KEEP_KEYS`
+  in het script).
+- Hardcoded zichtbare teksten in Kotlin die het script niet bereikt, gemarkeerd met `// DavyFlix`:
+  `SettingsAcknowledgements.SOURCE_CODE_URL` (Over → Broncode wijst naar DragoWing/DavyFlix-Android),
+  `SILO_TV_NAME` ("DavyFlix TV") en de foutmeldingen die de TV naar de telefoon stuurt
+  (`TvSiloCastReceiver`, `RemotePlaybackIdentityManager`). De downloadmap `Movies/Silo/` blijft, anders
+  vindt de app bestaande downloads niet meer.
 - Opstartanimatie: `davyflix/kotlin/eu/dragowing/davyflix/DavyFlixStartupSplash.kt` tekent het
   DavyFlix-logo (`davyflix_splash_mark`) met een fade, schaal en één pulse in Compose. Het script
   overschrijft ook de Silo-video's `startup_splash.mp4` en `startup_splash_hd.mp4` en

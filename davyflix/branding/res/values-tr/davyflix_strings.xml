@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">DavyFlix TV’ler aranıyor…</string>
     <string name="cast_picker_updateTv">Profilinizi kullanmak için bu TV’de DavyFlix’yu güncelleyin</string>
     <string name="cast_remote_error_accountUnavailable">Etkin DavyFlix hesabı kullanılamıyor.</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Cast bağlantısı başarısız oldu.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast bağlı değil.</string>
     <string name="cast_remote_error_updateBoth">Uzaktan kumandayı kullanmak için her iki cihazda da DavyFlix’yu güncelleyin.</string>
     <string name="curation_endTranslation">DavyFlix çeviri işini bulamadı. Öğede değişiklik olup olmadığını kontrol edin.</string>
     <string name="curation_locksManagerFooter">DavyFlix, sağlayıcılardan meta verileri yenilediğinde kilitli alanlar korunur.</string>

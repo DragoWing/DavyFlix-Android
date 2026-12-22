@@ -11,6 +11,8 @@
     <string name="cast_picker_playOnSiloTv">Lejátszás DavyFlix TV-n</string>
     <string name="cast_picker_searching">DavyFlix TV-k keresése…</string>
     <string name="cast_remote_error_accountUnavailable">Az aktív DavyFlix-fiók nem érhető el.</string>
+    <string name="cast_remote_error_connectionFailed">Nem sikerült létrehozni a DavyFlix Cast-kapcsolatot.</string>
+    <string name="cast_remote_error_notConnected">A DavyFlix Cast nincs csatlakoztatva.</string>
     <string name="curation_endTranslation">A DavyFlix nem találta a fordítási műveletet. Ellenőrizze, hogy változott-e az elem.</string>
     <string name="curation_locksManagerFooter">A zárolt mezők megmaradnak, amikor a DavyFlix frissíti a metaadatokat a szolgáltatóktól.</string>
     <string name="curation_replaceMessage">Lecseréli a(z) „%1$s” című elemet erre: „%2$s”? A DavyFlix frissíti az egyezést és a metaadatokat.</string>

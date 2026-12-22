@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">Αναζήτηση τηλεοράσεων με DavyFlix…</string>
     <string name="cast_picker_updateTv">Ενημερώστε το DavyFlix σε αυτήν την τηλεόραση για να χρησιμοποιήσετε το προφίλ σας</string>
     <string name="cast_remote_error_accountUnavailable">Ο ενεργός λογαριασμός DavyFlix δεν είναι διαθέσιμος.</string>
+    <string name="cast_remote_error_connectionFailed">Η σύνδεση DavyFlix Cast απέτυχε.</string>
+    <string name="cast_remote_error_notConnected">Το DavyFlix Cast δεν είναι συνδεδεμένο.</string>
     <string name="cast_remote_error_updateBoth">Ενημερώστε το DavyFlix και στις δύο συσκευές για να χρησιμοποιήσετε τον τηλεχειρισμό.</string>
     <string name="curation_endTranslation">Το DavyFlix δεν βρήκε τη διεργασία μετάφρασης. Ελέγξτε αν υπάρχουν αλλαγές στο στοιχείο.</string>
     <string name="curation_locksManagerFooter">Τα κλειδωμένα πεδία διατηρούνται όταν το DavyFlix ανανεώνει τα μεταδεδομένα από τους παρόχους.</string>

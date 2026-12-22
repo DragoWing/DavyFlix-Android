@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">Пошук телевізорів DavyFlix…</string>
     <string name="cast_picker_updateTv">Оновіть DavyFlix на цьому телевізорі, щоб використовувати свій профіль</string>
     <string name="cast_remote_error_accountUnavailable">Активний обліковий запис DavyFlix недоступний.</string>
+    <string name="cast_remote_error_connectionFailed">Не вдалося встановити з’єднання DavyFlix Cast.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast не під’єднано.</string>
     <string name="cast_remote_error_updateBoth">Оновіть DavyFlix на обох пристроях, щоб використовувати дистанційне керування.</string>
     <string name="curation_endTranslation">DavyFlix не вдалося знайти операцію перекладу. Перевірте, чи змінився елемент.</string>
     <string name="curation_locksManagerFooter">Заблоковані поля зберігаються, коли DavyFlix оновлює метадані від постачальників.</string>

@@ -10,6 +10,8 @@
     <string name="cast_picker_searching">Söker efter tv-apparater med DavyFlix…</string>
     <string name="cast_picker_updateTv">Uppdatera DavyFlix på den här tv:n för att använda din profil</string>
     <string name="cast_remote_error_accountUnavailable">Det aktiva DavyFlix-kontot är inte tillgängligt.</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Cast-anslutningen misslyckades.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast är inte anslutet.</string>
     <string name="cast_remote_error_updateBoth">Uppdatera DavyFlix på båda enheterna för att använda fjärrstyrning.</string>
     <string name="curation_endTranslation">DavyFlix kunde inte hitta översättningsjobbet. Kontrollera om objektet har ändrats.</string>
     <string name="curation_locksManagerFooter">Låsta fält behålls när DavyFlix uppdaterar metadata från leverantörer.</string>

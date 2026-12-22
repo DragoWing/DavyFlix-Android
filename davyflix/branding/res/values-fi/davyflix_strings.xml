@@ -10,6 +10,8 @@
     <string name="cast_picker_searching">Etsitään DavyFlix-televisioita…</string>
     <string name="cast_picker_updateTv">Päivitä DavyFlix tähän televisioon, jotta voit käyttää profiiliasi</string>
     <string name="cast_remote_error_accountUnavailable">Aktiivinen DavyFlix-tili ei ole käytettävissä.</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Cast-yhteys epäonnistui.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast-yhteyttä ei ole muodostettu.</string>
     <string name="cast_remote_error_updateBoth">Päivitä DavyFlix molempiin laitteisiin, jotta voit käyttää kauko-ohjausta.</string>
     <string name="curation_endTranslation">DavyFlix ei löytänyt käännöstyötä. Tarkista, onko kohde muuttunut.</string>
     <string name="curation_locksManagerFooter">Lukitut kentät säilyvät, kun DavyFlix päivittää metatiedot palveluista.</string>

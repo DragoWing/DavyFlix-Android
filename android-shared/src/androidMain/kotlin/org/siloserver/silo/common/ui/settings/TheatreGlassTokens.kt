@@ -130,7 +130,7 @@ fun Modifier.theatreGlassCanvas(): Modifier = drawBehind {
 /** Shared legal, source, and Acknowledgements credit entries for Phone, Tablet, and TV. */
 object SettingsAcknowledgements {
     const val PRIVACY_POLICY_URL = "https://siloserver.org/privacy"
-    const val SOURCE_CODE_URL = "https://github.com/Silo-Server/silo-android"
+    const val SOURCE_CODE_URL = "https://github.com/DragoWing/DavyFlix-Android" // DavyFlix: our own source
 
     data class ServiceCredit(
         val name: String,

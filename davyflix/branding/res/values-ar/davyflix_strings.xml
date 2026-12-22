@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">جارٍ البحث عن أجهزة DavyFlix TV…</string>
     <string name="cast_picker_updateTv">حدّث DavyFlix على هذا التلفزيون لاستخدام ملفك الشخصي</string>
     <string name="cast_remote_error_accountUnavailable">حساب DavyFlix النشط غير متاح.</string>
+    <string name="cast_remote_error_connectionFailed">فشل اتصال DavyFlix Cast.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast غير متصل.</string>
     <string name="cast_remote_error_updateBoth">حدّث DavyFlix على كلا الجهازين لاستخدام التحكم عن بُعد.</string>
     <string name="curation_endTranslation">تعذّر على DavyFlix العثور على عملية الترجمة. تحقق من العنصر لمعرفة التغييرات.</string>
     <string name="curation_locksManagerFooter">تُحفظ الحقول المقفلة عندما يحدّث DavyFlix البيانات الوصفية من المزودين.</string>

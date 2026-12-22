@@ -11,6 +11,7 @@
     <string name="cast_picker_searching">Traženje DavyFlix televizora…</string>
     <string name="cast_picker_updateTv">Ažurirajte DavyFlix na ovom TV-u da biste koristili svoj profil</string>
     <string name="cast_remote_error_accountUnavailable">Aktivni DavyFlix račun nije dostupan.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast nije povezan.</string>
     <string name="cast_remote_error_updateBoth">Ažurirajte DavyFlix na oba uređaja da biste koristili daljinsko upravljanje.</string>
     <string name="curation_endTranslation">DavyFlix nije mogao pronaći posao prijevoda. Provjerite je li se stavka promijenila.</string>
     <string name="curation_locksManagerFooter">Zaključana polja ostaju nepromijenjena kada DavyFlix osvježava metapodatke od pružatelja.</string>

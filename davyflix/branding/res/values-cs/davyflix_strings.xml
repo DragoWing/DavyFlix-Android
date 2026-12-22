@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">Hledání televizí se DavyFlix…</string>
     <string name="cast_picker_updateTv">Aktualizujte DavyFlix na této televizi, abyste mohli použít svůj profil</string>
     <string name="cast_remote_error_accountUnavailable">Aktivní účet DavyFlix není k dispozici.</string>
+    <string name="cast_remote_error_connectionFailed">Připojení DavyFlix Cast selhalo.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast není připojen.</string>
     <string name="cast_remote_error_updateBoth">Chcete-li používat dálkové ovládání, aktualizujte DavyFlix na obou zařízeních.</string>
     <string name="curation_endTranslation">DavyFlix nemůže najít úlohu překladu. Zkontrolujte, zda se položka změnila.</string>
     <string name="curation_locksManagerFooter">Zamčená pole zůstanou zachována, když DavyFlix aktualizuje metadata od poskytovatelů.</string>

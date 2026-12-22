@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">Ieškoma „DavyFlix“ televizorių…</string>
     <string name="cast_picker_updateTv">Atnaujinkite „DavyFlix“ šiame televizoriuje, kad galėtumėte naudoti savo profilį</string>
     <string name="cast_remote_error_accountUnavailable">Aktyvi „DavyFlix“ paskyra nepasiekiama.</string>
+    <string name="cast_remote_error_connectionFailed">Nepavyko užmegzti „DavyFlix Cast“ ryšio.</string>
+    <string name="cast_remote_error_notConnected">„DavyFlix Cast“ ryšys neužmegztas.</string>
     <string name="cast_remote_error_updateBoth">Atnaujinkite „DavyFlix“ abiejuose įrenginiuose, kad galėtumėte naudoti nuotolinį valdymą.</string>
     <string name="curation_endTranslation">„DavyFlix“ nepavyko rasti vertimo darbo. Patikrinkite, ar elementas pasikeitė.</string>
     <string name="curation_locksManagerFooter">Užrakinti laukai nekeičiami, kai „DavyFlix“ atnaujina metaduomenis iš teikėjų.</string>

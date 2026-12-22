@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">Zoeken naar DavyFlix-tv’s…</string>
     <string name="cast_picker_updateTv">Werk DavyFlix op deze tv bij om je profiel te gebruiken</string>
     <string name="cast_remote_error_accountUnavailable">Het actieve DavyFlix-account is niet beschikbaar.</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Cast-verbinding is mislukt.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast is niet verbonden.</string>
     <string name="cast_remote_error_updateBoth">Werk DavyFlix op beide apparaten bij om de afstandsbediening te gebruiken.</string>
     <string name="curation_endTranslation">DavyFlix kan de vertaaljob niet vinden. Controleer het item op wijzigingen.</string>
     <string name="curation_locksManagerFooter">Vergrendelde velden blijven behouden wanneer DavyFlix metadata van providers vernieuwt.</string>

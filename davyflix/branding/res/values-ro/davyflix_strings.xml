@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">Se caută televizoare DavyFlix…</string>
     <string name="cast_picker_updateTv">Actualizați aplicația DavyFlix pe acest televizor pentru a folosi profilul dvs.</string>
     <string name="cast_remote_error_accountUnavailable">Contul DavyFlix activ nu este disponibil.</string>
+    <string name="cast_remote_error_connectionFailed">Conexiunea DavyFlix Cast a eșuat.</string>
+    <string name="cast_remote_error_notConnected">Conexiunea DavyFlix Cast nu este activă.</string>
     <string name="cast_remote_error_updateBoth">Actualizați aplicația DavyFlix pe ambele dispozitive pentru a folosi funcția Control de la distanță.</string>
     <string name="curation_endTranslation">DavyFlix nu a putut găsi jobul de traducere. Verificați dacă elementul s-a modificat.</string>
     <string name="curation_locksManagerFooter">Câmpurile blocate se păstrează când DavyFlix reîmprospătează metadatele de la furnizori.</string>

@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">正在搜索DavyFlix电视……</string>
     <string name="cast_picker_updateTv">更新此电视上的DavyFlix以使用你的个人资料</string>
     <string name="cast_remote_error_accountUnavailable">当前的DavyFlix账户不可用。</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Cast连接失败。</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast未连接。</string>
     <string name="cast_remote_error_updateBoth">请在两台设备上更新DavyFlix以使用远程控制。</string>
     <string name="curation_endTranslation">DavyFlix找不到翻译作业。请检查该项目是否有更改。</string>
     <string name="curation_locksManagerFooter">DavyFlix从提供商刷新元数据时，已锁定的字段会保留。</string>

@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">DavyFlix TVを検索中…</string>
     <string name="cast_picker_updateTv">プロフィールを使用するには、このテレビのDavyFlixをアップデートしてください</string>
     <string name="cast_remote_error_accountUnavailable">使用中のDavyFlixアカウントを利用できません。</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Castに接続できませんでした。</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Castが接続されていません。</string>
     <string name="cast_remote_error_updateBoth">リモコンを使用するには、両方のデバイスのDavyFlixをアップデートしてください。</string>
     <string name="curation_endTranslation">DavyFlixは翻訳ジョブを見つけられませんでした。アイテムの変更を確認してください。</string>
     <string name="curation_locksManagerFooter">ロックされたフィールドは、DavyFlixがプロバイダーからメタデータを更新しても保持されます。</string>

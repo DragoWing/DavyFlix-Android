@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">Ricerca di DavyFlix TV…</string>
     <string name="cast_picker_updateTv">Aggiorna DavyFlix su questa TV per usare il tuo profilo</string>
     <string name="cast_remote_error_accountUnavailable">L’account DavyFlix attivo non è disponibile.</string>
+    <string name="cast_remote_error_connectionFailed">Connessione DavyFlix Cast non riuscita.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast non è connesso.</string>
     <string name="cast_remote_error_updateBoth">Aggiorna DavyFlix su entrambi i dispositivi per usare Controllo remoto.</string>
     <string name="curation_endTranslation">DavyFlix non ha trovato il processo di traduzione. Controlla eventuali modifiche all’elemento.</string>
     <string name="curation_locksManagerFooter">I campi bloccati vengono mantenuti quando DavyFlix aggiorna i metadati dai provider.</string>

@@ -11,6 +11,8 @@
     <string name="cast_picker_searching">กำลังค้นหา DavyFlix TV…</string>
     <string name="cast_picker_updateTv">อัปเดต DavyFlix บนทีวีเครื่องนี้เพื่อใช้โปรไฟล์ของคุณ</string>
     <string name="cast_remote_error_accountUnavailable">บัญชี DavyFlix ที่ใช้งานอยู่ไม่พร้อมใช้งาน</string>
+    <string name="cast_remote_error_connectionFailed">การเชื่อมต่อ DavyFlix Cast ล้มเหลว</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast ไม่ได้เชื่อมต่ออยู่</string>
     <string name="cast_remote_error_updateBoth">อัปเดต DavyFlix บนอุปกรณ์ทั้งสองเครื่องเพื่อใช้รีโมตคอนโทรล</string>
     <string name="curation_endTranslation">DavyFlix ไม่พบงานแปล โปรดตรวจสอบการเปลี่ยนแปลงในรายการ</string>
     <string name="curation_locksManagerFooter">ช่องที่ล็อกไว้จะคงเดิมเมื่อ DavyFlix รีเฟรชข้อมูลเมตาจากผู้ให้บริการ</string>

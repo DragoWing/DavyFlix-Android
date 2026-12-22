@@ -11,6 +11,7 @@
     <string name="cast_picker_searching">DavyFlix telerite otsimine…</string>
     <string name="cast_picker_updateTv">Värskendage selles teleris DavyFlix, et kasutada oma profiili</string>
     <string name="cast_remote_error_accountUnavailable">Aktiivne DavyFlix konto pole saadaval.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Cast pole ühendatud.</string>
     <string name="cast_remote_error_updateBoth">Kaugjuhtimise kasutamiseks värskendage DavyFlix mõlemas seadmes.</string>
     <string name="curation_endTranslation">DavyFlix ei leidnud tõlketööd. Kontrollige, kas üksuses on muudatusi.</string>
     <string name="curation_locksManagerFooter">Lukustatud väljad säilivad, kui DavyFlix värskendab metaandmeid teenusepakkujatelt.</string>

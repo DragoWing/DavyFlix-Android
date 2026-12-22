@@ -109,7 +109,7 @@ class RemotePlaybackIdentityManager(
         val serverUrl = resolveServerUrl(offer)
         val capability = deviceLoginApi.remotePlaybackCapabilityAt(serverUrl).successOrThrow()
         require(capability.remotePlaybackHandoff && SiloCastProtocol.version in capability.protocolVersions) {
-            "The phone's Silo server does not support remote playback handoff."
+            "The phone's DavyFlix server does not support remote playback handoff." // DavyFlix
         }
 
         val started = deviceLoginApi.startRemotePlaybackAt(
