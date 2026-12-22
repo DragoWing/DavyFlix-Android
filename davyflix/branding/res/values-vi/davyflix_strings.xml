@@ -27,8 +27,10 @@
     </plurals>
     <string name="diagnostics_destination_myServer">Máy chủ DavyFlix của tôi</string>
     <string name="diagnostics_destination_thisServer">Máy chủ DavyFlix này</string>
+    <string name="diagnostics_disclosure_selfHosted">Được gửi đến máy chủ DavyFlix của bạn kèm thông tin thiết bị, ID phiên phát gần đây và nhật ký.</string>
     <string name="diagnostics_prompt_privacyNotice">Báo cáo bao gồm phiên bản và bản dựng ứng dụng DavyFlix, phiên bản Android, kiểu máy thiết bị, chi tiết sự cố và nhật ký chẩn đoán. Thông tin xác thực bí danh của báo cáo không được liên kết với tài khoản trên máy chủ tự lưu trữ của bạn. Tên người dùng, email, hồ sơ, địa chỉ máy chủ và ID phiên phát được lược bỏ. Báo cáo không bao giờ được gửi tự động và có thể được lưu giữ tối đa 30 ngày.</string>
     <string name="diagnostics_prompt_title">DavyFlix đã gặp sự cố</string>
+    <string name="downloads_device_storageHelp">Giới hạn này áp dụng cho tất cả bản tải xuống của DavyFlix trên thiết bị này. Khi giảm giới hạn, các tệp hiện có vẫn được giữ lại.</string>
     <string name="notifications_channel_description">Cảnh báo thông báo riêng tư của DavyFlix</string>
     <string name="notifications_push_episodeBody">Mở DavyFlix để xem.</string>
     <string name="notifications_push_genericBody">Mở DavyFlix để kiểm tra thông báo.</string>
@@ -49,6 +51,8 @@
     <string name="search_voiceMicPermissionTv">Cho phép DavyFlix truy cập micrô trong Cài đặt để dùng tìm kiếm bằng giọng nói.</string>
     <string name="search_voicePrompt">Tìm kiếm trên DavyFlix</string>
     <string name="servers_remove_failedToast">DavyFlix không thể xóa máy chủ đã lưu. Vui lòng thử lại.</string>
+    <string name="settings_about_openSourceFooter">Giấy phép của DavyFlix, cùng giấy phép và phiên bản mã nguồn chính xác của mã được tích hợp trong DavyFlix.</string>
+    <string name="settings_about_trademarkNotice">Các tên và logo này thuộc về chủ sở hữu tương ứng. DavyFlix không liên kết với họ và không được họ xác nhận.</string>
     <string name="settings_blurb_diagnostics">Xem lại và gửi dữ liệu chẩn đoán đến máy chủ DavyFlix này.</string>
     <string name="settings_blurb_server">Máy chủ DavyFlix mà Android TV này đang kết nối.</string>
     <string name="settings_bufferingQuality_description">Việc DavyFlix làm ở chế độ Tự động khi quá trình phát liên tục phải tải vào bộ đệm. DavyFlix luôn hỏi trước khi giảm chất lượng mà bạn đã chọn.</string>
@@ -62,7 +66,6 @@
     <string name="settings_profileLaunch_askEveryLaunch_detail">Hiển thị “Ai đang xem” mỗi khi bạn quay lại DavyFlix.</string>
     <string name="settings_profileSelection_footer">Chọn thời điểm DavyFlix hỏi ai đang xem. Tùy chọn này chỉ áp dụng cho thiết bị này.</string>
     <string name="settings_streaming_footer">%1$s Buộc truyền qua HDR cho phép phát HDR khi TV này không báo hỗ trợ. Tùy chọn này không buộc đầu ra HDMI chuyển sang HDR; Android vẫn có thể chuyển hình ảnh sang SDR. Chỉ bật khi bạn đã xác nhận TV hỗ trợ định dạng nguồn. Định dạng không được hỗ trợ có thể gây màn hình đen hoặc sai màu. Viền đen thực khiến DavyFlix không vẽ các viền quanh hình ảnh khi phát. Hãy thử nếu các viền trông xám trong HDR hoặc Dolby Vision, và tắt lại nếu chúng sáng hơn hoặc hiện một đường mảnh.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">Ngôn ngữ dự phòng DavyFlix ưu tiên cho tiêu đề, mô tả và ảnh minh họa.</string>
     <string name="settingsManifest_playback_audio_language_description">Chọn ngôn ngữ nói mà DavyFlix phát trước tiên. Ngôn ngữ gốc sẽ chọn ngôn ngữ mà từng nội dung được sản xuất.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Tự động bỏ qua đoạn mở đầu khi DavyFlix phát hiện được.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Tự động bỏ qua đoạn tóm tắt “tập trước” khi DavyFlix phát hiện được.</string>
@@ -78,6 +81,7 @@
     <string name="settingsManifest_ui_theme_description">Chủ đề màu cho giao diện DavyFlix.</string>
     <string name="setup_advanced_hint">Tự động thử HTTPS trước, rồi HTTP, rồi cổng 8090 của DavyFlix.</string>
     <string name="setup_body">Nhập địa chỉ bạn dùng cho DavyFlix.</string>
+    <string name="setup_error_jellyfinCompat">Địa chỉ này dành cho các ứng dụng tương thích với Jellyfin. Hãy dùng địa chỉ máy chủ DavyFlix chính của bạn.</string>
     <string name="setup_error_unreachable">Không thể kết nối với máy chủ DavyFlix tại địa chỉ đó.</string>
     <string name="setup_step_open">Mở DavyFlix trên điện thoại</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix không thể xác nhận với máy chủ việc thêm mục này vào Yêu thích, nên mục này không hiển thị là đã lưu.</string>
@@ -88,16 +92,25 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix không thể xác nhận với máy chủ việc xóa mục này khỏi danh sách xem, nên thay đổi này không hiển thị là đã lưu.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">Tài khoản này không đăng nhập bằng mật khẩu DavyFlix. Hãy nhờ quản trị viên máy chủ trợ giúp.</string>
     <string name="signIn_passwordChange_unconfirmedLead">DavyFlix không thể kiểm tra mật khẩu mới đã được lưu hay chưa. Vui lòng thử lại sau giây lát.</string>
+    <string name="siloSync_accountAdded">Đã thêm tài khoản vào DavyFlix.</string>
+    <string name="siloSync_addLoginAction">Thêm vào DavyFlix Sync</string>
+    <string name="siloSync_addLoginQuestion">Thêm tài khoản này vào DavyFlix Sync?</string>
+    <string name="siloSync_matchComplete">Các tài khoản trên thiết bị này đã khớp với DavyFlix Sync.</string>
+    <string name="siloSync_matchEmpty">Thêm một tài khoản vào DavyFlix Sync trước khi khớp các tài khoản trên thiết bị này.</string>
+    <string name="siloSync_matchIntro">Khôi phục tài khoản từ DavyFlix Sync trước. Bạn sẽ xem lại mọi tài khoản thừa trước khi đăng xuất.</string>
+    <string name="siloSync_reviewDeviceTitle">Thêm thiết bị này vào DavyFlix Sync?</string>
+    <string name="siloSync_showQR">Thiết lập bằng DavyFlix Sync</string>
     <string name="siloSync_welcomeTitle">Chào mừng bạn đến với DavyFlix</string>
-    <string name="sync_customPageHelp">Android có thể mở liên kết tùy chỉnh trong trình duyệt. Chia sẻ liên kết với DavyFlix, hoặc quét hay dán liên kết trong DavyFlix Sync. Nếu không dùng được khóa truy cập cho trang web này, hãy dùng mã khôi phục hoặc thiết bị khác. Dùng cùng máy chuyển tiếp ghép nối trên cả hai thiết bị.</string>
+    <string name="sync_customPageHelp">Android có thể mở liên kết tùy chỉnh trong trình duyệt. Chia sẻ liên kết với DavyFlix, hoặc quét hay dán liên kết trong DavyFlix Sync. Nếu không dùng được khóa truy cập cho trang web này, hãy dùng bộ khôi phục hoặc thiết bị khác. Dùng cùng máy chuyển tiếp ghép nối trên cả hai thiết bị.</string>
     <string name="sync_locked">Mở khóa để tiếp tục với DavyFlix Sync</string>
     <string name="sync_offerAfterWatch">Lưu danh sách máy chủ để dùng trên thiết bị khác. Bạn cũng có thể thiết lập DavyFlix Sync sau trong Cài đặt.</string>
     <string name="sync_pageAccess">Tên này do ứng dụng cung cấp. DavyFlix chưa xác minh nhà phát hành của ứng dụng. Chọn tài khoản để chia sẻ.</string>
     <string name="sync_pageOpen">Quét bằng DavyFlix</string>
     <string name="sync_passkeyName">Máy chủ DavyFlix</string>
     <string name="sync_recoveryPrintHelp">Giữ bí mật nội dung này. Để khôi phục danh sách máy chủ, mở DavyFlix Sync và quét mã này hoặc nhập văn bản bên dưới. Nếu bạn đã đặt mật khẩu khôi phục, bạn cũng sẽ cần mật khẩu đó.</string>
-    <string name="sync_scanDevice">Trên điện thoại kia của bạn, mở Thiết bị trong DavyFlix và chọn Thêm thiết bị cá nhân. Quét mã này bằng điện thoại đó.</string>
+    <string name="sync_scanDevice">Trên thiết bị khác của bạn, mở DavyFlix Sync. Chọn %1$s, rồi %2$s, rồi %3$s. Quét mã này.</string>
     <string name="sync_stopUsing">Ngừng dùng DavyFlix Sync</string>
+    <string name="sync_tabletScan">Trên điện thoại, mở DavyFlix Sync. Chọn %1$s, rồi %2$s, rồi %3$s. Quét mã này. Chỉ những tài khoản bạn phê duyệt mới đăng nhập tại đây. Danh sách Sync cá nhân của bạn vẫn ở trên điện thoại.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">Mã không khả dụng. Mở DavyFlix trên điện thoại dùng cùng mạng Wi-Fi để tìm TV này.</string>
     <string name="sync_tvSetupHelp">Quét mã này bằng điện thoại của bạn, hoặc mở DavyFlix trên cùng mạng Wi-Fi và chọn TV này.</string>
@@ -116,4 +129,5 @@
     <string name="watchParty_invite_shareSubject">Tham gia Watch Party của tôi trên DavyFlix</string>
     <string name="watchParty_invite_shareTextCode">Tham gia Watch Party của tôi trên DavyFlix bằng mã %1$s.</string>
     <string name="watchParty_invite_shareTextLink">Tham gia Watch Party của tôi trên DavyFlix: %1$s\nHoặc nhập mã %2$s.</string>
+    <string name="web_issues_report_descriptionTracker">Chỉ bạn và quản trị viên có thể xem báo cáo của bạn trong DavyFlix. Báo cáo này cũng được gửi kèm tên của bạn đến công cụ theo dõi sự cố mà quản trị viên sử dụng.</string>
 </resources>

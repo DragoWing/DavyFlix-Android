@@ -29,8 +29,10 @@
     </plurals>
     <string name="diagnostics_destination_myServer">Mans DavyFlix serveris</string>
     <string name="diagnostics_destination_thisServer">Šis DavyFlix serveris</string>
+    <string name="diagnostics_disclosure_selfHosted">Pārskati tiek nosūtīti uz jūsu DavyFlix serveri kopā ar ierīces informāciju, neseno atskaņošanas sesiju ID un žurnāliem.</string>
     <string name="diagnostics_prompt_privacyNotice">Pārskatā ir iekļauta DavyFlix lietotnes versija un būvējums, Android versija, ierīces modelis, avārijas informācija un diagnostikas žurnāli. Tā pseidonīmie akreditācijas dati nav saistīti ar kontu jūsu pašmitinātajā serverī. Lietotājvārds, e-pasts, profils, servera adrese un atskaņošanas sesiju ID netiek iekļauti. Tas nekad netiek sūtīts automātiski, un to var glabāt līdz 30 dienām.</string>
     <string name="diagnostics_prompt_title">DavyFlix lietotnē radās problēma</string>
+    <string name="downloads_device_storageHelp">Ierobežojums attiecas uz visām DavyFlix lejupielādēm šajā ierīcē. Ja to samazināsiet, esošie faili tiks saglabāti.</string>
     <string name="notifications_channel_description">Privāti DavyFlix paziņojumu brīdinājumi</string>
     <string name="notifications_push_episodeBody">Atveriet DavyFlix, lai skatītos.</string>
     <string name="notifications_push_genericBody">Atveriet DavyFlix, lai pārbaudītu paziņojumus.</string>
@@ -51,6 +53,8 @@
     <string name="search_voiceMicPermissionTv">Lai izmantotu meklēšanu ar balsi, sadaļā „Iestatījumi” atļaujiet DavyFlix piekļūt mikrofonam.</string>
     <string name="search_voicePrompt">Meklēt DavyFlix</string>
     <string name="servers_remove_failedToast">DavyFlix neizdevās noņemt saglabāto serveri. Mēģiniet vēlreiz.</string>
+    <string name="settings_about_openSourceFooter">DavyFlix licence, kā arī tajā iebūvētā koda licences un precīzas pirmkoda revīzijas.</string>
+    <string name="settings_about_trademarkNotice">Šie nosaukumi un logotipi pieder to īpašniekiem. DavyFlix nav ar tiem saistīts, un tie DavyFlix neatbalsta.</string>
     <string name="settings_blurb_diagnostics">Pārskatiet diagnostikas datus un nosūtiet tos uz šo DavyFlix serveri.</string>
     <string name="settings_blurb_server">DavyFlix serveris, ar kuru ir savienota šī Android TV ierīce.</string>
     <string name="settings_bufferingQuality_description">Ko DavyFlix dara ar kvalitāti „Auto”, ja atskaņošana pastāvīgi buferizējas. Pirms jūsu izvēlētās kvalitātes pazemināšanas DavyFlix vienmēr jautā.</string>
@@ -64,7 +68,6 @@
     <string name="settings_profileLaunch_askEveryLaunch_detail">Rādīt ekrānu „Kas skatās?” ikreiz, kad atgriežaties DavyFlix lietotnē.</string>
     <string name="settings_profileSelection_footer">Izvēlieties, kad DavyFlix jautās, kas skatās. Tas attiecas tikai uz šo ierīci.</string>
     <string name="settings_streaming_footer">%1$s Opcija „Piespiedu HDR caurlaide” ļauj atskaņot HDR saturu, ja šis televizors neziņo par tā atbalstu. Tā nepārslēdz HDMI izvadi HDR režīmā; Android joprojām var konvertēt attēlu uz SDR. Ieslēdziet to tikai tad, ja esat pārliecinājušies, ka jūsu televizors atbalsta avota formātu. Neatbalstīti formāti var radīt melnu ekrānu vai nepareizas krāsas. Opcija „Patiesas melnās joslas” neļauj DavyFlix atskaņošanas laikā zīmēt joslas ap attēlu. Izmēģiniet to, ja HDR vai Dolby Vision režīmā joslas izskatās pelēkas, un izslēdziet to atkal, ja tās kļūst gaišākas vai tajās redzama plāna līnija.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">Rezerves valoda, kurai DavyFlix dod priekšroku nosaukumiem, aprakstiem un attēliem.</string>
     <string name="settingsManifest_playback_audio_language_description">Izvēlieties, kuru runāto valodu DavyFlix atskaņo vispirms. Opcija „Oriģinālvaloda” izvēlas valodu, kurā katrs nosaukums ir veidots.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Automātiski izlaiž ievadus, ja DavyFlix tos spēj noteikt.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Automātiski izlaiž iepriekšējo epizožu kopsavilkumus, ja DavyFlix tos spēj noteikt.</string>
@@ -80,6 +83,7 @@
     <string name="settingsManifest_ui_theme_description">DavyFlix saskarnes krāsu motīvs.</string>
     <string name="setup_advanced_hint">Režīms „Auto” vispirms mēģina HTTPS, pēc tam HTTP un tad DavyFlix portu 8090.</string>
     <string name="setup_body">Ievadiet adresi, kuru izmantojat, lai piekļūtu DavyFlix.</string>
+    <string name="setup_error_jellyfinCompat">Šī adrese ir paredzēta ar Jellyfin saderīgām lietotnēm. Tās vietā izmantojiet sava galvenā DavyFlix servera adresi.</string>
     <string name="setup_error_unreachable">Šajā adresē neizdevās sasniegt DavyFlix serveri.</string>
     <string name="setup_step_open">Atveriet DavyFlix savā tālrunī</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix neizdevās ar serveri apstiprināt šī vienuma pievienošanu jūsu izlasei, tāpēc tas netiek rādīts kā saglabāts.</string>
@@ -90,16 +94,25 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix neizdevās ar serveri apstiprināt šī vienuma noņemšanu no jūsu skatīšanās saraksta, tāpēc tas netiek rādīts kā saglabāts.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">Šis konts pierakstīšanai neizmanto DavyFlix paroli. Vērsieties pēc palīdzības pie servera administratora.</string>
     <string name="signIn_passwordChange_unconfirmedLead">DavyFlix neizdevās pārbaudīt, vai jūsu jaunā parole ir saglabāta. Pēc brīža mēģiniet vēlreiz.</string>
+    <string name="siloSync_accountAdded">Konts ir pievienots DavyFlix lietotnē.</string>
+    <string name="siloSync_addLoginAction">Pievienot DavyFlix Sync</string>
+    <string name="siloSync_addLoginQuestion">Vai pievienot šo kontu DavyFlix Sync?</string>
+    <string name="siloSync_matchComplete">Konti šajā ierīcē atbilst DavyFlix Sync.</string>
+    <string name="siloSync_matchEmpty">Pirms šīs ierīces kontu saskaņošanas pievienojiet kontu DavyFlix Sync.</string>
+    <string name="siloSync_matchIntro">Vispirms atjaunojiet kontus no DavyFlix Sync. Pirms izrakstīšanās pārskatīsiet visus papildu kontus.</string>
+    <string name="siloSync_reviewDeviceTitle">Vai pievienot šo ierīci DavyFlix Sync?</string>
+    <string name="siloSync_showQR">Iestatīt ar DavyFlix Sync</string>
     <string name="siloSync_welcomeTitle">Laipni lūdzam DavyFlix lietotnē</string>
-    <string name="sync_customPageHelp">Android var atvērt pielāgotas saites jūsu pārlūkprogrammā. Kopīgojiet saiti ar DavyFlix vai skenējiet vai ielīmējiet to DavyFlix Sync sadaļā. Ja šai vietnei nav pieejamas piekļuves atslēgas, izmantojiet atkopšanas kodu vai citu ierīci. Abās ierīcēs izmantojiet vienu un to pašu savienošanas pārī retranslatoru.</string>
+    <string name="sync_customPageHelp">Android var atvērt pielāgotas saites jūsu pārlūkprogrammā. Kopīgojiet saiti ar DavyFlix vai skenējiet vai ielīmējiet to DavyFlix Sync sadaļā. Ja šai vietnei nav pieejamas piekļuves atslēgas, izmantojiet atkopšanas komplektu vai citu ierīci. Abās ierīcēs izmantojiet vienu un to pašu savienošanas pārī retranslatoru.</string>
     <string name="sync_locked">Atbloķējiet, lai turpinātu darbu ar DavyFlix Sync</string>
     <string name="sync_offerAfterWatch">Saglabājiet savu serveru sarakstu, lai to varētu izmantot citā ierīcē. DavyFlix Sync varat iestatīt arī vēlāk sadaļā „Iestatījumi”.</string>
     <string name="sync_pageAccess">Šo nosaukumu norādīja lietotne. DavyFlix nav pārbaudījis tās izdevēju. Izvēlieties, kurus kontus kopīgot.</string>
     <string name="sync_pageOpen">Skenēt ar DavyFlix</string>
     <string name="sync_passkeyName">DavyFlix serveri</string>
     <string name="sync_recoveryPrintHelp">Glabājiet šo privāti. Lai atjaunotu serveru sarakstu, atveriet DavyFlix Sync un skenējiet šo kodu vai ievadiet tālāk norādīto tekstu. Ja iestatījāt atkopšanas paroli, būs nepieciešama arī tā.</string>
-    <string name="sync_scanDevice">Otrā tālrunī DavyFlix lietotnē atveriet sadaļu „Ierīces” un izvēlieties „Pievienot personisku ierīci”. Skenējiet šo kodu ar to tālruni.</string>
+    <string name="sync_scanDevice">Savā otrā ierīcē atveriet DavyFlix Sync. Izvēlieties sadaļu „%1$s”, pēc tam izvēlni „%2$s” un pēc tam opciju „%3$s”. Skenējiet šo kodu.</string>
     <string name="sync_stopUsing">Pārtraukt izmantot DavyFlix Sync</string>
+    <string name="sync_tabletScan">Savā tālrunī atveriet DavyFlix Sync. Izvēlieties sadaļu „%1$s”, pēc tam izvēlni „%2$s” un pēc tam opciju „%3$s”. Skenējiet šo kodu. Šeit pierakstīsies tikai tie konti, kurus apstiprināsiet. Jūsu personiskais Sync saraksts paliek jūsu tālrunī.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">Kods nav pieejams. Lai atrastu šo televizoru, atveriet DavyFlix lietotni tālrunī, kas savienots ar to pašu Wi-Fi tīklu.</string>
     <string name="sync_tvSetupHelp">Skenējiet šo kodu ar tālruni vai atveriet DavyFlix lietotni tajā pašā Wi-Fi tīklā un izvēlieties šo televizoru.</string>
@@ -118,4 +131,5 @@
     <string name="watchParty_invite_shareSubject">Pievienojieties manam DavyFlix Watch Party</string>
     <string name="watchParty_invite_shareTextCode">Pievienojieties manam Watch Party DavyFlix lietotnē ar kodu %1$s.</string>
     <string name="watchParty_invite_shareTextLink">Pievienojieties manam Watch Party DavyFlix lietotnē: %1$s\nVai ievadiet kodu %2$s.</string>
+    <string name="web_issues_report_descriptionTracker">Jūsu ziņojumu DavyFlix lietotnē var redzēt tikai jūs un administratori. Tas kopā ar jūsu vārdu tiek nosūtīts arī problēmu izsekošanas sistēmai, ko izmanto administratori.</string>
 </resources>

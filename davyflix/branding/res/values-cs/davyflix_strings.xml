@@ -31,8 +31,10 @@
     </plurals>
     <string name="diagnostics_destination_myServer">Můj server DavyFlix</string>
     <string name="diagnostics_destination_thisServer">Tento server DavyFlix</string>
+    <string name="diagnostics_disclosure_selfHosted">Odesílá se na váš server DavyFlix s údaji o zařízení, ID nedávných relací přehrávání a protokoly.</string>
     <string name="diagnostics_prompt_privacyNotice">Zpráva obsahuje verzi a sestavení aplikace DavyFlix, verzi Androidu, model zařízení, podrobnosti o pádu a diagnostické protokoly. Její pseudonymní přihlašovací údaj není propojen s účtem na vašem vlastním serveru. Uživatelské jméno, e-mail, profil, adresa serveru a ID relací přehrávání jsou vynechány. Nikdy se neodesílá automaticky a může být uchována až 30 dní.</string>
     <string name="diagnostics_prompt_title">Aplikace DavyFlix narazila na problém</string>
+    <string name="downloads_device_storageHelp">Limit platí pro všechna stahování DavyFlix v tomto zařízení. Jeho snížením se existující soubory zachovají.</string>
     <string name="notifications_channel_description">Soukromá oznámení ze DavyFlix</string>
     <string name="notifications_push_episodeBody">Otevřete DavyFlix a začněte sledovat.</string>
     <string name="notifications_push_genericBody">Otevřete DavyFlix a zkontrolujte oznámení.</string>
@@ -52,6 +54,8 @@
     <string name="search_initial">Prohledat DavyFlix</string>
     <string name="search_voiceMicPermissionTv">Chcete-li použít hlasové vyhledávání, povolte aplikaci DavyFlix přístup k mikrofonu v Nastavení.</string>
     <string name="search_voicePrompt">Prohledat DavyFlix</string>
+    <string name="settings_about_openSourceFooter">Licence DavyFlix a licence a přesné revize zdrojového kódu, který je jeho součástí.</string>
+    <string name="settings_about_trademarkNotice">Tyto názvy a loga patří jejich vlastníkům. DavyFlix s nimi není spojeno ani jimi podporováno.</string>
     <string name="settings_blurb_diagnostics">Zkontrolujte a odešlete diagnostiku na tento server DavyFlix.</string>
     <string name="settings_blurb_server">Server DavyFlix, ke kterému je tato televize Android TV připojena.</string>
     <string name="settings_bufferingQuality_description">Co DavyFlix udělá v režimu Auto, když se přehrávání opakovaně načítá. Před snížením vámi zvolené kvality se DavyFlix vždy zeptá.</string>
@@ -63,7 +67,6 @@
     <string name="settings_profileLaunch_askEveryLaunch_detail">Zobrazit obrazovku „Kdo se dívá“ při každém návratu do aplikace DavyFlix.</string>
     <string name="settings_profileSelection_footer">Zvolte, kdy se DavyFlix zeptá, kdo se dívá. Platí jen pro toto zařízení.</string>
     <string name="settings_streaming_footer">%1$s Možnost Vynutit průchod HDR umožňuje přehrávání HDR, i když tato televize jeho podporu nehlásí. Výstup HDMI tím do HDR nepřepne; Android může obraz přesto převést na SDR. Zapínejte ji, jen když máte ověřeno, že vaše televize zdrojový formát podporuje. Nepodporované formáty mohou způsobit černou obrazovku nebo nesprávné barvy. Možnost Skutečně černé pruhy zabrání DavyFlix kreslit během přehrávání pruhy kolem obrazu. Vyzkoušejte ji, pokud pruhy v HDR nebo Dolby Vision vypadají šedě, a znovu ji vypněte, pokud zesvětlí nebo se na nich objeví tenká čára.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">Záložní jazyk, kterému DavyFlix dává přednost u názvů, popisů a obrázků.</string>
     <string name="settingsManifest_playback_audio_language_description">Vyberte, kterému mluvenému jazyku má DavyFlix dávat přednost. Možnost Původní jazyk zvolí jazyk, ve kterém byl daný titul natočen.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Automaticky přeskočit úvody, pokud je DavyFlix dokáže rozpoznat.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Automaticky přeskočit shrnutí „v minulém díle“, pokud je DavyFlix dokáže rozpoznat.</string>
@@ -79,6 +82,7 @@
     <string name="settingsManifest_ui_theme_description">Barevný motiv rozhraní DavyFlix.</string>
     <string name="setup_advanced_hint">Možnost Auto nejprve zkusí HTTPS, potom HTTP a nakonec port 8090 serveru DavyFlix.</string>
     <string name="setup_body">Zadejte adresu, kterou pro DavyFlix používáte.</string>
+    <string name="setup_error_jellyfinCompat">Tato adresa je určena pro aplikace kompatibilní s Jellyfin. Použijte místo ní hlavní adresu svého serveru DavyFlix.</string>
     <string name="setup_error_unreachable">Na této adrese se nepodařilo spojit se serverem DavyFlix.</string>
     <string name="setup_step_open">Otevřete DavyFlix v telefonu</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix nemohlo se serverem ověřit přidání tohoto titulu do oblíbených, proto není zobrazen jako uložený.</string>
@@ -88,16 +92,25 @@
     <string name="shell_membership_notConfirmed_removeFavorite">DavyFlix nemohlo se serverem ověřit odebrání tohoto titulu z oblíbených, proto není zobrazeno jako uložené.</string>
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix nemohlo se serverem ověřit odebrání tohoto titulu ze seznamu ke zhlédnutí, proto není zobrazeno jako uložené.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">Tento účet k přihlášení nepoužívá heslo DavyFlix. Požádejte o pomoc správce serveru.</string>
+    <string name="siloSync_accountAdded">Účet byl přidán do aplikace DavyFlix.</string>
+    <string name="siloSync_addLoginAction">Přidat do služby DavyFlix Sync</string>
+    <string name="siloSync_addLoginQuestion">Přidat tento účet do služby DavyFlix Sync?</string>
+    <string name="siloSync_matchComplete">Účty na tomto zařízení odpovídají službě DavyFlix Sync.</string>
+    <string name="siloSync_matchEmpty">Před sladěním účtů na tomto zařízení přidejte účet do služby DavyFlix Sync.</string>
+    <string name="siloSync_matchIntro">Nejprve obnovte účty ze služby DavyFlix Sync. Případné další účty zkontrolujete před odhlášením.</string>
+    <string name="siloSync_reviewDeviceTitle">Přidat toto zařízení do služby DavyFlix Sync?</string>
+    <string name="siloSync_showQR">Nastavit pomocí DavyFlix Sync</string>
     <string name="siloSync_welcomeTitle">Vítejte v aplikaci DavyFlix</string>
-    <string name="sync_customPageHelp">Android může vlastní odkazy otevírat v prohlížeči. Sdílejte odkaz s aplikací DavyFlix, nebo ho naskenujte či vložte v DavyFlix Sync. Pokud pro tento web nejsou přístupové klíče k dispozici, použijte kód pro obnovení nebo jiné zařízení. Na obou zařízeních používejte stejné relé pro párování.</string>
+    <string name="sync_customPageHelp">Android může vlastní odkazy otevírat v prohlížeči. Sdílejte odkaz s aplikací DavyFlix, nebo ho naskenujte či vložte v DavyFlix Sync. Pokud pro tento web nejsou přístupové klíče k dispozici, použijte sadu pro obnovení nebo jiné zařízení. Na obou zařízeních používejte stejné relé pro párování.</string>
     <string name="sync_locked">Odemkněte a pokračujte ve službě DavyFlix Sync</string>
     <string name="sync_offerAfterWatch">Uložte si seznam serverů, abyste ho mohli používat na jiném zařízení. DavyFlix Sync můžete nastavit i později v Nastavení.</string>
     <string name="sync_pageAccess">Tento název uvedla aplikace. DavyFlix jejího vydavatele neověřilo. Vyberte, které účty sdílet.</string>
     <string name="sync_pageOpen">Naskenovat pomocí DavyFlix</string>
     <string name="sync_passkeyName">Servery DavyFlix</string>
     <string name="sync_recoveryPrintHelp">Uchovejte tento dokument v soukromí. Chcete-li obnovit seznam serverů, otevřete DavyFlix Sync a naskenujte tento kód nebo zadejte text níže. Pokud jste nastavili heslo pro obnovení, budete ho potřebovat také.</string>
-    <string name="sync_scanDevice">Na druhém telefonu otevřete v aplikaci DavyFlix sekci Zařízení a vyberte Přidat osobní zařízení. Tímto telefonem naskenujte tento kód.</string>
+    <string name="sync_scanDevice">Na svém druhém zařízení otevřete DavyFlix Sync. Vyberte „%1$s“, pak „%2$s“ a pak „%3$s“. Naskenujte tento kód.</string>
     <string name="sync_stopUsing">Přestat používat DavyFlix Sync</string>
+    <string name="sync_tabletScan">Na telefonu otevřete DavyFlix Sync. Vyberte „%1$s“, pak „%2$s“ a pak „%3$s“. Naskenujte tento kód. Přihlásí se zde jen účty, které schválíte. Váš osobní seznam Sync zůstane na telefonu.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">Kód není k dispozici. Otevřete DavyFlix na telefonu ve stejné síti Wi-Fi a vyhledejte tuto televizi.</string>
     <string name="sync_tvSetupHelp">Naskenujte tento kód telefonem, nebo otevřete DavyFlix ve stejné síti Wi-Fi a vyberte tuto televizi.</string>
@@ -115,4 +128,5 @@
     <string name="watchParty_invite_shareSubject">Připojte se k mé Watch Party v aplikaci DavyFlix</string>
     <string name="watchParty_invite_shareTextCode">Připojte se k mé Watch Party v aplikaci DavyFlix pomocí kódu %1$s.</string>
     <string name="watchParty_invite_shareTextLink">Připojte se k mé Watch Party v aplikaci DavyFlix: %1$s\nNebo zadejte kód %2$s.</string>
+    <string name="web_issues_report_descriptionTracker">Vaše hlášení v aplikaci DavyFlix vidíte jen vy a správci. Spolu s vaším jménem se odešle také do systému pro sledování problémů, který správci používají.</string>
 </resources>

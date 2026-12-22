@@ -89,7 +89,7 @@ authority `${applicationId}.davyflix.updates`).
 - Bij de eerste start per proces vraagt hij
   `https://api.github.com/repos/DragoWing/DavyFlix-Android/releases/latest` op (alleen
   gepubliceerde releases, geen prereleases of workflow-artifacts). Instellingen →
-  "Controleer op updates" (telefoon: onderaan bij Over; TV: categorie Server, blok Over) doet hetzelfde direct en meldt
+  "Controleer op updates" (telefoon en TV: Instellingen → Ondersteuning & Over, blok Over) doet hetzelfde direct en meldt
   ook "nieuwste versie" of een fout. Die knop werkt ook in debug-builds.
 - Vergelijking: de workflow zet `<!-- davyflix-version-code: N -->` in de release-notes. De
   release is nieuwer als N groter is dan de geïnstalleerde `versionCode / 2` (telefoon ×2,
@@ -120,8 +120,8 @@ authority `${applicationId}.davyflix.updates`).
   TV-minispeler (`LiveTvPreview.channel`) speelt, wacht een gevonden update. Hij start zodra de speler
   dicht is en het detail- of startscherm weer voorop staat.
 - Debug-builds controleren nooit vanzelf.
-- De knoptekst staat in `DavyFlixUpdater.CHECK_LABEL`; de rijen zelf staan in `SettingsScreen`
-  (telefoon) en `TvSettingsScreen` (TV), gemarkeerd met `// DavyFlix:`.
+- De knoptekst staat in `DavyFlixUpdater.CHECK_LABEL`; de rijen zelf staan in `SettingsSupportAboutHost`
+  (`SettingsPages.kt`, telefoon) en `TvDiagnosticsSettingsPane` (TV), gemarkeerd met `// DavyFlix:`.
 
 ## Live TV / IPTV (DavyFlix-afwijking)
 
@@ -151,8 +151,8 @@ DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert all
   `visibleMobileTabs`, de tak in `MainScreen` en `MobileMediaTabsTest`). TV: tab "Live TV"
   rechts van Agenda in `TvTopMenuBar` (opent `LiveTvActivity`) en een rij in het profielmenu
   van `TvMainShell`.
-- Instellingen → "IPTV / Live TV-instellingen" staat bij Over in `SettingsScreen` (telefoon)
-  en `TvSettingsScreen` (TV). Al deze plekken zijn gemarkeerd met `// DavyFlix:`; zet ze na een
+- Instellingen → "IPTV / Live TV-instellingen" staat in Ondersteuning & Over, blok Over: `SettingsSupportAboutHost`
+  in `SettingsPages.kt` (telefoon) en `TvDiagnosticsSettingsPane` (TV). Al deze plekken zijn gemarkeerd met `// DavyFlix:`; zet ze na een
   sync terug als upstream ze verplaatst.
 - De TV-app krijgt `ktor-client-core` via het DavyFlix-blok in `androidTvApp/build.gradle.kts`.
 - Wachtwoord en playlist-adres komen nooit terug van de server; een leeg veld bij opslaan
@@ -525,11 +525,11 @@ settings-contract van DragoWing/DavyFlix), dus dezelfde op de website, de telefo
   vanuit `SiloApplication` en `SiloTvApplication`. Toont meteen het laatst gebruikte thema (per server +
   profiel in SharedPreferences), vraagt de server bij elke terugkeer naar de voorgrond (hooguit eens per
   minuut) en na een profielwissel. Een server zonder de instelling laat het thema staan.
-- Kiezen: `DavyFlixThemeActivity` (telefoon en TV), rij "Thema" bij Over in `SettingsScreen` en
-  `TvSettingsScreen`.
+- Kiezen: `DavyFlixThemeActivity` (telefoon en TV), rij "Thema" in Ondersteuning & Over, blok Over
+  (`SettingsSupportAboutHost` in `SettingsPages.kt`, `TvDiagnosticsSettingsPane`).
 - Toepassing: de upstream-kleurtokens zijn getters op `DavyFlixThemeState` geworden (snapshot-state, dus
   alles hertekent bij een wissel): telefoon `ui/theme/Color.kt` (pagina, oppervlakken, `SiloPrimary`,
-  schakelaars, actieve tab in de onderbalk) en `Theme.kt` (colorScheme per thema); TV `ui/theme/Color.kt`
+  schakelaars) en `Theme.kt`; de actieve tab in de onderbalk (`tint` in `BottomNavBar.kt`) (colorScheme per thema); TV `ui/theme/Color.kt`
   (achtergrond, `FocusedContainer`/`FocusedContent`, focusrand `AccentLavender`, gloed `SiloBlueGlow`,
   actieve tab, hero-scrims), `FocusModifier.kt` (`CardOutline`: focusrand en gloed van kaarten) en
   `Theme.kt`. Verder de Afspelen-knop (`PrimaryPillButton` telefoon, `TvHeroActionPill` TV), de tabs in

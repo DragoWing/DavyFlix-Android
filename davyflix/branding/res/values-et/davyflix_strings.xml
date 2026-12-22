@@ -27,7 +27,9 @@
     </plurals>
     <string name="diagnostics_destination_myServer">Minu DavyFlix server</string>
     <string name="diagnostics_destination_thisServer">See DavyFlix server</string>
+    <string name="diagnostics_disclosure_selfHosted">Saadetakse teie DavyFlix serverisse koos seadme teabe, hiljutiste esitusseansside ID-de ja logidega.</string>
     <string name="diagnostics_prompt_privacyNotice">Aruanne sisaldab DavyFlix rakenduse versiooni ja järku, Androidi versiooni, seadme mudelit, kokkujooksmise üksikasju ja diagnostikalogisid. Selle pseudonüümne mandaat ei ole seotud teie isehostitud serveri ühegi kontoga. Kasutajanimi, e-post, profiil, serveri aadress ja esitusseansside ID-d jäetakse välja. Seda ei saadeta kunagi automaatselt ja seda võidakse säilitada kuni 30 päeva.</string>
+    <string name="downloads_device_storageHelp">Piirang kehtib kõigile DavyFlix allalaadimistele selles seadmes. Piirangu vähendamisel jäävad olemasolevad failid alles.</string>
     <string name="notifications_channel_description">DavyFlix privaatsed teavitused</string>
     <string name="notifications_push_episodeBody">Vaatamiseks avage DavyFlix.</string>
     <string name="notifications_push_genericBody">Teavituste vaatamiseks avage DavyFlix.</string>
@@ -45,6 +47,8 @@
     <string name="profiles_rememberOffer_body">DavyFlix saab ekraani „Kes vaatab?“ vahele jätta ja selle profiili avada, kui rakendus selles teleris käivitub. Saate seda hiljem muuta jaotises Seaded &gt; Üldine &gt; Profiili valik.</string>
     <string name="remote_battery_message">Lubage Silol töötada ilma akupiiranguteta, et kaugjuhtimine püsiks ühendatud ka pärast rakendusest lahkumist. Valige jaotises „Aku optimeerimine“ DavyFlix ja määrake selle väärtuseks „Pole optimeeritud“.</string>
     <string name="servers_remove_failedToast">DavyFlix ei saanud salvestatud serverit eemaldada. Proovige uuesti.</string>
+    <string name="settings_about_openSourceFooter">DavyFlix litsents ning sellesse sisse ehitatud koodi litsentsid ja täpsed lähtekoodi versioonid.</string>
+    <string name="settings_about_trademarkNotice">Need nimed ja logod kuuluvad nende omanikele. DavyFlix ei ole nendega seotud ega nende poolt heaks kiidetud.</string>
     <string name="settings_blurb_diagnostics">Vaadake diagnostikaandmed üle ja saatke need sellesse DavyFlix serverisse.</string>
     <string name="settings_blurb_server">DavyFlix server, millega see Android TV on ühendatud.</string>
     <string name="settings_bufferingQuality_description">Mida DavyFlix teeb režiimis „Auto“, kui esitus aina puhverdub. Kui olete kvaliteedi ise valinud, küsib DavyFlix alati enne selle alandamist.</string>
@@ -53,7 +57,6 @@
     <string name="settings_homeSections_loadFailed">DavyFlix ei saanud Avalehe ridu värskendada. Proovige uuesti, kui server on kättesaadav.</string>
     <string name="settings_homeSections_saveFailed">DavyFlix ei saanud Avalehe ridu salvestada.</string>
     <string name="settings_profileSelection_footer">Valige, millal DavyFlix küsib, kes vaatab. See kehtib ainult selles seadmes.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">Varukeel, mida DavyFlix eelistab pealkirjade, kirjelduste ja piltide jaoks.</string>
     <string name="settingsManifest_playback_audio_language_description">Valige, millist kõnekeelt DavyFlix esmajärjekorras esitab. Valiku „Originaalkeel“ korral valitakse keel, milles iga pealkiri on tehtud.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Hüppab introdest automaatselt üle, kui DavyFlix suudab need tuvastada.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Jätab „Eelmises osas“ kokkuvõtted automaatselt vahele, kui DavyFlix suudab need tuvastada.</string>
@@ -69,6 +72,7 @@
     <string name="settingsManifest_ui_theme_description">DavyFlix liidese värviteema.</string>
     <string name="setup_advanced_hint">Valik „Auto“ proovib esmalt HTTPS-i, seejärel HTTP-d ja siis DavyFlix porti 8090.</string>
     <string name="setup_body">Sisestage aadress, mida DavyFlix jaoks kasutate.</string>
+    <string name="setup_error_jellyfinCompat">See aadress on mõeldud Jellyfiniga ühilduvatele rakendustele. Kasutage selle asemel oma DavyFlix serveri põhiaadressi.</string>
     <string name="setup_error_unreachable">Sellel aadressil ei õnnestunud DavyFlix serveriga ühendust saada.</string>
     <string name="setup_step_open">Avage telefonis DavyFlix</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix ei saanud serveriga kinnitada selle pealkirja lisamist teie lemmikutesse, seega ei kuvata seda salvestatuna.</string>
@@ -79,13 +83,23 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix ei saanud serveriga kinnitada selle pealkirja eemaldamist teie vaatamisloendist, seega ei kuvata seda salvestatuna.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">See konto ei logi sisse DavyFlix parooliga. Pöörduge abi saamiseks serveri administraatori poole.</string>
     <string name="signIn_passwordChange_unconfirmedLead">DavyFlix ei saanud kontrollida, kas teie uus parool salvestati. Proovige hetke pärast uuesti.</string>
-    <string name="sync_customPageHelp">Android võib kohandatud lingid avada teie brauseris. Jagage linki rakendusega DavyFlix või skannige või kleepige see rakenduses DavyFlix Sync. Kui pääsuvõtmed pole selle saidi jaoks saadaval, kasutage taastekoodi või teist seadet. Kasutage mõlemas seadmes sama sidumise releeserverit.</string>
+    <string name="siloSync_addLoginAction">Lisa DavyFlix Synci</string>
+    <string name="siloSync_addLoginQuestion">Kas lisada see konto DavyFlix Synci?</string>
+    <string name="siloSync_matchComplete">Selle seadme kontod vastavad DavyFlix Syncile.</string>
+    <string name="siloSync_matchEmpty">Enne selle seadme kontode vastendamist lisage DavyFlix Synci konto.</string>
+    <string name="siloSync_matchIntro">Kõigepealt taastage kontod DavyFlix Syncist. Enne väljalogimist vaatate kõik lisakontod üle.</string>
+    <string name="siloSync_reviewDeviceTitle">Kas lisada see seade DavyFlix Synci?</string>
+    <string name="siloSync_showQR">Seadista DavyFlix Synciga</string>
+    <string name="siloSync_signIn">Logi sisse DavyFlix Synci</string>
+    <string name="sync_customPageHelp">Android võib kohandatud lingid avada teie brauseris. Jagage linki rakendusega DavyFlix või skannige või kleepige see rakenduses DavyFlix Sync. Kui pääsuvõtmed pole selle saidi jaoks saadaval, kasutage taastekomplekti või teist seadet. Kasutage mõlemas seadmes sama sidumise releeserverit.</string>
     <string name="sync_locked">DavyFlix Synciga jätkamiseks avage lukk</string>
     <string name="sync_offerAfterWatch">Salvestage oma serverite loend, et saaksite seda kasutada teises seadmes. DavyFlix Synci saate seadistada ka hiljem jaotises „Seaded“.</string>
     <string name="sync_pageAccess">Selle nime andis rakendus. DavyFlix ei ole selle väljaandjat kontrollinud. Valige, milliseid kontosid jagada.</string>
     <string name="sync_passkeyName">DavyFlix serverid</string>
     <string name="sync_recoveryPrintHelp">Hoidke see privaatsena. Serverite loendi taastamiseks avage DavyFlix Sync ja skannige see kood või sisestage allolev tekst. Kui määrasite taasteparooli, on teil vaja ka seda.</string>
+    <string name="sync_scanDevice">Avage oma teises seadmes DavyFlix Sync. Valige jaotis „%1$s“, seejärel menüü „%2$s“ ja seejärel toiming „%3$s“. Skannige see kood.</string>
     <string name="sync_stopUsing">Lõpeta DavyFlix Synci kasutamine</string>
+    <string name="sync_tabletScan">Avage oma telefonis DavyFlix Sync. Valige jaotis „%1$s“, seejärel menüü „%2$s“ ja seejärel toiming „%3$s“. Skannige see kood. Siin logivad sisse ainult kontod, mille te kinnitate. Teie isiklik Synci loend jääb teie telefoni.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">Kood pole saadaval. Selle teleri leidmiseks avage DavyFlix telefonis, mis on samas Wi-Fi-võrgus.</string>
     <string name="sync_tvSetupHelp">Skannige see kood oma telefoniga või avage DavyFlix samas Wi-Fi-võrgus ja valige see teler.</string>

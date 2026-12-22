@@ -26,6 +26,7 @@
     </plurals>
     <string name="diagnostics_destination_myServer">Oma DavyFlix-palvelin</string>
     <string name="diagnostics_destination_thisServer">Tämä DavyFlix-palvelin</string>
+    <string name="diagnostics_disclosure_selfHosted">Lähetetään DavyFlix-palvelimellesi laitetietojen, viimeaikaisten toistoistuntojen tunnisteiden ja lokien kanssa.</string>
     <string name="diagnostics_prompt_privacyNotice">Raportti sisältää DavyFlix-sovelluksen version ja koontiversion, Android-version, laitemallin, kaatumistiedot ja diagnostiikkalokit. Sen pseudonyymiä tunnistetta ei liitetä tiliin itse ylläpitämälläsi palvelimella. Käyttäjänimi, sähköpostiosoite, profiili, palvelimen osoite ja toistoistuntojen tunnisteet jätetään pois. Raporttia ei koskaan lähetetä automaattisesti, ja sitä voidaan säilyttää enintään 30 päivää.</string>
     <string name="notifications_push_episodeBody">Avaa DavyFlix ja katso.</string>
     <string name="notifications_push_genericBody">Avaa DavyFlix ja tarkista ilmoitukset.</string>
@@ -41,6 +42,7 @@
     <string name="profiles_rememberOffer_body">DavyFlix voi ohittaa Kuka katsoo -näkymän ja avata tämän profiilin, kun se käynnistyy tässä tv:ssä. Voit muuttaa tätä myöhemmin kohdassa Asetukset &gt; Yleiset &gt; Profiilin valinta.</string>
     <string name="remote_battery_message">Salli Silon toimia ilman akkurajoituksia, jotta Kauko-ohjaus pysyy yhteydessä, kun poistut sovelluksesta. Valitse Akun optimointi -kohdassa DavyFlix ja aseta sen tilaksi Ei optimoitu.</string>
     <string name="servers_remove_failedToast">DavyFlix ei voinut poistaa tallennettua palvelinta. Yritä uudelleen.</string>
+    <string name="settings_about_trademarkNotice">Nämä nimet ja logot kuuluvat omistajilleen. DavyFlix ei ole sidoksissa niihin eikä niiden hyväksymä.</string>
     <string name="settings_blurb_diagnostics">Tarkista diagnostiikkatiedot ja lähetä ne tälle DavyFlix-palvelimelle.</string>
     <string name="settings_blurb_server">DavyFlix-palvelin, johon tämä Android TV -laite on yhdistetty.</string>
     <string name="settings_bufferingQuality_description">Mitä DavyFlix tekee laadulla Auto, kun toisto puskuroi jatkuvasti. DavyFlix kysyy aina ennen kuin se laskee valitsemaasi laatua.</string>
@@ -49,7 +51,6 @@
     <string name="settings_homeSections_loadFailed">DavyFlix ei voinut päivittää Etusivun rivejä. Yritä uudelleen, kun palvelin on tavoitettavissa.</string>
     <string name="settings_homeSections_saveFailed">DavyFlix ei voinut tallentaa Etusivun rivejä.</string>
     <string name="settings_profileSelection_footer">Valitse, milloin DavyFlix kysyy, kuka katsoo. Tämä koskee vain tätä laitetta.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">Varakieli, jota DavyFlix suosii nimissä, kuvauksissa ja kuvituksessa.</string>
     <string name="settingsManifest_playback_audio_language_description">Valitse puhuttu kieli, jota DavyFlix toistaa ensisijaisesti. Alkuperäinen kieli valitsee kielen, jolla kukin nimike on tehty.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Ohita alkutunnukset automaattisesti, kun DavyFlix tunnistaa ne.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Ohita ”aiemmin tapahtunutta” -kertaukset automaattisesti, kun DavyFlix tunnistaa ne.</string>
@@ -60,6 +61,7 @@
     <string name="settingsManifest_playback_subtitle_language_description">Valitse tekstityskieli, jota DavyFlix suosii ensisijaisesti.</string>
     <string name="settingsManifest_playback_subtitle_mode_description">Milloin DavyFlix ottaa tekstityksen käyttöön.</string>
     <string name="settingsManifest_player_passout_threshold_description">Kuinka monta jaksoa toistetaan automaattisesti, ennen kuin DavyFlix kysyy, katsotko vielä. Arvolla 0 ei kysytä koskaan.</string>
+    <string name="setup_error_jellyfinCompat">Tämä osoite on Jellyfin-yhteensopiville sovelluksille. Käytä sen sijaan DavyFlix-palvelimesi pääosoitetta.</string>
     <string name="setup_error_unreachable">DavyFlix-palvelinta ei tavoitettu tästä osoitteesta.</string>
     <string name="setup_step_open">Avaa DavyFlix puhelimessa</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix ei voinut vahvistaa palvelimelta tämän kohteen lisäämistä suosikkeihisi, joten sitä ei näytetä tallennettuna.</string>
@@ -70,13 +72,22 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix ei voinut vahvistaa palvelimelta tämän kohteen poistamista katselulistaltasi, joten sitä ei näytetä tallennettuna.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">Tämä tili ei kirjaudu sisään DavyFlix-salasanalla. Pyydä apua palvelimen ylläpitäjältä.</string>
     <string name="signIn_passwordChange_unconfirmedLead">DavyFlix ei voinut tarkistaa, tallennettiinko uusi salasanasi. Yritä hetken kuluttua uudelleen.</string>
-    <string name="sync_customPageHelp">Android saattaa avata mukautetut linkit selaimessa. Jaa linkki Silolle tai skannaa tai liitä se DavyFlix Syncissä. Jos pääsyavaimet eivät ole käytettävissä tällä sivustolla, käytä palautuskoodia tai toista laitetta. Käytä molemmissa laitteissa samaa laiteparin välityspalvelinta.</string>
+    <string name="siloSync_addLoginAction">Lisää DavyFlix Synciin</string>
+    <string name="siloSync_addLoginQuestion">Lisätäänkö tämä tili DavyFlix Synciin?</string>
+    <string name="siloSync_matchComplete">Tämän laitteen tilit vastaavat DavyFlix Syncin tilejä.</string>
+    <string name="siloSync_matchEmpty">Lisää tili DavyFlix Synciin ennen kuin täsmäytät tämän laitteen tilit.</string>
+    <string name="siloSync_matchIntro">Palauta tilit ensin DavyFlix Syncistä. Tarkistat mahdolliset ylimääräiset tilit ennen uloskirjautumista.</string>
+    <string name="siloSync_reviewDeviceTitle">Lisätäänkö tämä laite DavyFlix Synciin?</string>
+    <string name="siloSync_showQR">Määritä DavyFlix Sync -sovelluksella</string>
+    <string name="sync_customPageHelp">Android saattaa avata mukautetut linkit selaimessa. Jaa linkki Silolle tai skannaa tai liitä se DavyFlix Syncissä. Jos pääsyavaimet eivät ole käytettävissä tällä sivustolla, käytä palautuspakettia tai toista laitetta. Käytä molemmissa laitteissa samaa laiteparin välityspalvelinta.</string>
     <string name="sync_locked">Avaa lukitus, niin voit jatkaa DavyFlix Sync -palvelun käyttöä</string>
     <string name="sync_offerAfterWatch">Tallenna palvelinluettelosi, niin voit käyttää sitä toisella laitteella. Voit myös määrittää DavyFlix Syncin myöhemmin kohdassa Asetukset.</string>
     <string name="sync_pageAccess">Sovellus antoi tämän nimen. DavyFlix ei ole vahvistanut sen julkaisijaa. Valitse jaettavat tilit.</string>
     <string name="sync_passkeyName">DavyFlix-palvelimet</string>
     <string name="sync_recoveryPrintHelp">Pidä tämä yksityisenä. Palauta palvelinluettelosi avaamalla DavyFlix Sync ja skannaamalla tämä koodi tai kirjoittamalla alla oleva teksti. Jos asetit palautussalasanan, tarvitset myös sen.</string>
+    <string name="sync_scanDevice">Avaa toisella laitteellasi DavyFlix Sync. Valitse %1$s, sitten %2$s ja sitten %3$s. Skannaa tämä koodi.</string>
     <string name="sync_stopUsing">Lopeta DavyFlix Syncin käyttö</string>
+    <string name="sync_tabletScan">Avaa puhelimessasi DavyFlix Sync. Valitse %1$s, sitten %2$s ja sitten %3$s. Skannaa tämä koodi. Vain hyväksymäsi tilit kirjautuvat sisään tähän tablettiin. Oma Sync-luettelosi pysyy puhelimessasi.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">Koodi ei ole käytettävissä. Löydä tämä tv avaamalla DavyFlix puhelimella, joka on samassa Wi-Fi-verkossa.</string>
     <string name="sync_tvSetupHelp">Skannaa tämä koodi puhelimellasi tai avaa DavyFlix samassa Wi-Fi-verkossa ja valitse tämä tv.</string>

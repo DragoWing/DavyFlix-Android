@@ -31,8 +31,10 @@
     </plurals>
     <string name="diagnostics_destination_myServer">Mano „DavyFlix“ serveris</string>
     <string name="diagnostics_destination_thisServer">Šis „DavyFlix“ serveris</string>
+    <string name="diagnostics_disclosure_selfHosted">Siunčiama į jūsų „DavyFlix“ serverį su įrenginio informacija, naujausiais atkūrimo seansų ID ir žurnalais.</string>
     <string name="diagnostics_prompt_privacyNotice">Pranešime pateikiama „DavyFlix“ programos versija ir komponavimo numeris, „Android“ versija, įrenginio modelis, strigties informacija ir diagnostikos žurnalai. Jo pseudoniminis kredencialas nesusietas su paskyra jūsų savarankiškai talpinamame serveryje. Naudotojo vardas, el. paštas, profilis, serverio adresas ir atkūrimo seansų ID nepateikiami. Jis niekada nesiunčiamas automatiškai ir gali būti saugomas iki 30 dienų.</string>
     <string name="diagnostics_prompt_title">Programoje „DavyFlix“ įvyko problema</string>
+    <string name="downloads_device_storageHelp">Riba taikoma visiems „DavyFlix“ atsisiuntimams šiame įrenginyje. Ją sumažinus, esami failai išlieka.</string>
     <string name="notifications_channel_description">Privatūs „DavyFlix“ pranešimų įspėjimai</string>
     <string name="notifications_push_episodeBody">Atidarykite „DavyFlix“, kad žiūrėtumėte.</string>
     <string name="notifications_push_genericBody">Atidarykite „DavyFlix“, kad peržiūrėtumėte pranešimus.</string>
@@ -53,6 +55,8 @@
     <string name="search_voiceMicPermissionTv">Nustatymuose leiskite „DavyFlix“ pasiekti mikrofoną, kad galėtumėte naudoti paiešką balsu.</string>
     <string name="search_voicePrompt">Paieška „DavyFlix“</string>
     <string name="servers_remove_failedToast">„DavyFlix“ nepavyko pašalinti išsaugoto serverio. Bandykite dar kartą.</string>
+    <string name="settings_about_openSourceFooter">„DavyFlix“ licencija, taip pat į programą įtraukto kodo licencijos ir tikslios šaltinio kodo revizijos.</string>
+    <string name="settings_about_trademarkNotice">Šie pavadinimai ir logotipai priklauso jų savininkams. „DavyFlix“ su jais nesusijęs ir jų neremiamas.</string>
     <string name="settings_blurb_diagnostics">Peržiūrėkite ir siųskite diagnostikos duomenis į šį „DavyFlix“ serverį.</string>
     <string name="settings_blurb_server">„DavyFlix“ serveris, prie kurio prijungtas šis „Android TV“ įrenginys.</string>
     <string name="settings_bufferingQuality_description">Ką „DavyFlix“ daro, kai pasirinkta kokybė „Auto“, o atkūrimas vis buferizuojamas. Prieš sumažinant jūsų pasirinktą kokybę, „DavyFlix“ visada paklausia.</string>
@@ -66,7 +70,6 @@
     <string name="settings_profileLaunch_askEveryLaunch_detail">Rodyti ekraną „Kas žiūri?“ kaskart, kai grįžtate į „DavyFlix“.</string>
     <string name="settings_profileSelection_footer">Pasirinkite, kada „DavyFlix“ klausia, kas žiūri. Tai taikoma tik šiam įrenginiui.</string>
     <string name="settings_streaming_footer">%1$s Parinktis „Priverstinis HDR perdavimas“ leidžia atkurti HDR turinį, kai šis televizorius nepraneša apie jo palaikymą. Ji neperjungia HDMI išvesties į HDR režimą; „Android“ vis tiek gali konvertuoti vaizdą į SDR. Įjunkite ją tik tada, kai esate įsitikinę, kad jūsų televizorius palaiko šaltinio formatą. Nepalaikomi formatai gali sukelti juodą ekraną arba netikslias spalvas. Parinktis „Tikros juodos juostos“ neleidžia „DavyFlix“ piešti juostų aplink vaizdą atkūrimo metu. Išbandykite ją, jei HDR arba Dolby Vision turinyje juostos atrodo pilkos, ir vėl išjunkite, jei jos tampa šviesesnės arba matoma plona linija.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">Atsarginė kalba, kuriai „DavyFlix“ teikia pirmenybę pavadinimams, aprašymams ir iliustracijoms.</string>
     <string name="settingsManifest_playback_audio_language_description">Pasirinkite, kurią sakytinę kalbą „DavyFlix“ turėtų leisti pirmiausia. Pasirinkus „Originalo kalba“, naudojama kalba, kuria buvo sukurtas kiekvienas pavadinimas.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Automatiškai praleisti įžangas, kai „DavyFlix“ gali jas aptikti.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Automatiškai praleisti ankstesnių epizodų santraukas, kai „DavyFlix“ gali jas aptikti.</string>
@@ -82,6 +85,7 @@
     <string name="settingsManifest_ui_theme_description">„DavyFlix“ sąsajos spalvų tema.</string>
     <string name="setup_advanced_hint">Naudojant „Auto“, pirmiausia bandomas HTTPS, tada HTTP, tada „DavyFlix“ prievadas 8090.</string>
     <string name="setup_body">Įveskite adresą, kurį naudojate „DavyFlix“ pasiekti.</string>
+    <string name="setup_error_jellyfinCompat">Šis adresas skirtas su „Jellyfin“ suderinamoms programoms. Vietoj jo naudokite pagrindinį „DavyFlix“ serverio adresą.</string>
     <string name="setup_error_unreachable">Nepavyko pasiekti „DavyFlix“ serverio šiuo adresu.</string>
     <string name="setup_step_open">Atidarykite „DavyFlix“ telefone</string>
     <string name="shell_membership_notConfirmed_addFavorite">„DavyFlix“ nepavyko su serveriu patvirtinti, kad šis pavadinimas pridėtas į sąrašą „Mėgstamiausi“, todėl pakeitimas nerodomas kaip išsaugotas.</string>
@@ -92,16 +96,25 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">„DavyFlix“ nepavyko su serveriu patvirtinti, kad šis pavadinimas pašalintas iš jūsų žiūrėjimo sąrašo, todėl pakeitimas nerodomas kaip išsaugotas.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">Ši paskyra neprisijungia „DavyFlix“ slaptažodžiu. Kreipkitės pagalbos į serverio administratorių.</string>
     <string name="signIn_passwordChange_unconfirmedLead">„DavyFlix“ nepavyko patikrinti, ar naujas slaptažodis išsaugotas. Netrukus bandykite dar kartą.</string>
+    <string name="siloSync_accountAdded">Paskyra pridėta į „DavyFlix“.</string>
+    <string name="siloSync_addLoginAction">Pridėti į „DavyFlix Sync“</string>
+    <string name="siloSync_addLoginQuestion">Pridėti šią paskyrą į „DavyFlix Sync“?</string>
+    <string name="siloSync_matchComplete">Šio įrenginio paskyros atitinka „DavyFlix Sync“.</string>
+    <string name="siloSync_matchEmpty">Prieš derinant šio įrenginio paskyras, pridėkite paskyrą į „DavyFlix Sync“.</string>
+    <string name="siloSync_matchIntro">Pirmiausia atkurkite paskyras iš „DavyFlix Sync“. Prieš atsijungdami peržiūrėsite visas papildomas paskyras.</string>
+    <string name="siloSync_reviewDeviceTitle">Pridėti šį įrenginį į „DavyFlix Sync“?</string>
+    <string name="siloSync_showQR">Nustatyti su „DavyFlix Sync“</string>
     <string name="siloSync_welcomeTitle">Jus sveikina „DavyFlix“</string>
-    <string name="sync_customPageHelp">„Android“ gali atidaryti pasirinktines nuorodas naršyklėje. Bendrinkite nuorodą su „DavyFlix“ arba nuskaitykite ar įklijuokite ją per „DavyFlix Sync“. Jei šioje svetainėje prieigos raktai nepasiekiami, naudokite atkūrimo kodą arba kitą įrenginį. Abiejuose įrenginiuose naudokite tą patį susiejimo tarpinį serverį.</string>
+    <string name="sync_customPageHelp">„Android“ gali atidaryti pasirinktines nuorodas naršyklėje. Bendrinkite nuorodą su „DavyFlix“ arba nuskaitykite ar įklijuokite ją per „DavyFlix Sync“. Jei šioje svetainėje prieigos raktai nepasiekiami, naudokite atkūrimo rinkinį arba kitą įrenginį. Abiejuose įrenginiuose naudokite tą patį susiejimo tarpinį serverį.</string>
     <string name="sync_locked">Atrakinkite, kad galėtumėte toliau naudoti „DavyFlix Sync“</string>
     <string name="sync_offerAfterWatch">Išsaugokite serverių sąrašą, kad galėtumėte jį naudoti kitame įrenginyje. „DavyFlix Sync“ taip pat galite nustatyti vėliau skiltyje „Nustatymai“.</string>
     <string name="sync_pageAccess">Šį pavadinimą nurodė programa. „DavyFlix“ nepatikrino jos leidėjo. Pasirinkite, kuriomis paskyromis bendrinti.</string>
     <string name="sync_pageOpen">Nuskaityti su „DavyFlix“</string>
     <string name="sync_passkeyName">„DavyFlix“ serveriai</string>
     <string name="sync_recoveryPrintHelp">Laikykite tai privačiai. Norėdami atkurti serverių sąrašą, atidarykite „DavyFlix Sync“ ir nuskaitykite šį kodą arba įveskite toliau pateiktą tekstą. Jei nustatėte atkūrimo slaptažodį, jo taip pat reikės.</string>
-    <string name="sync_scanDevice">Kitame telefone atidarykite „DavyFlix“ skiltį „Įrenginiai“ ir pasirinkite „Pridėti asmeninį įrenginį“. Nuskaitykite šį kodą tuo telefonu.</string>
+    <string name="sync_scanDevice">Kitame įrenginyje atidarykite „DavyFlix Sync“. Pasirinkite skiltį „%1$s“, tada meniu „%2$s“, tada „%3$s“. Nuskaitykite šį kodą.</string>
     <string name="sync_stopUsing">Nebenaudoti „DavyFlix Sync“</string>
+    <string name="sync_tabletScan">Telefone atidarykite „DavyFlix Sync“. Pasirinkite skiltį „%1$s“, tada meniu „%2$s“, tada „%3$s“. Nuskaitykite šį kodą. Čia prisijungs tik jūsų patvirtintos paskyros. Jūsų asmeninis „Sync“ sąrašas lieka telefone.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">Kodas nepasiekiamas. Atidarykite „DavyFlix“ telefone, prijungtame prie to paties Wi-Fi tinklo, kad rastumėte šį televizorių.</string>
     <string name="sync_tvSetupHelp">Nuskaitykite šį kodą telefonu arba atidarykite „DavyFlix“ tame pačiame Wi-Fi tinkle ir pasirinkite šį televizorių.</string>
@@ -120,4 +133,5 @@
     <string name="watchParty_invite_shareSubject">Prisijunkite prie mano „Watch Party“ per „DavyFlix“</string>
     <string name="watchParty_invite_shareTextCode">Prisijunkite prie mano „Watch Party“ per „DavyFlix“ naudodami kodą %1$s.</string>
     <string name="watchParty_invite_shareTextLink">Prisijunkite prie mano „Watch Party“ per „DavyFlix“: %1$s\nArba įveskite kodą %2$s.</string>
+    <string name="web_issues_report_descriptionTracker">„DavyFlix“ sistemoje jūsų pranešimą matote tik jūs ir administratoriai. Kartu su jūsų vardu jis taip pat siunčiamas į administratorių naudojamą problemų sekimo sistemą.</string>
 </resources>

@@ -27,8 +27,10 @@
     </plurals>
     <string name="diagnostics_destination_myServer">Mein DavyFlix-Server</string>
     <string name="diagnostics_destination_thisServer">Dieser DavyFlix-Server</string>
+    <string name="diagnostics_disclosure_selfHosted">Wird mit Geräteinfos, aktuellen Wiedergabe-Sitzungs-IDs und Protokollen an deinen DavyFlix-Server gesendet.</string>
     <string name="diagnostics_prompt_privacyNotice">Der Bericht enthält Version und Build der DavyFlix-App, die Android-Version, das Gerätemodell, Absturzdetails und Diagnoseprotokolle. Seine pseudonyme Kennung ist nicht mit einem Konto auf deinem selbst gehosteten Server verknüpft. Benutzername, E-Mail-Adresse, Profil, Serveradresse und Wiedergabe-Sitzungs-IDs werden ausgelassen. Er wird nie automatisch gesendet und kann bis zu 30 Tage aufbewahrt werden.</string>
     <string name="diagnostics_prompt_title">Bei DavyFlix ist ein Problem aufgetreten</string>
+    <string name="downloads_device_storageHelp">Das Limit gilt für alle DavyFlix-Downloads auf diesem Gerät. Wenn du es senkst, bleiben vorhandene Dateien erhalten.</string>
     <string name="notifications_channel_description">Private DavyFlix-Benachrichtigungen</string>
     <string name="notifications_push_episodeBody">Öffne DavyFlix zum Ansehen.</string>
     <string name="notifications_push_genericBody">Öffne DavyFlix, um deine Benachrichtigungen anzusehen.</string>
@@ -49,6 +51,8 @@
     <string name="search_voiceMicPermissionTv">Erlaube DavyFlix in den Einstellungen den Zugriff auf das Mikrofon, um die Sprachsuche zu nutzen.</string>
     <string name="search_voicePrompt">DavyFlix durchsuchen</string>
     <string name="servers_remove_failedToast">DavyFlix konnte den gespeicherten Server nicht entfernen. Versuche es erneut.</string>
+    <string name="settings_about_openSourceFooter">Die Lizenz von DavyFlix sowie die Lizenzen und genauen Quellrevisionen des darin enthaltenen Codes.</string>
+    <string name="settings_about_trademarkNotice">Diese Namen und Logos gehören ihren jeweiligen Inhabern. DavyFlix ist nicht mit ihnen verbunden und wird nicht von ihnen unterstützt.</string>
     <string name="settings_blurb_diagnostics">Diagnosedaten prüfen und an diesen DavyFlix-Server senden.</string>
     <string name="settings_blurb_server">Der DavyFlix-Server, mit dem dieses Android TV verbunden ist.</string>
     <string name="settings_bufferingQuality_description">Was DavyFlix bei Auto tut, wenn die Wiedergabe immer wieder puffert. Bevor DavyFlix eine von dir gewählte Qualität senkt, fragt es immer nach.</string>
@@ -62,7 +66,6 @@
     <string name="settings_profileLaunch_askEveryLaunch_detail">Zeigt „Wer schaut?“ an, wann immer du zu DavyFlix zurückkehrst.</string>
     <string name="settings_profileSelection_footer">Wähle, wann DavyFlix fragt, wer schaut. Dies gilt nur für dieses Gerät.</string>
     <string name="settings_streaming_footer">%1$s „HDR-Passthrough erzwingen“ ermöglicht die HDR-Wiedergabe, auch wenn dieser Fernseher keine Unterstützung meldet. Der HDMI-Ausgang wird dadurch nicht auf HDR umgestellt; Android kann das Bild weiterhin in SDR umwandeln. Aktiviere die Option nur, wenn du sichergestellt hast, dass dein Fernseher das Quellformat unterstützt. Nicht unterstützte Formate können zu einem schwarzen Bild oder falschen Farben führen. „Echte schwarze Balken“ verhindert, dass DavyFlix während der Wiedergabe die Balken um das Bild zeichnet. Probiere die Option aus, wenn die Balken in HDR oder Dolby Vision grau aussehen, und schalte sie wieder aus, wenn sie heller werden oder eine dünne Linie zeigen.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">Ersatzsprache, die DavyFlix für Titel, Beschreibungen und Bilder bevorzugt.</string>
     <string name="settingsManifest_playback_audio_language_description">Wähle, welche gesprochene Sprache DavyFlix zuerst abspielt. „Originalsprache“ wählt die Sprache, in der der jeweilige Titel gedreht wurde.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Überspringt Intros automatisch, wenn DavyFlix sie erkennen kann.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Überspringt Rückblicke („Was bisher geschah“) automatisch, wenn DavyFlix sie erkennen kann.</string>
@@ -77,6 +80,7 @@
     <string name="settingsManifest_ui_theme_description">Farbschema der DavyFlix-Oberfläche.</string>
     <string name="setup_advanced_hint">Auto versucht zuerst HTTPS, dann HTTP, dann den DavyFlix-Port 8090.</string>
     <string name="setup_body">Gib die Adresse ein, die du für DavyFlix verwendest.</string>
+    <string name="setup_error_jellyfinCompat">Diese Adresse ist für Jellyfin-kompatible Apps. Verwende stattdessen die Hauptadresse deines DavyFlix-Servers.</string>
     <string name="setup_error_unreachable">Unter dieser Adresse ist kein DavyFlix-Server erreichbar.</string>
     <string name="setup_step_open">Öffne DavyFlix auf deinem Smartphone</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix konnte das Hinzufügen dieses Titels zu deinen Favoriten nicht mit dem Server bestätigen, daher wird er nicht als gespeichert angezeigt.</string>
@@ -87,16 +91,25 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix konnte das Entfernen dieses Titels aus deiner Merkliste nicht mit dem Server bestätigen, daher wird es nicht als gespeichert angezeigt.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">Dieses Konto meldet sich nicht mit einem DavyFlix-Passwort an. Bitte deinen Server-Admin um Hilfe.</string>
     <string name="signIn_passwordChange_unconfirmedLead">DavyFlix konnte nicht prüfen, ob dein neues Passwort gespeichert wurde. Versuche es gleich noch einmal.</string>
+    <string name="siloSync_accountAdded">Konto zu DavyFlix hinzugefügt.</string>
+    <string name="siloSync_addLoginAction">Zu DavyFlix Sync hinzufügen</string>
+    <string name="siloSync_addLoginQuestion">Dieses Konto zu DavyFlix Sync hinzufügen?</string>
+    <string name="siloSync_matchComplete">Die Konten auf diesem Gerät stimmen mit DavyFlix Sync überein.</string>
+    <string name="siloSync_matchEmpty">Füge ein Konto zu DavyFlix Sync hinzu, bevor du die Konten auf diesem Gerät abgleichst.</string>
+    <string name="siloSync_matchIntro">Zuerst Konten aus DavyFlix Sync wiederherstellen. Zusätzliche Konten prüfst du, bevor sie abgemeldet werden.</string>
+    <string name="siloSync_reviewDeviceTitle">Dieses Gerät zu DavyFlix Sync hinzufügen?</string>
+    <string name="siloSync_showQR">Mit DavyFlix Sync einrichten</string>
     <string name="siloSync_welcomeTitle">Willkommen bei DavyFlix</string>
-    <string name="sync_customPageHelp">Android öffnet eigene Links möglicherweise in deinem Browser. Teile den Link mit DavyFlix oder scanne ihn in DavyFlix Sync bzw. füge ihn dort ein. Wenn für diese Website keine Passkeys verfügbar sind, verwende einen Wiederherstellungscode oder ein anderes Gerät. Verwende auf beiden Geräten dasselbe Kopplungs-Relay.</string>
+    <string name="sync_customPageHelp">Android öffnet eigene Links möglicherweise in deinem Browser. Teile den Link mit DavyFlix oder scanne ihn in DavyFlix Sync bzw. füge ihn dort ein. Wenn für diese Website keine Passkeys verfügbar sind, verwende ein Wiederherstellungskit oder ein anderes Gerät. Verwende auf beiden Geräten dasselbe Kopplungs-Relay.</string>
     <string name="sync_locked">Entsperren, um mit DavyFlix Sync fortzufahren</string>
     <string name="sync_offerAfterWatch">Speichere deine Serverliste, damit du sie auf einem anderen Gerät verwenden kannst. Du kannst DavyFlix Sync auch später in den Einstellungen einrichten.</string>
     <string name="sync_pageAccess">Die App hat diesen Namen angegeben. DavyFlix hat den Herausgeber nicht überprüft. Wähle aus, welche Konten du teilen möchtest.</string>
     <string name="sync_pageOpen">Mit DavyFlix scannen</string>
     <string name="sync_passkeyName">DavyFlix-Server</string>
     <string name="sync_recoveryPrintHelp">Halte dies geheim. Um deine Serverliste wiederherzustellen, öffne DavyFlix Sync und scanne diesen Code oder gib den Text unten ein. Wenn du ein Wiederherstellungspasswort festgelegt hast, brauchst du es ebenfalls.</string>
-    <string name="sync_scanDevice">Öffne auf deinem anderen Smartphone in DavyFlix „Geräte“ und wähle „Persönliches Gerät hinzufügen“. Scanne damit diesen Code.</string>
+    <string name="sync_scanDevice">Öffne auf deinem anderen Gerät DavyFlix Sync. Wähle „%1$s“, dann „%2$s“ und dann „%3$s“. Scanne diesen Code.</string>
     <string name="sync_stopUsing">DavyFlix Sync nicht mehr verwenden</string>
+    <string name="sync_tabletScan">Öffne auf deinem Smartphone DavyFlix Sync. Wähle „%1$s“, dann „%2$s“ und dann „%3$s“. Scanne diesen Code. Nur Konten, die du genehmigst, werden hier angemeldet. Deine persönliche Sync-Liste bleibt auf deinem Smartphone.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">Der Code ist nicht verfügbar. Öffne DavyFlix auf einem Smartphone im selben Wi-Fi, um diesen Fernseher zu finden.</string>
     <string name="sync_tvSetupHelp">Scanne diesen Code mit deinem Smartphone oder öffne DavyFlix im selben Wi-Fi und wähle diesen Fernseher.</string>
@@ -115,4 +128,5 @@
     <string name="watchParty_invite_shareSubject">Tritt meiner DavyFlix Watch Party bei</string>
     <string name="watchParty_invite_shareTextCode">Tritt meiner Watch Party auf DavyFlix mit dem Code %1$s bei.</string>
     <string name="watchParty_invite_shareTextLink">Tritt meiner Watch Party auf DavyFlix bei: %1$s\nOder gib den Code %2$s ein.</string>
+    <string name="web_issues_report_descriptionTracker">Nur du und die Admins können deine Meldung in DavyFlix sehen. Sie wird außerdem mit deinem Namen an den Issue-Tracker gesendet, den die Admins nutzen.</string>
 </resources>

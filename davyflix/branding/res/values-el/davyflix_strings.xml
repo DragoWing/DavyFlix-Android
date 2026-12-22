@@ -27,8 +27,10 @@
     </plurals>
     <string name="diagnostics_destination_myServer">Ο διακομιστής DavyFlix μου</string>
     <string name="diagnostics_destination_thisServer">Αυτός ο διακομιστής DavyFlix</string>
+    <string name="diagnostics_disclosure_selfHosted">Αποστέλλεται στον διακομιστή DavyFlix σας με στοιχεία της συσκευής, πρόσφατα αναγνωριστικά συνεδριών αναπαραγωγής και αρχεία καταγραφής.</string>
     <string name="diagnostics_prompt_privacyNotice">Η αναφορά περιλαμβάνει την έκδοση και το build της εφαρμογής DavyFlix, την έκδοση Android, το μοντέλο της συσκευής, λεπτομέρειες της κατάρρευσης και αρχεία καταγραφής διαγνωστικών. Το ψευδώνυμο διαπιστευτήριό της δεν συνδέεται με λογαριασμό στον αυτοφιλοξενούμενο διακομιστή σας. Το όνομα χρήστη, το email, το προφίλ, η διεύθυνση του διακομιστή και τα αναγνωριστικά συνεδριών αναπαραγωγής παραλείπονται. Δεν αποστέλλεται ποτέ αυτόματα και ενδέχεται να διατηρηθεί έως 30 ημέρες.</string>
     <string name="diagnostics_prompt_title">Το DavyFlix αντιμετώπισε πρόβλημα</string>
+    <string name="downloads_device_storageHelp">Το όριο ισχύει για όλες τις λήψεις του DavyFlix σε αυτή τη συσκευή. Αν το μειώσετε, τα υπάρχοντα αρχεία διατηρούνται.</string>
     <string name="notifications_channel_description">Ιδιωτικές ειδοποιήσεις του DavyFlix</string>
     <string name="notifications_push_episodeBody">Ανοίξτε το DavyFlix για να το παρακολουθήσετε.</string>
     <string name="notifications_push_genericBody">Ανοίξτε το DavyFlix για να δείτε τις ειδοποιήσεις.</string>
@@ -49,6 +51,8 @@
     <string name="search_voiceMicPermissionTv">Επιτρέψτε την πρόσβαση στο μικρόφωνο για το DavyFlix στις Ρυθμίσεις, για να χρησιμοποιήσετε τη φωνητική αναζήτηση.</string>
     <string name="search_voicePrompt">Αναζήτηση στο DavyFlix</string>
     <string name="servers_remove_failedToast">Το DavyFlix δεν μπόρεσε να αφαιρέσει τον αποθηκευμένο διακομιστή. Δοκιμάστε ξανά.</string>
+    <string name="settings_about_openSourceFooter">Η άδεια του DavyFlix, καθώς και οι άδειες και οι ακριβείς αναθεωρήσεις πηγαίου κώδικα του κώδικα που ενσωματώνει.</string>
+    <string name="settings_about_trademarkNotice">Αυτά τα ονόματα και λογότυπα ανήκουν στους κατόχους τους. Το DavyFlix δεν συνδέεται με αυτούς ούτε υποστηρίζεται από αυτούς.</string>
     <string name="settings_blurb_diagnostics">Έλεγχος και αποστολή διαγνωστικών στοιχείων σε αυτόν τον διακομιστή DavyFlix.</string>
     <string name="settings_blurb_server">Ο διακομιστής DavyFlix στον οποίο είναι συνδεδεμένο αυτό το Android TV.</string>
     <string name="settings_bufferingQuality_description">Τι κάνει το DavyFlix στην ποιότητα «Αυτόματα» όταν η αναπαραγωγή σταματά συνεχώς για προσωρινή αποθήκευση. Το DavyFlix ρωτά πάντα πριν μειώσει μια ποιότητα που επιλέξατε.</string>
@@ -62,7 +66,6 @@
     <string name="settings_profileLaunch_askEveryLaunch_detail">Εμφάνιση της οθόνης «Ποιος παρακολουθεί;» κάθε φορά που επιστρέφετε στο DavyFlix.</string>
     <string name="settings_profileSelection_footer">Επιλέξτε πότε θα ρωτά το DavyFlix ποιος παρακολουθεί. Αυτό ισχύει μόνο για αυτή τη συσκευή.</string>
     <string name="settings_streaming_footer">%1$s Η επιλογή «Αναγκαστική διέλευση HDR» επιτρέπει την αναπαραγωγή HDR όταν αυτή η τηλεόραση δεν αναφέρει υποστήριξη. Δεν αναγκάζει την έξοδο HDMI σε HDR. Το Android μπορεί και πάλι να μετατρέψει την εικόνα σε SDR. Ενεργοποιήστε την μόνο αν έχετε επιβεβαιώσει ότι η τηλεόρασή σας υποστηρίζει τη μορφή της πηγής. Οι μη υποστηριζόμενες μορφές μπορεί να προκαλέσουν μαύρη οθόνη ή λανθασμένα χρώματα. Η επιλογή «Πραγματικές μαύρες μπάρες» εμποδίζει το DavyFlix να σχεδιάζει τις μπάρες γύρω από την εικόνα κατά την αναπαραγωγή. Δοκιμάστε την αν οι μπάρες φαίνονται γκρι σε HDR ή Dolby Vision και απενεργοποιήστε την ξανά αν γίνουν πιο ανοιχτόχρωμες ή εμφανίσουν μια λεπτή γραμμή.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">Εναλλακτική γλώσσα που προτιμά το DavyFlix για τίτλους, περιγραφές και εικόνες.</string>
     <string name="settingsManifest_playback_audio_language_description">Επιλέξτε ποια γλώσσα ομιλίας θα αναπαράγει πρώτα το DavyFlix. Η επιλογή «Πρωτότυπη γλώσσα» επιλέγει τη γλώσσα στην οποία γυρίστηκε κάθε τίτλος.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Αυτόματη παράλειψη των εισαγωγών όταν το DavyFlix μπορεί να τις εντοπίσει.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Αυτόματη παράλειψη των ανακεφαλαιώσεων «Στα προηγούμενα» όταν το DavyFlix μπορεί να τις εντοπίσει.</string>
@@ -78,6 +81,7 @@
     <string name="settingsManifest_ui_theme_description">Χρωματικό θέμα για τη διεπαφή του DavyFlix.</string>
     <string name="setup_advanced_hint">Η επιλογή «Αυτόματα» δοκιμάζει πρώτα HTTPS, μετά HTTP και μετά τη θύρα 8090 του DavyFlix.</string>
     <string name="setup_body">Πληκτρολογήστε τη διεύθυνση που χρησιμοποιείτε για το DavyFlix.</string>
+    <string name="setup_error_jellyfinCompat">Αυτή η διεύθυνση είναι για εφαρμογές συμβατές με το Jellyfin. Χρησιμοποιήστε αντί για αυτήν την κύρια διεύθυνση του διακομιστή DavyFlix.</string>
     <string name="setup_error_unreachable">Δεν ήταν δυνατή η πρόσβαση σε διακομιστή DavyFlix σε αυτή τη διεύθυνση.</string>
     <string name="setup_step_open">Ανοίξτε το DavyFlix στο τηλέφωνό σας</string>
     <string name="shell_membership_notConfirmed_addFavorite">Το DavyFlix δεν μπόρεσε να επιβεβαιώσει με τον διακομιστή την προσθήκη αυτού του τίτλου στα Αγαπημένα σας, οπότε η αλλαγή δεν εμφανίζεται ως αποθηκευμένη.</string>
@@ -88,16 +92,25 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">Το DavyFlix δεν μπόρεσε να επιβεβαιώσει με τον διακομιστή την αφαίρεση αυτού του τίτλου από τη λίστα παρακολούθησης, οπότε η αλλαγή δεν εμφανίζεται ως αποθηκευμένη.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">Αυτός ο λογαριασμός δεν συνδέεται με κωδικό πρόσβασης του DavyFlix. Ζητήστε βοήθεια από τον διαχειριστή του διακομιστή.</string>
     <string name="signIn_passwordChange_unconfirmedLead">Το DavyFlix δεν μπόρεσε να ελέγξει αν αποθηκεύτηκε ο νέος κωδικός πρόσβασής σας. Δοκιμάστε ξανά σε λίγο.</string>
+    <string name="siloSync_accountAdded">Ο λογαριασμός προστέθηκε στο DavyFlix.</string>
+    <string name="siloSync_addLoginAction">Προσθήκη στο DavyFlix Sync</string>
+    <string name="siloSync_addLoginQuestion">Προσθήκη αυτού του λογαριασμού στο DavyFlix Sync;</string>
+    <string name="siloSync_matchComplete">Οι λογαριασμοί σε αυτή τη συσκευή αντιστοιχούν στο DavyFlix Sync.</string>
+    <string name="siloSync_matchEmpty">Προσθέστε έναν λογαριασμό στο DavyFlix Sync πριν αντιστοιχίσετε τους λογαριασμούς σε αυτή τη συσκευή.</string>
+    <string name="siloSync_matchIntro">Επαναφέρετε πρώτα τους λογαριασμούς από το DavyFlix Sync. Θα ελέγξετε τυχόν επιπλέον λογαριασμούς πριν από την αποσύνδεση.</string>
+    <string name="siloSync_reviewDeviceTitle">Προσθήκη αυτής της συσκευής στο DavyFlix Sync;</string>
+    <string name="siloSync_showQR">Ρύθμιση με το DavyFlix Sync</string>
     <string name="siloSync_welcomeTitle">Καλώς ήρθατε στο DavyFlix</string>
-    <string name="sync_customPageHelp">Το Android ενδέχεται να ανοίγει τους προσαρμοσμένους συνδέσμους στο πρόγραμμα περιήγησης. Κοινοποιήστε τον σύνδεσμο στο DavyFlix ή σαρώστε ή επικολλήστε τον στο DavyFlix Sync. Αν τα κλειδιά πρόσβασης δεν είναι διαθέσιμα για αυτόν τον ιστότοπο, χρησιμοποιήστε έναν κωδικό ανάκτησης ή άλλη συσκευή. Χρησιμοποιήστε τον ίδιο αναμεταδότη σύζευξης και στις δύο συσκευές.</string>
+    <string name="sync_customPageHelp">Το Android ενδέχεται να ανοίγει τους προσαρμοσμένους συνδέσμους στο πρόγραμμα περιήγησης. Κοινοποιήστε τον σύνδεσμο στο DavyFlix ή σαρώστε ή επικολλήστε τον στο DavyFlix Sync. Αν τα κλειδιά πρόσβασης δεν είναι διαθέσιμα για αυτόν τον ιστότοπο, χρησιμοποιήστε ένα κιτ ανάκτησης ή άλλη συσκευή. Χρησιμοποιήστε τον ίδιο αναμεταδότη σύζευξης και στις δύο συσκευές.</string>
     <string name="sync_locked">Ξεκλειδώστε για να συνεχίσετε με το DavyFlix Sync</string>
     <string name="sync_offerAfterWatch">Αποθηκεύστε τη λίστα διακομιστών σας για να τη χρησιμοποιείτε σε άλλη συσκευή. Μπορείτε επίσης να ρυθμίσετε το DavyFlix Sync αργότερα από τις Ρυθμίσεις.</string>
     <string name="sync_pageAccess">Η εφαρμογή έδωσε αυτό το όνομα. Το DavyFlix δεν έχει επαληθεύσει τον εκδότη της. Επιλέξτε ποιους λογαριασμούς θα κοινοποιήσετε.</string>
     <string name="sync_pageOpen">Σάρωση με το DavyFlix</string>
     <string name="sync_passkeyName">Διακομιστές DavyFlix</string>
     <string name="sync_recoveryPrintHelp">Κρατήστε το ιδιωτικό. Για να επαναφέρετε τη λίστα διακομιστών σας, ανοίξτε το DavyFlix Sync και σαρώστε αυτόν τον κωδικό ή εισαγάγετε το παρακάτω κείμενο. Αν ορίσατε κωδικό πρόσβασης ανάκτησης, θα τον χρειαστείτε επίσης.</string>
-    <string name="sync_scanDevice">Στο άλλο σας τηλέφωνο, ανοίξτε την ενότητα «Συσκευές» στο DavyFlix και επιλέξτε «Προσθήκη προσωπικής συσκευής». Σαρώστε αυτόν τον κωδικό με εκείνο το τηλέφωνο.</string>
+    <string name="sync_scanDevice">Στην άλλη συσκευή σας, ανοίξτε το DavyFlix Sync. Επιλέξτε «%1$s», έπειτα «%2$s» και, στη συνέχεια, «%3$s». Σαρώστε αυτόν τον κωδικό.</string>
     <string name="sync_stopUsing">Διακοπή χρήσης του DavyFlix Sync</string>
+    <string name="sync_tabletScan">Στο τηλέφωνό σας, ανοίξτε το DavyFlix Sync. Επιλέξτε «%1$s», έπειτα «%2$s» και, στη συνέχεια, «%3$s». Σαρώστε αυτόν τον κωδικό. Εδώ θα συνδεθούν μόνο οι λογαριασμοί που εγκρίνετε. Η προσωπική λίστα Sync σας παραμένει στο τηλέφωνό σας.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">Ο κωδικός δεν είναι διαθέσιμος. Ανοίξτε το DavyFlix σε ένα τηλέφωνο στο ίδιο δίκτυο Wi-Fi για να βρείτε αυτή την τηλεόραση.</string>
     <string name="sync_tvSetupHelp">Σαρώστε αυτόν τον κωδικό με το τηλέφωνό σας ή ανοίξτε το DavyFlix στο ίδιο δίκτυο Wi-Fi και επιλέξτε αυτή την τηλεόραση.</string>
@@ -116,4 +129,5 @@
     <string name="watchParty_invite_shareSubject">Ελάτε στο Watch Party μου στο DavyFlix</string>
     <string name="watchParty_invite_shareTextCode">Ελάτε στο Watch Party μου στο DavyFlix με τον κωδικό %1$s.</string>
     <string name="watchParty_invite_shareTextLink">Ελάτε στο Watch Party μου στο DavyFlix: %1$s\nΉ εισαγάγετε τον κωδικό %2$s.</string>
+    <string name="web_issues_report_descriptionTracker">Μόνο εσείς και οι διαχειριστές μπορείτε να δείτε την αναφορά σας στο DavyFlix. Αποστέλλεται επίσης, μαζί με το όνομά σας, στο σύστημα παρακολούθησης προβλημάτων που χρησιμοποιούν οι διαχειριστές.</string>
 </resources>

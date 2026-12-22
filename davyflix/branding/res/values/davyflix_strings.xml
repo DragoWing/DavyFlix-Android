@@ -28,8 +28,10 @@
     </plurals>
     <string name="diagnostics_destination_myServer">My DavyFlix Server</string>
     <string name="diagnostics_destination_thisServer">This DavyFlix server</string>
+    <string name="diagnostics_disclosure_selfHosted">Sent to your DavyFlix server with device info, recent playback session IDs, and logs.</string>
     <string name="diagnostics_prompt_privacyNotice">The report includes the DavyFlix app version and build, Android version, device model, crash details, and diagnostic logs. Its pseudonymous credential is not linked to an account on your self-hosted server. Username, email, profile, server address, and playback session IDs are omitted. It never sends automatically and may be retained for up to 30 days.</string>
     <string name="diagnostics_prompt_title">DavyFlix encountered a problem</string>
+    <string name="downloads_device_storageHelp">The limit applies to all DavyFlix downloads on this device. Lowering it keeps existing files.</string>
     <string name="notifications_channel_description">Private DavyFlix notification alerts</string>
     <string name="notifications_push_episodeBody">Open DavyFlix to watch.</string>
     <string name="notifications_push_genericBody">Open DavyFlix to check notifications.</string>
@@ -50,7 +52,6 @@
     <string name="search_voiceMicPermissionTv">Allow microphone access for DavyFlix in Settings to use voice search.</string>
     <string name="search_voicePrompt">Search DavyFlix</string>
     <string name="servers_remove_failedToast">DavyFlix couldn\'t remove the saved server. Please try again.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">Fallback language DavyFlix prefers for titles, descriptions, and artwork.</string>
     <string name="settingsManifest_downloads_keep_watched_description">Do not suggest reclaiming space from downloads you have finished.</string>
     <string name="settingsManifest_playback_audio_language_description">Choose which spoken language DavyFlix plays first. Original language picks the language each title was made in.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Jump past intros automatically when DavyFlix can detect them.</string>
@@ -66,6 +67,8 @@
     <string name="settingsManifest_player_passout_threshold_description">How many episodes auto-play before DavyFlix asks whether you are still watching. 0 never asks.</string>
     <string name="settingsManifest_subtitle_matches_device_description">Use the operating system\'s caption style instead of DavyFlix\'s.</string>
     <string name="settingsManifest_ui_theme_description">Colour theme for the DavyFlix interface.</string>
+    <string name="settings_about_openSourceFooter">DavyFlix\'s license, and the licenses and exact source revisions of the code built into it.</string>
+    <string name="settings_about_trademarkNotice">These names and logos belong to their owners. DavyFlix is not affiliated with or endorsed by them.</string>
     <string name="settings_blurb_diagnostics">Review and send diagnostics to this DavyFlix server.</string>
     <string name="settings_blurb_server">The DavyFlix server this Android TV is connected to.</string>
     <string name="settings_bufferingQuality_description">What DavyFlix does on Auto when playback keeps buffering. DavyFlix always asks before lowering a quality you picked.</string>
@@ -82,6 +85,7 @@
     <string name="settings_streaming_footer">%1$s Force HDR Passthrough allows HDR playback when this TV doesn\'t report support. It does not force the HDMI output into HDR; Android may still convert the picture to SDR. Enable it only if you\'ve confirmed your TV supports the source format. Unsupported formats may produce a black screen or incorrect colors. True Black Bars stops DavyFlix from drawing the bars around the picture during playback. Try it if they look grey in HDR or Dolby Vision, and turn it off again if they get lighter or show a thin line.</string>
     <string name="setup_advanced_hint">Auto tries HTTPS first, then HTTP, then DavyFlix\'s port 8090.</string>
     <string name="setup_body">Type the address you use for DavyFlix.</string>
+    <string name="setup_error_jellyfinCompat">This address is for Jellyfin-compatible apps. Use your main DavyFlix server address instead.</string>
     <string name="setup_error_unreachable">Could not reach a DavyFlix server at that address.</string>
     <string name="setup_step_open">Open DavyFlix on your phone</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix couldn\'t confirm adding this title to your Favorites with the server, so it isn\'t shown as saved.</string>
@@ -92,16 +96,26 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix couldn\'t confirm removing this title from your Watchlist with the server, so it isn\'t shown as saved.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">This account doesn\'t sign in with a DavyFlix password. Ask your server admin for help.</string>
     <string name="signIn_passwordChange_unconfirmedLead">DavyFlix couldn\'t check whether your new password was saved. Try again in a moment.</string>
+    <string name="siloSync_accountAdded">Account added to DavyFlix.</string>
+    <string name="siloSync_addLoginAction">Add to DavyFlix Sync</string>
+    <string name="siloSync_addLoginQuestion">Add this account to DavyFlix Sync?</string>
+    <string name="siloSync_matchComplete">The accounts on this device match DavyFlix Sync.</string>
+    <string name="siloSync_matchEmpty">Add an account to DavyFlix Sync before matching the accounts on this device.</string>
+    <string name="siloSync_matchIntro">Restore accounts from DavyFlix Sync first. You’ll review any extra accounts before signing out.</string>
+    <string name="siloSync_reviewDeviceTitle">Add This Device to DavyFlix Sync?</string>
+    <string name="siloSync_showQR">Set Up with DavyFlix Sync</string>
+    <string name="siloSync_signIn">Sign in to Sync</string>
     <string name="siloSync_welcomeTitle">Welcome to DavyFlix</string>
-    <string name="sync_customPageHelp">Android may open custom links in your browser. Share the link with DavyFlix, or scan or paste it in DavyFlix Sync. If passkeys aren’t available for this site, use a recovery code or another device. Use the same pairing relay on both devices.</string>
+    <string name="sync_customPageHelp">Android may open custom links in your browser. Share the link with DavyFlix, or scan or paste it in DavyFlix Sync. If passkeys aren’t available for this site, use a recovery kit or another device. Use the same pairing relay on both devices.</string>
     <string name="sync_locked">Unlock to continue with DavyFlix Sync</string>
     <string name="sync_offerAfterWatch">Save your server list so you can use it on another device. You can also set up DavyFlix Sync later in Settings.</string>
     <string name="sync_pageAccess">The app supplied this name. DavyFlix hasn’t verified its publisher. Choose which accounts to share.</string>
     <string name="sync_pageOpen">Scan with DavyFlix</string>
     <string name="sync_passkeyName">DavyFlix servers</string>
     <string name="sync_recoveryPrintHelp">Keep this private. To restore your server list, open DavyFlix Sync and scan this code or enter the text below. If you set a recovery password, you’ll also need it.</string>
-    <string name="sync_scanDevice">On your other phone, open Devices in DavyFlix and choose Add a personal device. Scan this code with that phone.</string>
+    <string name="sync_scanDevice">On your other device, open DavyFlix Sync. Choose %1$s, then %2$s, then %3$s. Scan this code.</string>
     <string name="sync_stopUsing">Stop using DavyFlix Sync</string>
+    <string name="sync_tabletScan">On your phone, open DavyFlix Sync. Choose %1$s, then %2$s, then %3$s. Scan this code. Only accounts you approve will sign in here. Your personal Sync list stays on your phone.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">The code is unavailable. Open DavyFlix on a phone on the same Wi-Fi to find this TV.</string>
     <string name="sync_tvSetupHelp">Scan this code with your phone, or open DavyFlix on the same Wi-Fi and choose this TV.</string>
@@ -120,4 +134,5 @@
     <string name="watchParty_invite_shareSubject">Join my DavyFlix Watch Party</string>
     <string name="watchParty_invite_shareTextCode">Join my Watch Party on DavyFlix with the code %1$s.</string>
     <string name="watchParty_invite_shareTextLink">Join my Watch Party on DavyFlix: %1$s\nOr enter the code %2$s.</string>
+    <string name="web_issues_report_descriptionTracker">Only you and the admins can see your report in DavyFlix. It\'s also sent, with your name, to the issue tracker the admins use.</string>
 </resources>

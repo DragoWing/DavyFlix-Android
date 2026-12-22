@@ -27,8 +27,10 @@
     </plurals>
     <string name="diagnostics_destination_myServer">DavyFlix sunucum</string>
     <string name="diagnostics_destination_thisServer">Bu DavyFlix sunucusu</string>
+    <string name="diagnostics_disclosure_selfHosted">Cihaz bilgileri, son oynatma oturumu kimlikleri ve günlüklerle birlikte DavyFlix sunucunuza gönderilir.</string>
     <string name="diagnostics_prompt_privacyNotice">Rapor; DavyFlix uygulama sürümünü ve derlemesini, Android sürümünü, cihaz modelini, kilitlenme ayrıntılarını ve tanılama günlüklerini içerir. Raporun takma adlı kimlik bilgisi, kendi barındırdığınız sunucudaki bir hesapla ilişkilendirilmez. Kullanıcı adı, e-posta, profil, sunucu adresi ve oynatma oturumu kimlikleri dahil edilmez. Rapor hiçbir zaman otomatik olarak gönderilmez ve en fazla 30 gün saklanabilir.</string>
     <string name="diagnostics_prompt_title">DavyFlix bir sorunla karşılaştı</string>
+    <string name="downloads_device_storageHelp">Sınır, bu cihazdaki tüm DavyFlix indirmeleri için geçerlidir. Sınırı düşürmek mevcut dosyaları silmez.</string>
     <string name="notifications_channel_description">Özel DavyFlix bildirim uyarıları</string>
     <string name="notifications_push_episodeBody">İzlemek için DavyFlix’yu açın.</string>
     <string name="notifications_push_genericBody">Bildirimleri görmek için DavyFlix’yu açın.</string>
@@ -49,6 +51,8 @@
     <string name="search_voiceMicPermissionTv">Sesli aramayı kullanmak için Ayarlar’dan DavyFlix’nun mikrofona erişmesine izin verin.</string>
     <string name="search_voicePrompt">DavyFlix’da ara</string>
     <string name="servers_remove_failedToast">DavyFlix kayıtlı sunucuyu kaldıramadı. Lütfen tekrar deneyin.</string>
+    <string name="settings_about_openSourceFooter">DavyFlix’nun lisansı ile içine yerleştirilmiş kodun lisansları ve tam kaynak sürümleri.</string>
+    <string name="settings_about_trademarkNotice">Bu adlar ve logolar sahiplerine aittir. DavyFlix’nun onlarla bir bağlantısı yoktur ve onlar tarafından desteklenmemektedir.</string>
     <string name="settings_blurb_diagnostics">Tanılama verilerini inceleyin ve bu DavyFlix sunucusuna gönderin.</string>
     <string name="settings_blurb_server">Bu Android TV’nin bağlı olduğu DavyFlix sunucusu.</string>
     <string name="settings_bufferingQuality_description">Oynatma sürekli arabelleğe alındığında DavyFlix’nun “Otomatik” kalitede ne yapacağı. DavyFlix, seçtiğiniz bir kaliteyi düşürmeden önce her zaman sorar.</string>
@@ -62,7 +66,6 @@
     <string name="settings_profileLaunch_askEveryLaunch_detail">DavyFlix’ya her döndüğünüzde “Kim izliyor?” ekranı gösterilir.</string>
     <string name="settings_profileSelection_footer">DavyFlix’nun kimin izlediğini ne zaman soracağını seçin. Bu yalnızca bu cihaz için geçerlidir.</string>
     <string name="settings_streaming_footer">%1$s “HDR geçişini zorla”, bu TV destek bildirmediğinde HDR oynatmaya izin verir. HDMI çıkışını HDR’ye zorlamaz; Android görüntüyü yine de SDR’ye dönüştürebilir. Yalnızca TV’nizin kaynak biçimini desteklediğini doğruladıysanız etkinleştirin. Desteklenmeyen biçimler siyah ekrana veya yanlış renklere yol açabilir. “Gerçek siyah bantlar”, DavyFlix’nun oynatma sırasında görüntünün etrafındaki bantları çizmesini engeller. Bantlar HDR veya Dolby Vision’da gri görünüyorsa deneyin; açıklaşırlarsa veya ince bir çizgi görünürse yeniden kapatın.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">DavyFlix’nun başlıklar, açıklamalar ve görseller için tercih ettiği yedek dil.</string>
     <string name="settingsManifest_playback_audio_language_description">DavyFlix’nun öncelikle oynatacağı konuşma dilini seçin. “Orijinal dil” seçeneği, her içeriğin yapıldığı dili seçer.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">DavyFlix algılayabildiğinde girişleri otomatik olarak atlar.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">DavyFlix algılayabildiğinde “önceki bölümlerde” özetlerini otomatik olarak atlar.</string>
@@ -78,6 +81,7 @@
     <string name="settingsManifest_ui_theme_description">DavyFlix arayüzünün renk teması.</string>
     <string name="setup_advanced_hint">“Otomatik” seçeneği önce HTTPS, ardından HTTP, sonra da DavyFlix’nun 8090 portu ile bağlanmayı dener.</string>
     <string name="setup_body">DavyFlix için kullandığınız adresi yazın.</string>
+    <string name="setup_error_jellyfinCompat">Bu adres Jellyfin uyumlu uygulamalar içindir. Bunun yerine ana DavyFlix sunucu adresinizi kullanın.</string>
     <string name="setup_error_unreachable">Bu adreste bir DavyFlix sunucusuna ulaşılamadı.</string>
     <string name="setup_step_open">Telefonunuzda DavyFlix’yu açın</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix, bu içeriğin favorilerinize eklendiğini sunucuyla doğrulayamadı; bu nedenle değişiklik kaydedilmiş olarak gösterilmiyor.</string>
@@ -88,16 +92,25 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix, bu içeriğin izleme listesinden kaldırıldığını sunucuyla doğrulayamadı; bu nedenle değişiklik kaydedilmiş olarak gösterilmiyor.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">Bu hesap DavyFlix parolasıyla oturum açmıyor. Yardım için sunucu yöneticinize başvurun.</string>
     <string name="signIn_passwordChange_unconfirmedLead">DavyFlix, yeni parolanızın kaydedilip kaydedilmediğini kontrol edemedi. Birazdan tekrar deneyin.</string>
+    <string name="siloSync_accountAdded">Hesap DavyFlix’ya eklendi.</string>
+    <string name="siloSync_addLoginAction">DavyFlix Sync’e ekle</string>
+    <string name="siloSync_addLoginQuestion">Bu hesap DavyFlix Sync’e eklensin mi?</string>
+    <string name="siloSync_matchComplete">Bu cihazdaki hesaplar DavyFlix Sync ile eşleşiyor.</string>
+    <string name="siloSync_matchEmpty">Bu cihazdaki hesapları eşleştirmeden önce DavyFlix Sync’e bir hesap ekleyin.</string>
+    <string name="siloSync_matchIntro">Önce hesapları DavyFlix Sync’ten geri yükleyin. Oturumu kapatmadan önce fazladan hesapları inceleyeceksiniz.</string>
+    <string name="siloSync_reviewDeviceTitle">Bu cihaz DavyFlix Sync’e eklensin mi?</string>
+    <string name="siloSync_showQR">DavyFlix Sync ile kur</string>
     <string name="siloSync_welcomeTitle">DavyFlix’ya hoş geldiniz</string>
-    <string name="sync_customPageHelp">Android özel bağlantıları tarayıcınızda açabilir. Bağlantıyı DavyFlix ile paylaşın veya DavyFlix Sync’te tarayın ya da yapıştırın. Bu site için geçiş anahtarları kullanılamıyorsa bir kurtarma kodu veya başka bir cihaz kullanın. İki cihazda da aynı eşleme aktarıcısını kullanın.</string>
+    <string name="sync_customPageHelp">Android özel bağlantıları tarayıcınızda açabilir. Bağlantıyı DavyFlix ile paylaşın veya DavyFlix Sync’te tarayın ya da yapıştırın. Bu site için geçiş anahtarları kullanılamıyorsa bir kurtarma kiti veya başka bir cihaz kullanın. İki cihazda da aynı eşleme aktarıcısını kullanın.</string>
     <string name="sync_locked">DavyFlix Sync ile devam etmek için kilidi açın</string>
     <string name="sync_offerAfterWatch">Sunucu listenizi başka bir cihazda kullanabilmek için kaydedin. DavyFlix Sync’i daha sonra Ayarlar’dan da kurabilirsiniz.</string>
     <string name="sync_pageAccess">Bu adı uygulama sağladı. DavyFlix, yayıncısını doğrulamadı. Hangi hesapların paylaşılacağını seçin.</string>
     <string name="sync_pageOpen">DavyFlix ile tara</string>
     <string name="sync_passkeyName">DavyFlix sunucuları</string>
     <string name="sync_recoveryPrintHelp">Bunu gizli tutun. Sunucu listenizi geri yüklemek için DavyFlix Sync’i açın ve bu kodu tarayın veya aşağıdaki metni girin. Bir kurtarma parolası belirlediyseniz o parolaya da ihtiyacınız olacak.</string>
-    <string name="sync_scanDevice">Diğer telefonunuzda DavyFlix’da “Cihazlar” kısmını açın ve “Kişisel cihaz ekle” seçeneğini seçin. Bu kodu o telefonla tarayın.</string>
+    <string name="sync_scanDevice">Diğer cihazınızda DavyFlix Sync’i açın. Sırasıyla şunları seçin: %1$s, %2$s, %3$s. Bu kodu tarayın.</string>
     <string name="sync_stopUsing">DavyFlix Sync’i kullanmayı bırak</string>
+    <string name="sync_tabletScan">Telefonunuzda DavyFlix Sync’i açın. Sırasıyla şunları seçin: %1$s, %2$s, %3$s. Bu kodu tarayın. Burada yalnızca onayladığınız hesaplar oturum açar. Kişisel Sync listeniz telefonunuzda kalır.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">Kod kullanılamıyor. Bu TV’yi bulmak için aynı Wi-Fi ağındaki bir telefonda DavyFlix’yu açın.</string>
     <string name="sync_tvSetupHelp">Bu kodu telefonunuzla tarayın veya aynı Wi-Fi ağında DavyFlix’yu açıp bu TV’yi seçin.</string>
@@ -116,4 +129,5 @@
     <string name="watchParty_invite_shareSubject">DavyFlix’daki Watch Party’me katılın</string>
     <string name="watchParty_invite_shareTextCode">DavyFlix’daki Watch Party’me şu kodla katılın: %1$s.</string>
     <string name="watchParty_invite_shareTextLink">DavyFlix’daki Watch Party’me katılın: %1$s\nYa da şu kodu girin: %2$s.</string>
+    <string name="web_issues_report_descriptionTracker">Bildiriminizi DavyFlix’da yalnızca siz ve yöneticiler görebilir. Bildiriminiz, adınızla birlikte yöneticilerin kullandığı sorun takip sistemine de gönderilir.</string>
 </resources>

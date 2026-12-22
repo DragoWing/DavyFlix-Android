@@ -25,8 +25,10 @@
     </plurals>
     <string name="diagnostics_destination_myServer">เซิร์ฟเวอร์ DavyFlix ของฉัน</string>
     <string name="diagnostics_destination_thisServer">เซิร์ฟเวอร์ DavyFlix นี้</string>
+    <string name="diagnostics_disclosure_selfHosted">ส่งไปยังเซิร์ฟเวอร์ DavyFlix ของคุณพร้อมข้อมูลอุปกรณ์ ID เซสชันการเล่นล่าสุด และล็อก</string>
     <string name="diagnostics_prompt_privacyNotice">รายงานประกอบด้วยเวอร์ชันและบิลด์ของแอป DavyFlix เวอร์ชัน Android รุ่นอุปกรณ์ รายละเอียดข้อขัดข้อง และล็อกการวินิจฉัย ข้อมูลรับรองแบบนามแฝงของรายงานไม่ได้เชื่อมโยงกับบัญชีในเซิร์ฟเวอร์ที่คุณโฮสต์เอง ระบบจะละเว้นชื่อผู้ใช้ อีเมล โปรไฟล์ ที่อยู่เซิร์ฟเวอร์ และ ID เซสชันการเล่น ระบบไม่ส่งรายงานโดยอัตโนมัติ และอาจเก็บรายงานไว้นานสุด 30 วัน</string>
     <string name="diagnostics_prompt_title">DavyFlix พบปัญหา</string>
+    <string name="downloads_device_storageHelp">ขีดจำกัดนี้ใช้กับการดาวน์โหลดทั้งหมดของ DavyFlix ในอุปกรณ์นี้ การลดขีดจำกัดจะไม่ลบไฟล์ที่มีอยู่</string>
     <string name="notifications_channel_description">การแจ้งเตือนส่วนตัวของ DavyFlix</string>
     <string name="notifications_push_episodeBody">เปิด DavyFlix เพื่อดู</string>
     <string name="notifications_push_genericBody">เปิด DavyFlix เพื่อดูการแจ้งเตือน</string>
@@ -47,6 +49,8 @@
     <string name="search_voiceMicPermissionTv">อนุญาตให้ DavyFlix เข้าถึงไมโครโฟนในการตั้งค่าเพื่อใช้การค้นหาด้วยเสียง</string>
     <string name="search_voicePrompt">ค้นหาใน DavyFlix</string>
     <string name="servers_remove_failedToast">DavyFlix นำเซิร์ฟเวอร์ที่บันทึกไว้ออกไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="settings_about_openSourceFooter">สัญญาอนุญาตของ DavyFlix รวมถึงสัญญาอนุญาตและเวอร์ชันซอร์สที่แน่นอนของโค้ดที่รวมอยู่ใน DavyFlix</string>
+    <string name="settings_about_trademarkNotice">ชื่อและโลโก้เหล่านี้เป็นของเจ้าของแต่ละราย DavyFlix ไม่ได้มีส่วนเกี่ยวข้องหรือได้รับการรับรองจากเจ้าของเหล่านั้น</string>
     <string name="settings_blurb_diagnostics">ตรวจสอบและส่งข้อมูลการวินิจฉัยไปยังเซิร์ฟเวอร์ DavyFlix นี้</string>
     <string name="settings_blurb_server">เซิร์ฟเวอร์ DavyFlix ที่ Android TV เครื่องนี้เชื่อมต่ออยู่</string>
     <string name="settings_bufferingQuality_description">สิ่งที่ DavyFlix ทำในคุณภาพ “อัตโนมัติ” เมื่อการเล่นบัฟเฟอร์อยู่เรื่อย ๆ DavyFlix จะถามก่อนลดคุณภาพที่คุณเลือกเองเสมอ</string>
@@ -60,7 +64,6 @@
     <string name="settings_profileLaunch_askEveryLaunch_detail">แสดงหน้า “ใครกำลังดู” ทุกครั้งที่คุณกลับมาที่ DavyFlix</string>
     <string name="settings_profileSelection_footer">เลือกว่าจะให้ DavyFlix ถามว่าใครกำลังดูเมื่อใด การตั้งค่านี้มีผลในอุปกรณ์นี้เท่านั้น</string>
     <string name="settings_streaming_footer">%1$s “บังคับส่งผ่าน HDR” ช่วยให้เล่น HDR ได้เมื่อทีวีเครื่องนี้ไม่ได้แจ้งว่ารองรับ ตัวเลือกนี้ไม่ได้บังคับให้เอาต์พุต HDMI เป็น HDR และ Android อาจยังแปลงภาพเป็น SDR เปิดใช้เฉพาะเมื่อคุณยืนยันแล้วว่าทีวีรองรับรูปแบบของแหล่งที่มา รูปแบบที่ไม่รองรับอาจทำให้หน้าจอดำหรือสีผิดเพี้ยน “แถบดำแท้” จะหยุดไม่ให้ DavyFlix วาดแถบรอบภาพระหว่างการเล่น ลองใช้หากแถบดูเป็นสีเทาใน HDR หรือ Dolby Vision และปิดอีกครั้งหากแถบสว่างขึ้นหรือมีเส้นบาง ๆ ปรากฏ</string>
-    <string name="settingsManifest_catalog_metadata_language_description">ภาษาสำรองที่ DavyFlix เลือกใช้ก่อนสำหรับชื่อเรื่อง คำอธิบาย และภาพประกอบ</string>
     <string name="settingsManifest_playback_audio_language_description">เลือกภาษาพูดที่ DavyFlix จะเล่นก่อน ตัวเลือก “ภาษาต้นฉบับ” จะใช้ภาษาที่แต่ละเรื่องสร้างขึ้น</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">ข้ามอินโทรโดยอัตโนมัติเมื่อ DavyFlix ตรวจพบ</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">ข้ามบทสรุปตอนที่แล้วโดยอัตโนมัติเมื่อ DavyFlix ตรวจพบ</string>
@@ -76,6 +79,7 @@
     <string name="settingsManifest_ui_theme_description">ธีมสีของอินเทอร์เฟซ DavyFlix</string>
     <string name="setup_advanced_hint">“อัตโนมัติ” จะลองใช้ HTTPS ก่อน จากนั้นจึงลอง HTTP แล้วลองพอร์ต 8090 ของ DavyFlix</string>
     <string name="setup_body">พิมพ์ที่อยู่ที่คุณใช้สำหรับ DavyFlix</string>
+    <string name="setup_error_jellyfinCompat">ที่อยู่นี้ใช้สำหรับแอปที่ใช้งานร่วมกับ Jellyfin ได้ โปรดใช้ที่อยู่หลักของเซิร์ฟเวอร์ DavyFlix แทน</string>
     <string name="setup_error_unreachable">เข้าถึงเซิร์ฟเวอร์ DavyFlix ที่ที่อยู่นั้นไม่ได้</string>
     <string name="setup_step_open">เปิด DavyFlix บนโทรศัพท์</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix ยืนยันกับเซิร์ฟเวอร์ไม่ได้ว่าเพิ่มเรื่องนี้ในรายการโปรดแล้ว จึงไม่แสดงว่าบันทึกแล้ว</string>
@@ -86,16 +90,25 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix ยืนยันกับเซิร์ฟเวอร์ไม่ได้ว่านำเรื่องนี้ออกจากรายการที่อยากดูแล้ว จึงไม่แสดงว่าบันทึกแล้ว</string>
     <string name="signIn_passwordChange_error_noSiloPassword">บัญชีนี้ไม่ได้ลงชื่อเข้าใช้ด้วยรหัสผ่าน DavyFlix โปรดขอความช่วยเหลือจากผู้ดูแลเซิร์ฟเวอร์</string>
     <string name="signIn_passwordChange_unconfirmedLead">DavyFlix ตรวจสอบไม่ได้ว่าบันทึกรหัสผ่านใหม่แล้วหรือยัง โปรดลองอีกครั้งในอีกสักครู่</string>
+    <string name="siloSync_accountAdded">เพิ่มบัญชีใน DavyFlix แล้ว</string>
+    <string name="siloSync_addLoginAction">เพิ่มใน DavyFlix Sync</string>
+    <string name="siloSync_addLoginQuestion">เพิ่มบัญชีนี้ใน DavyFlix Sync ไหม</string>
+    <string name="siloSync_matchComplete">บัญชีในอุปกรณ์นี้ตรงกับ DavyFlix Sync</string>
+    <string name="siloSync_matchEmpty">เพิ่มบัญชีใน DavyFlix Sync ก่อนปรับบัญชีในอุปกรณ์นี้ให้ตรงกัน</string>
+    <string name="siloSync_matchIntro">กู้คืนบัญชีจาก DavyFlix Sync ก่อน คุณจะตรวจสอบบัญชีที่เกินมาก่อนออกจากระบบ</string>
+    <string name="siloSync_reviewDeviceTitle">เพิ่มอุปกรณ์นี้ใน DavyFlix Sync ไหม</string>
+    <string name="siloSync_showQR">ตั้งค่าด้วย DavyFlix Sync</string>
     <string name="siloSync_welcomeTitle">ยินดีต้อนรับสู่ DavyFlix</string>
-    <string name="sync_customPageHelp">Android อาจเปิดลิงก์ที่กำหนดเองในเบราว์เซอร์ แชร์ลิงก์ไปยัง DavyFlix หรือสแกนหรือวางลิงก์ใน DavyFlix Sync หากใช้พาสคีย์กับเว็บไซต์นี้ไม่ได้ ให้ใช้รหัสกู้คืนหรืออุปกรณ์อื่น ใช้รีเลย์การจับคู่เดียวกันในอุปกรณ์ทั้งสองเครื่อง</string>
+    <string name="sync_customPageHelp">Android อาจเปิดลิงก์ที่กำหนดเองในเบราว์เซอร์ แชร์ลิงก์ไปยัง DavyFlix หรือสแกนหรือวางลิงก์ใน DavyFlix Sync หากใช้พาสคีย์กับเว็บไซต์นี้ไม่ได้ ให้ใช้ชุดกู้คืนหรืออุปกรณ์อื่น ใช้รีเลย์การจับคู่เดียวกันในอุปกรณ์ทั้งสองเครื่อง</string>
     <string name="sync_locked">ปลดล็อกเพื่อใช้ DavyFlix Sync ต่อ</string>
     <string name="sync_offerAfterWatch">บันทึกรายการเซิร์ฟเวอร์เพื่อใช้ในอุปกรณ์อื่น คุณยังตั้งค่า DavyFlix Sync ภายหลังได้ในการตั้งค่า</string>
     <string name="sync_pageAccess">แอปเป็นผู้ระบุชื่อนี้ DavyFlix ยังไม่ได้ยืนยันผู้เผยแพร่ของแอป เลือกบัญชีที่จะแชร์</string>
     <string name="sync_pageOpen">สแกนด้วย DavyFlix</string>
     <string name="sync_passkeyName">เซิร์ฟเวอร์ DavyFlix</string>
     <string name="sync_recoveryPrintHelp">เก็บข้อมูลนี้เป็นความลับ หากต้องการกู้คืนรายการเซิร์ฟเวอร์ ให้เปิด DavyFlix Sync แล้วสแกนโค้ดนี้หรือป้อนข้อความด้านล่าง หากคุณตั้งรหัสผ่านสำหรับกู้คืนไว้ จะต้องใช้รหัสผ่านนั้นด้วย</string>
-    <string name="sync_scanDevice">ในโทรศัพท์อีกเครื่อง เปิด “อุปกรณ์” ใน DavyFlix แล้วเลือก “เพิ่มอุปกรณ์ส่วนตัว” จากนั้นสแกนรหัสนี้ด้วยโทรศัพท์เครื่องนั้น</string>
+    <string name="sync_scanDevice">ในอุปกรณ์อีกเครื่อง เปิด DavyFlix Sync แล้วเลือก “%1$s” จากนั้นเลือก “%2$s” แล้วเลือก “%3$s” สแกนโค้ดนี้</string>
     <string name="sync_stopUsing">หยุดใช้ DavyFlix Sync</string>
+    <string name="sync_tabletScan">ในโทรศัพท์ เปิด DavyFlix Sync แล้วเลือก “%1$s” จากนั้นเลือก “%2$s” แล้วเลือก “%3$s” สแกนโค้ดนี้ เฉพาะบัญชีที่คุณอนุมัติเท่านั้นที่จะลงชื่อเข้าใช้ที่นี่ รายการ Sync ส่วนตัวจะยังอยู่ในโทรศัพท์ของคุณ</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">รหัสไม่พร้อมใช้งาน โปรดเปิด DavyFlix ในโทรศัพท์ที่ใช้ Wi-Fi เดียวกันเพื่อค้นหาทีวีนี้</string>
     <string name="sync_tvSetupHelp">สแกนรหัสนี้ด้วยโทรศัพท์ หรือเปิด DavyFlix บน Wi-Fi เดียวกันแล้วเลือกทีวีนี้</string>
@@ -114,4 +127,5 @@
     <string name="watchParty_invite_shareSubject">เข้าร่วม Watch Party ของฉันบน DavyFlix</string>
     <string name="watchParty_invite_shareTextCode">เข้าร่วม Watch Party ของฉันบน DavyFlix ด้วยรหัส %1$s</string>
     <string name="watchParty_invite_shareTextLink">เข้าร่วม Watch Party ของฉันบน DavyFlix: %1$s\nหรือป้อนรหัส %2$s</string>
+    <string name="web_issues_report_descriptionTracker">เฉพาะคุณและผู้ดูแลระบบเท่านั้นที่ดูรายงานนี้ใน DavyFlix ได้ ระบบจะส่งรายงานนี้พร้อมชื่อของคุณไปยังระบบติดตามปัญหาที่ผู้ดูแลระบบใช้ด้วย</string>
 </resources>

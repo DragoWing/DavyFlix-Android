@@ -29,8 +29,10 @@
     </plurals>
     <string name="diagnostics_destination_myServer">El meu servidor de DavyFlix</string>
     <string name="diagnostics_destination_thisServer">Aquest servidor de DavyFlix</string>
+    <string name="diagnostics_disclosure_selfHosted">S’envia al teu servidor de DavyFlix amb dades del dispositiu, ID de sessions de reproducció recents i registres.</string>
     <string name="diagnostics_prompt_privacyNotice">L’informe inclou la versió i la compilació de l’app DavyFlix, la versió d’Android, el model del dispositiu, els detalls de l’error i els registres de diagnòstic. La seva credencial pseudònima no està vinculada a cap compte del teu servidor autoallotjat. S’ometen el nom d’usuari, el correu electrònic, el perfil, l’adreça del servidor i els ID de sessió de reproducció. No s’envia mai automàticament i es pot conservar fins a 30 dies.</string>
     <string name="diagnostics_prompt_title">DavyFlix ha tingut un problema</string>
+    <string name="downloads_device_storageHelp">El límit s’aplica a totes les baixades de DavyFlix en aquest dispositiu. Si el redueixes, es conserven els fitxers existents.</string>
     <string name="notifications_channel_description">Alertes privades de notificacions de DavyFlix</string>
     <string name="notifications_push_episodeBody">Obre DavyFlix per veure’l.</string>
     <string name="notifications_push_genericBody">Obre DavyFlix per consultar les notificacions.</string>
@@ -51,6 +53,8 @@
     <string name="search_voiceMicPermissionTv">Permet l’accés al micròfon per a DavyFlix a Configuració per utilitzar la cerca per veu.</string>
     <string name="search_voicePrompt">Cerca a DavyFlix</string>
     <string name="servers_remove_failedToast">DavyFlix no ha pogut treure el servidor desat. Torna-ho a provar.</string>
+    <string name="settings_about_openSourceFooter">La llicència de DavyFlix, i les llicències i les revisions exactes del codi font que s’hi inclou.</string>
+    <string name="settings_about_trademarkNotice">Aquests noms i logotips pertanyen als seus propietaris. DavyFlix no hi està afiliat ni té el seu aval.</string>
     <string name="settings_blurb_diagnostics">Revisa i envia diagnòstics a aquest servidor de DavyFlix.</string>
     <string name="settings_blurb_server">El servidor de DavyFlix al qual està connectat aquest Android TV.</string>
     <string name="settings_bufferingQuality_description">Què fa DavyFlix amb la qualitat Auto quan la reproducció s’atura sovint per carregar. DavyFlix sempre pregunta abans de reduir una qualitat que hagis triat.</string>
@@ -64,7 +68,6 @@
     <string name="settings_profileLaunch_askEveryLaunch_detail">Mostra la pantalla Qui està mirant cada vegada que tornis a DavyFlix.</string>
     <string name="settings_profileSelection_footer">Tria quan et pregunta DavyFlix qui està mirant. Només s’aplica a aquest dispositiu.</string>
     <string name="settings_streaming_footer">%1$s Força el pas directe d’HDR permet la reproducció HDR quan aquesta TV no n’indica la compatibilitat. No força la sortida HDMI a HDR; Android encara pot convertir la imatge a SDR. Activa-ho només si has confirmat que la TV és compatible amb el format d’origen. Els formats no compatibles poden mostrar una pantalla negra o colors incorrectes. Barres negres reals fa que DavyFlix no dibuixi les barres al voltant de la imatge durant la reproducció. Prova-ho si es veuen grises amb HDR o Dolby Vision, i torna-ho a desactivar si es tornen més clares o mostren una línia fina.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">Idioma alternatiu que DavyFlix prefereix per als títols, les descripcions i les imatges.</string>
     <string name="settingsManifest_playback_audio_language_description">Tria quin idioma parlat reprodueix DavyFlix en primer lloc. L’opció Idioma original tria l’idioma en què es va fer cada títol.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Salta automàticament les introduccions quan DavyFlix les pot detectar.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Omet automàticament els resums «anteriorment a…» quan DavyFlix els pot detectar.</string>
@@ -80,6 +83,7 @@
     <string name="settingsManifest_ui_theme_description">Tema de colors de la interfície de DavyFlix.</string>
     <string name="setup_advanced_hint">L’opció Auto prova primer HTTPS, després HTTP i després el port 8090 de DavyFlix.</string>
     <string name="setup_body">Escriu l’adreça que utilitzes per a DavyFlix.</string>
+    <string name="setup_error_jellyfinCompat">Aquesta adreça és per a aplicacions compatibles amb Jellyfin. Utilitza l’adreça principal del servidor de DavyFlix.</string>
     <string name="setup_error_unreachable">No s’ha pogut accedir a cap servidor de DavyFlix en aquesta adreça.</string>
     <string name="setup_step_open">Obre DavyFlix al telèfon</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix no ha pogut confirmar amb el servidor que s’ha afegit aquest títol als teus preferits, així que no es mostra com a desat.</string>
@@ -90,16 +94,25 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix no ha pogut confirmar amb el servidor que s’ha tret aquest títol de la teva llista per veure, així que no es mostra com a desat.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">Aquest compte no inicia la sessió amb una contrasenya de DavyFlix. Demana ajuda a l’administrador del servidor.</string>
     <string name="signIn_passwordChange_unconfirmedLead">DavyFlix no ha pogut comprovar si s’ha desat la contrasenya nova. Torna-ho a provar d’aquí a un moment.</string>
+    <string name="siloSync_accountAdded">S’ha afegit el compte a DavyFlix.</string>
+    <string name="siloSync_addLoginAction">Afegeix a DavyFlix Sync</string>
+    <string name="siloSync_addLoginQuestion">Vols afegir aquest compte a DavyFlix Sync?</string>
+    <string name="siloSync_matchComplete">Els comptes d’aquest dispositiu coincideixen amb DavyFlix Sync.</string>
+    <string name="siloSync_matchEmpty">Afegeix un compte a DavyFlix Sync abans de fer coincidir els comptes d’aquest dispositiu.</string>
+    <string name="siloSync_matchIntro">Primer restaura els comptes de DavyFlix Sync. Revisaràs els comptes addicionals abans de tancar la sessió.</string>
+    <string name="siloSync_reviewDeviceTitle">Vols afegir aquest dispositiu a DavyFlix Sync?</string>
+    <string name="siloSync_showQR">Configura amb DavyFlix Sync</string>
     <string name="siloSync_welcomeTitle">Et donem la benvinguda a DavyFlix</string>
-    <string name="sync_customPageHelp">És possible que Android obri els enllaços personalitzats al navegador. Comparteix l’enllaç amb DavyFlix, o escaneja’l o enganxa’l a DavyFlix Sync. Si les claus d’accés no estan disponibles per a aquest lloc, utilitza un codi de recuperació o un altre dispositiu. Utilitza el mateix relé de vinculació als dos dispositius.</string>
+    <string name="sync_customPageHelp">És possible que Android obri els enllaços personalitzats al navegador. Comparteix l’enllaç amb DavyFlix, o escaneja’l o enganxa’l a DavyFlix Sync. Si les claus d’accés no estan disponibles per a aquest lloc, utilitza un kit de recuperació o un altre dispositiu. Utilitza el mateix relé de vinculació als dos dispositius.</string>
     <string name="sync_locked">Desbloqueja per continuar amb DavyFlix Sync</string>
     <string name="sync_offerAfterWatch">Desa la llista de servidors per poder-la utilitzar en un altre dispositiu. També pots configurar DavyFlix Sync més tard a Configuració.</string>
     <string name="sync_pageAccess">L’aplicació ha proporcionat aquest nom. DavyFlix no n’ha verificat l’editor. Tria quins comptes vols compartir.</string>
     <string name="sync_pageOpen">Escaneja amb DavyFlix</string>
     <string name="sync_passkeyName">Servidors de DavyFlix</string>
     <string name="sync_recoveryPrintHelp">Mantén-ho en privat. Per restaurar la llista de servidors, obre DavyFlix Sync i escaneja aquest codi o introdueix el text següent. Si has definit una contrasenya de recuperació, també la necessitaràs.</string>
-    <string name="sync_scanDevice">A l’altre telèfon, obre Dispositius a DavyFlix i tria Afegeix un dispositiu personal. Escaneja aquest codi amb aquell telèfon.</string>
+    <string name="sync_scanDevice">A l’altre dispositiu, obre DavyFlix Sync. Tria %1$s, després %2$s i després %3$s. Escaneja aquest codi.</string>
     <string name="sync_stopUsing">Deixa d’utilitzar DavyFlix Sync</string>
+    <string name="sync_tabletScan">Al telèfon, obre DavyFlix Sync. Tria %1$s, després %2$s i després %3$s. Escaneja aquest codi. Aquí només iniciaran la sessió els comptes que aprovis. La teva llista personal de Sync es queda al telèfon.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">El codi no està disponible. Obre DavyFlix en un telèfon connectat a la mateixa Wi-Fi per trobar aquesta TV.</string>
     <string name="sync_tvSetupHelp">Escaneja aquest codi amb el telèfon o obre DavyFlix a la mateixa Wi-Fi i tria aquesta TV.</string>
@@ -118,4 +131,5 @@
     <string name="watchParty_invite_shareSubject">Uneix-te a la meva Watch Party de DavyFlix</string>
     <string name="watchParty_invite_shareTextCode">Uneix-te a la meva Watch Party a DavyFlix amb el codi %1$s.</string>
     <string name="watchParty_invite_shareTextLink">Uneix-te a la meva Watch Party a DavyFlix: %1$s\nO introdueix el codi %2$s.</string>
+    <string name="web_issues_report_descriptionTracker">A DavyFlix, aquesta incidència només és visible per a tu i per als administradors. També s’envia, amb el teu nom, al gestor d’incidències que utilitzen els administradors.</string>
 </resources>

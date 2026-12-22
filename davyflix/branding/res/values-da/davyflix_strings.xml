@@ -26,8 +26,10 @@
     </plurals>
     <string name="diagnostics_destination_myServer">Min DavyFlix-server</string>
     <string name="diagnostics_destination_thisServer">Denne DavyFlix-server</string>
+    <string name="diagnostics_disclosure_selfHosted">Sendes til din DavyFlix-server med enhedsoplysninger, nylige afspilningssessions-id’er og logs.</string>
     <string name="diagnostics_prompt_privacyNotice">Rapporten indeholder DavyFlix-appens version og build, Android-version, enhedsmodel, nedbrudsdetaljer og diagnostiske logs. Dens pseudonyme nøgle er ikke knyttet til en konto på din selvhostede server. Brugernavn, e-mail, profil, serveradresse og afspilningssessions-id’er udelades. Den sendes aldrig automatisk og kan opbevares i op til 30 dage.</string>
     <string name="diagnostics_prompt_title">DavyFlix stødte på et problem</string>
+    <string name="downloads_device_storageHelp">Grænsen gælder for alle DavyFlix-downloads på denne enhed. Hvis du sænker den, bevares eksisterende filer.</string>
     <string name="notifications_channel_description">Private notifikationer fra DavyFlix</string>
     <string name="notifications_push_episodeBody">Åbn DavyFlix for at se med.</string>
     <string name="notifications_push_genericBody">Åbn DavyFlix for at se dine notifikationer.</string>
@@ -48,6 +50,7 @@
     <string name="search_voiceMicPermissionTv">Giv DavyFlix adgang til mikrofonen i Indstillinger for at bruge stemmesøgning.</string>
     <string name="search_voicePrompt">Søg i DavyFlix</string>
     <string name="servers_remove_failedToast">DavyFlix kunne ikke fjerne den gemte server. Prøv igen.</string>
+    <string name="settings_about_trademarkNotice">Disse navne og logoer tilhører deres ejere. DavyFlix er ikke tilknyttet eller godkendt af dem.</string>
     <string name="settings_blurb_diagnostics">Gennemse og send diagnosticering til denne DavyFlix-server.</string>
     <string name="settings_blurb_server">Den DavyFlix-server, som dette Android TV er forbundet til.</string>
     <string name="settings_bufferingQuality_description">Hvad DavyFlix gør med Auto, når afspilningen bliver ved med at buffere. DavyFlix spørger altid, før en kvalitet, du har valgt, sænkes.</string>
@@ -61,7 +64,6 @@
     <string name="settings_profileLaunch_askEveryLaunch_detail">Vis ”Hvem ser med?”, hver gang du vender tilbage til DavyFlix.</string>
     <string name="settings_profileSelection_footer">Vælg, hvornår DavyFlix spørger, hvem der ser med. Det gælder kun denne enhed.</string>
     <string name="settings_streaming_footer">%1$s Gennemtving HDR-passthrough tillader HDR-afspilning, når dette tv ikke angiver understøttelse. Det tvinger ikke HDMI-udgangen over i HDR; Android kan stadig konvertere billedet til SDR. Slå det kun til, hvis du har bekræftet, at dit tv understøtter kildeformatet. Formater, der ikke understøttes, kan give en sort skærm eller forkerte farver. Ægte sorte bjælker forhindrer DavyFlix i at tegne bjælkerne omkring billedet under afspilning. Prøv det, hvis de ser grå ud i HDR eller Dolby Vision, og slå det fra igen, hvis de bliver lysere eller viser en tynd streg.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">Reservesprog, som DavyFlix foretrækker til titler, beskrivelser og billeder.</string>
     <string name="settingsManifest_playback_audio_language_description">Vælg, hvilket talesprog DavyFlix skal afspille først. Originalsprog vælger det sprog, hver titel er lavet på.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">Spring automatisk over introer, når DavyFlix kan genkende dem.</string>
     <string name="settingsManifest_playback_auto_skip_recap_description">Spring automatisk over resuméer (”Tidligere i …”), når DavyFlix kan genkende dem.</string>
@@ -73,6 +75,7 @@
     <string name="settingsManifest_playback_subtitle_mode_description">Hvornår DavyFlix skal slå undertekster til.</string>
     <string name="settingsManifest_player_passout_threshold_description">Hvor mange afsnit der afspilles automatisk, før DavyFlix spørger, om du stadig ser med. 0 spørger aldrig.</string>
     <string name="setup_body">Skriv den adresse, du bruger til DavyFlix.</string>
+    <string name="setup_error_jellyfinCompat">Denne adresse er til Jellyfin-kompatible apps. Brug i stedet adressen på din primære DavyFlix-server.</string>
     <string name="setup_error_unreachable">Kunne ikke nå en DavyFlix-server på den adresse.</string>
     <string name="setup_step_open">Åbn DavyFlix på din telefon</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix kunne ikke bekræfte over for serveren, at denne titel blev føjet til dine favoritter, så den vises ikke som gemt.</string>
@@ -83,16 +86,25 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">DavyFlix kunne ikke bekræfte over for serveren, at denne titel blev fjernet fra din huskeliste, så ændringen vises ikke som gemt.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">Denne konto logger ikke ind med en DavyFlix-adgangskode. Bed din serveradministrator om hjælp.</string>
     <string name="signIn_passwordChange_unconfirmedLead">DavyFlix kunne ikke kontrollere, om din nye adgangskode blev gemt. Prøv igen om lidt.</string>
+    <string name="siloSync_accountAdded">Kontoen er tilføjet i DavyFlix.</string>
+    <string name="siloSync_addLoginAction">Tilføj til DavyFlix Sync</string>
+    <string name="siloSync_addLoginQuestion">Vil du tilføje denne konto til DavyFlix Sync?</string>
+    <string name="siloSync_matchComplete">Kontiene på denne enhed matcher DavyFlix Sync.</string>
+    <string name="siloSync_matchEmpty">Tilføj en konto til DavyFlix Sync, før du matcher kontiene på denne enhed.</string>
+    <string name="siloSync_matchIntro">Gendan først konti fra DavyFlix Sync. Du gennemgår eventuelle ekstra konti, før du logger ud.</string>
+    <string name="siloSync_reviewDeviceTitle">Vil du tilføje denne enhed til DavyFlix Sync?</string>
+    <string name="siloSync_showQR">Konfigurer med DavyFlix Sync</string>
     <string name="siloSync_welcomeTitle">Velkommen til DavyFlix</string>
-    <string name="sync_customPageHelp">Android åbner muligvis brugerdefinerede links i din browser. Del linket med DavyFlix, eller scan eller indsæt det i DavyFlix Sync. Hvis adgangsnøgler ikke er tilgængelige for dette websted, skal du bruge en gendannelseskode eller en anden enhed. Brug samme parringsrelæ på begge enheder.</string>
+    <string name="sync_customPageHelp">Android åbner muligvis brugerdefinerede links i din browser. Del linket med DavyFlix, eller scan eller indsæt det i DavyFlix Sync. Hvis adgangsnøgler ikke er tilgængelige for dette websted, skal du bruge et gendannelsessæt eller en anden enhed. Brug samme parringsrelæ på begge enheder.</string>
     <string name="sync_locked">Lås op for at fortsætte med DavyFlix Sync</string>
     <string name="sync_offerAfterWatch">Gem din serverliste, så du kan bruge den på en anden enhed. Du kan også konfigurere DavyFlix Sync senere under Indstillinger.</string>
     <string name="sync_pageAccess">Appen har selv angivet dette navn. DavyFlix har ikke bekræftet udgiveren. Vælg, hvilke konti der skal deles.</string>
     <string name="sync_pageOpen">Scan med DavyFlix</string>
     <string name="sync_passkeyName">DavyFlix-servere</string>
     <string name="sync_recoveryPrintHelp">Hold dette privat. Hvis du vil gendanne din serverliste, skal du åbne DavyFlix Sync og scanne denne kode eller indtaste teksten nedenfor. Hvis du har angivet en gendannelsesadgangskode, skal du også bruge den.</string>
-    <string name="sync_scanDevice">Åbn Enheder i DavyFlix på din anden telefon, og vælg Tilføj en personlig enhed. Scan denne kode med den telefon.</string>
+    <string name="sync_scanDevice">Åbn DavyFlix Sync på din anden enhed. Vælg %1$s, derefter %2$s og derefter %3$s. Scan denne kode.</string>
     <string name="sync_stopUsing">Stop med at bruge DavyFlix Sync</string>
+    <string name="sync_tabletScan">Åbn DavyFlix Sync på din telefon. Vælg %1$s, derefter %2$s og derefter %3$s. Scan denne kode. Kun konti, du godkender, bliver logget ind her. Din personlige Sync-liste bliver på din telefon.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="sync_tvCodeUnavailable">Koden er ikke tilgængelig. Åbn DavyFlix på en telefon på samme Wi-Fi for at finde dette tv.</string>
     <string name="sync_tvSetupHelp">Scan denne kode med din telefon, eller åbn DavyFlix på samme Wi-Fi, og vælg dette tv.</string>
@@ -111,4 +123,5 @@
     <string name="watchParty_invite_shareSubject">Deltag i min DavyFlix Watch Party</string>
     <string name="watchParty_invite_shareTextCode">Deltag i min Watch Party på DavyFlix med koden %1$s.</string>
     <string name="watchParty_invite_shareTextLink">Deltag i min Watch Party på DavyFlix: %1$s\nEller indtast koden %2$s.</string>
+    <string name="web_issues_report_descriptionTracker">Kun du og administratorerne kan se din rapport i DavyFlix. Den sendes også sammen med dit navn til det system til problemsporing, som administratorerne bruger.</string>
 </resources>

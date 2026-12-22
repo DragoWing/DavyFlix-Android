@@ -26,8 +26,10 @@
     </plurals>
     <string name="diagnostics_destination_myServer">Saját DavyFlix szerver</string>
     <string name="diagnostics_destination_thisServer">Ez a DavyFlix szerver</string>
+    <string name="diagnostics_disclosure_selfHosted">A jelentések az eszköz adataival, a legutóbbi lejátszási munkamenet-azonosítókkal és a naplókkal kerülnek a saját DavyFlix szerverére.</string>
     <string name="diagnostics_prompt_privacyNotice">A jelentés tartalmazza a DavyFlix alkalmazás verzióját és buildszámát, az Android-verziót, az eszköz típusát, az összeomlás részleteit és a diagnosztikai naplókat. Álnevesített hitelesítő adata nem kapcsolódik az Ön saját üzemeltetésű szerverén lévő fiókhoz. A felhasználónév, az e-mail-cím, a profil, a szervercím és a lejátszási munkamenet-azonosítók kimaradnak belőle. A DavyFlix soha nem küldi el automatikusan, és legfeljebb 30 napig tárolható.</string>
     <string name="diagnostics_prompt_title">A DavyFlix hibába ütközött</string>
+    <string name="downloads_device_storageHelp">A korlát az összes DavyFlix-letöltésre vonatkozik ezen az eszközön. Csökkentése esetén a meglévő fájlok megmaradnak.</string>
     <string name="notifications_channel_description">Privát DavyFlix-értesítések</string>
     <string name="notifications_push_genericTitle">DavyFlix-értesítés</string>
     <string name="pairing_error_noServers">Nincs elküldhető mentett DavyFlix szerver.</string>
@@ -43,6 +45,8 @@
     <string name="remote_battery_message">Engedélyezze, hogy a DavyFlix akkumulátorkorlátozások nélkül fusson, így a Távvezérlés az alkalmazásból való kilépés után is csatlakozva maradhat. Az „Akkumulátor-optimalizálás” részben válassza a Silót, és állítsa „Nincs optimalizálva” értékre.</string>
     <string name="search_voiceMicPermissionTv">A hangalapú kereséshez engedélyezze a DavyFlix számára a mikrofon-hozzáférést a Beállításokban.</string>
     <string name="servers_remove_failedToast">A DavyFlix nem tudta eltávolítani a mentett szervert. Próbálja újra.</string>
+    <string name="settings_about_openSourceFooter">A DavyFlix licence, valamint a beépített kód licencei és pontos forrásrevíziói.</string>
+    <string name="settings_about_trademarkNotice">Ezek a nevek és logók a tulajdonosaikat illetik. A DavyFlix nem áll kapcsolatban velük, és ők nem támogatják hivatalosan.</string>
     <string name="settings_blurb_diagnostics">Diagnosztikai adatok áttekintése és elküldése ennek a DavyFlix szervernek.</string>
     <string name="settings_blurb_server">A DavyFlix szerver, amelyhez ez az Android TV csatlakozik.</string>
     <string name="settings_bufferingQuality_description">Ez határozza meg, mit tesz a DavyFlix az Auto minőségnél, ha a lejátszás ismételten pufferel. A DavyFlix mindig rákérdez, mielőtt csökkentené az Ön által választott minőséget.</string>
@@ -52,7 +56,6 @@
     <string name="settings_profileSelection_footer">Válassza ki, mikor kérdezze meg a DavyFlix, hogy ki néz. Ez csak erre az eszközre vonatkozik.</string>
     <string name="settings_quality_footerBitrate">Az ennél nagyobb bitsebességű fájlokat a DavyFlix a korláthoz igazítva átkódolja.</string>
     <string name="settings_streaming_footer">%1$s A „HDR-átvitel kényszerítése” lehetővé teszi a HDR-lejátszást akkor is, ha ez a TV nem jelzi a támogatását. Nem kapcsolja HDR-módba a HDMI-kimenetet; az Android ettől még SDR-re alakíthatja a képet. Csak akkor kapcsolja be, ha meggyőződött arról, hogy a TV támogatja a forrás formátumát. A nem támogatott formátumok fekete képernyőt vagy hibás színeket okozhatnak. A „Valódi fekete sávok” beállítással a DavyFlix lejátszás közben nem rajzolja meg a kép körüli sávokat. Próbálja ki, ha a sávok HDR vagy Dolby Vision esetén szürkének látszanak, és kapcsolja ki újra, ha világosabbá válnak, vagy vékony vonal jelenik meg rajtuk.</string>
-    <string name="settingsManifest_catalog_metadata_language_description">A tartaléknyelv, amelyet a DavyFlix a címekhez, leírásokhoz és borítóképekhez előnyben részesít.</string>
     <string name="settingsManifest_downloads_keep_watched_description">A DavyFlix nem javasolja a tárhely felszabadítását a már megnézett letöltésekből.</string>
     <string name="settingsManifest_playback_audio_language_description">Válassza ki, melyik beszélt nyelvet játssza le elsőként a DavyFlix. Az Eredeti nyelv lehetőség minden címnél azt a nyelvet választja, amelyen készült.</string>
     <string name="settingsManifest_playback_auto_skip_intro_description">A bevezetők automatikus átugrása, ha a DavyFlix felismeri őket.</string>
@@ -69,6 +72,7 @@
     <string name="settingsManifest_ui_theme_description">A DavyFlix felület színtémája.</string>
     <string name="setup_advanced_hint">Az Auto először a HTTPS-t próbálja, majd a HTTP-t, végül a DavyFlix 8090-es portját.</string>
     <string name="setup_body">Adja meg a DavyFlix eléréséhez használt címet.</string>
+    <string name="setup_error_jellyfinCompat">Ez a cím Jellyfin-kompatibilis alkalmazásokhoz való. Használja helyette a fő DavyFlix szervercímet.</string>
     <string name="setup_error_unreachable">Nem sikerült elérni DavyFlix szervert ezen a címen.</string>
     <string name="shell_membership_notConfirmed_addFavorite">A DavyFlix nem tudta megerősíteni a szerverrel, hogy ez a cím bekerült a kedvencek közé, ezért nem jelenik meg mentettként.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">A DavyFlix nem tudta megerősíteni a szerverrel, hogy ez a cím felkerült a figyelőlistára, ezért nem jelenik meg mentettként.</string>
@@ -78,13 +82,22 @@
     <string name="shell_membership_notConfirmed_removeWatchlist">A DavyFlix nem tudta megerősíteni a szerverrel, hogy ez a cím lekerült a figyelőlistáról, ezért nem jelenik meg mentettként.</string>
     <string name="signIn_passwordChange_error_noSiloPassword">Ez a fiók nem DavyFlix-jelszóval jelentkezik be. Kérjen segítséget a szerver rendszergazdájától.</string>
     <string name="signIn_passwordChange_unconfirmedLead">A DavyFlix nem tudta ellenőrizni, hogy az új jelszó mentése megtörtént-e. Próbálja újra egy kis idő múlva.</string>
-    <string name="sync_customPageHelp">Az Android az egyéni hivatkozásokat a böngészőben is megnyithatja. Ossza meg a hivatkozást a Silóval, vagy olvassa be, illetve illessze be a DavyFlix Syncben. Ha ehhez a webhelyhez nem érhetők el azonosítókulcsok, használjon helyreállítási kódot vagy egy másik eszközt. Mindkét eszközön ugyanazt a párosítási közvetítőt használja.</string>
+    <string name="siloSync_addLoginAction">Hozzáadás a DavyFlix Sync szolgáltatáshoz</string>
+    <string name="siloSync_addLoginQuestion">Hozzáadja ezt a fiókot a DavyFlix Sync szolgáltatáshoz?</string>
+    <string name="siloSync_matchComplete">Az ezen az eszközön lévő fiókok egyeznek a DavyFlix Sync fiókjaival.</string>
+    <string name="siloSync_matchEmpty">Mielőtt egyeztetné az ezen az eszközön lévő fiókokat, adjon hozzá egy fiókot a DavyFlix Sync szolgáltatáshoz.</string>
+    <string name="siloSync_matchIntro">Először állítsa vissza a fiókokat a DavyFlix Sync szolgáltatásból. A kijelentkezés előtt áttekintheti a további fiókokat.</string>
+    <string name="siloSync_reviewDeviceTitle">Hozzáadja ezt az eszközt a DavyFlix Sync szolgáltatáshoz?</string>
+    <string name="siloSync_showQR">Beállítás a DavyFlix Sync segítségével</string>
+    <string name="sync_customPageHelp">Az Android az egyéni hivatkozásokat a böngészőben is megnyithatja. Ossza meg a hivatkozást a Silóval, vagy olvassa be, illetve illessze be a DavyFlix Syncben. Ha ehhez a webhelyhez nem érhetők el azonosítókulcsok, használjon helyreállítási csomagot vagy egy másik eszközt. Mindkét eszközön ugyanazt a párosítási közvetítőt használja.</string>
     <string name="sync_locked">A DavyFlix Sync folytatásához oldja fel a zárolást</string>
     <string name="sync_offerAfterWatch">Mentse a szerverlistát, hogy egy másik eszközön is használhassa. A DavyFlix Syncet később a Beállításokban is beállíthatja.</string>
     <string name="sync_pageAccess">Ezt a nevet az alkalmazás adta meg. A DavyFlix nem ellenőrizte a kiadóját. Válassza ki, mely fiókokat osztja meg.</string>
     <string name="sync_passkeyName">DavyFlix szerverek</string>
     <string name="sync_recoveryPrintHelp">Ezt tartsa titokban. A szerverlista visszaállításához nyissa meg a DavyFlix Syncet, és olvassa be ezt a kódot, vagy írja be az alábbi szöveget. Ha helyreállítási jelszót állított be, arra is szüksége lesz.</string>
+    <string name="sync_scanDevice">A másik eszközén nyissa meg a DavyFlix Syncet. Válassza egymás után a következőket: %1$s, %2$s, %3$s. Olvassa be ezt a kódot.</string>
     <string name="sync_stopUsing">A DavyFlix Sync használatának befejezése</string>
+    <string name="sync_tabletScan">A telefonján nyissa meg a DavyFlix Syncet. Válassza egymás után a következőket: %1$s, %2$s, %3$s. Olvassa be ezt a kódot. Itt csak az Ön által jóváhagyott fiókok jelentkeznek be. A személyes Sync-lista a telefonján marad.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="tvSetup_phoneDetail">Nyissa meg a Silót egy ugyanazon a Wi‑Fi-hálózaton lévő telefonon vagy táblagépen. Fogadja el a beállítási kártyát, és a DavyFlix biztonságosan áthozza a szervert és a fiókot.</string>
     <string name="tvSignIn_nearbyHint">Van DavyFlix a telefonján? Nyissa meg ugyanazon a Wi‑Fi-hálózaton, és bejelentkeztetheti vele ezt a TV-t.</string>
