@@ -2,6 +2,7 @@ package org.siloserver.silo.tv.ui.shell
 
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import eu.dragowing.davyflix.settings.TvAccent
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.common.i18n.UiText
 import org.siloserver.silo.common.i18n.sectionTitle
@@ -2208,6 +2209,7 @@ private fun TvProfileDropdown(
             ProfileDropdownRow(
                 label = eu.dragowing.davyflix.admin.DavyFlixAdmin.MENU_LABEL,
                 icon = Icons.Filled.AdminPanelSettings,
+                iconTint = TvAccent.Blue, // DavyFlix
                 onClick = {
                     onDismiss()
                     eu.dragowing.davyflix.admin.DavyFlixAdmin.open(adminContext)
@@ -2217,6 +2219,7 @@ private fun TvProfileDropdown(
         ProfileDropdownRow(
             label = stringResource(CommonR.string.menu_history),
             icon = Icons.Filled.History,
+            iconTint = TvAccent.Amber, // DavyFlix
             focusRequester = firstFocus,
             onClick = onHistory,
         )
@@ -2225,34 +2228,48 @@ private fun TvProfileDropdown(
         ProfileDropdownRow(
             label = eu.dragowing.davyflix.livetv.LiveTv.MENU_LABEL,
             icon = Icons.Filled.LiveTv,
+            iconTint = TvAccent.Rose, // DavyFlix
             onClick = {
                 onDismiss()
                 eu.dragowing.davyflix.livetv.LiveTv.open(davyFlixContext)
             },
         )
         if (showRequests) {
-            ProfileDropdownRow(label = stringResource(CommonR.string.menu_requests), icon = Icons.Filled.Inbox, onClick = onRequests)
+            ProfileDropdownRow(
+                label = stringResource(CommonR.string.menu_requests),
+                icon = Icons.Filled.Inbox,
+                iconTint = TvAccent.Mint, // DavyFlix
+                onClick = onRequests,
+            )
         }
         if (showWatchParty) {
             ProfileDropdownRow(
                 label = stringResource(CommonR.string.menu_profileMenu_watchParty),
                 icon = Icons.Filled.People,
+                iconTint = TvAccent.Violet, // DavyFlix
                 onClick = onWatchParty,
             )
         }
 
         ProfileDropdownDivider()
 
-        ProfileDropdownRow(label = stringResource(CommonR.string.menu_settings), icon = Icons.Filled.Settings, onClick = onSettings)
+        ProfileDropdownRow(
+            label = stringResource(CommonR.string.menu_settings),
+            icon = Icons.Filled.Settings,
+            iconTint = TvAccent.Blue, // DavyFlix
+            onClick = onSettings,
+        )
         when (profileRow) {
             ProfileMenuRow.SwitchProfile -> ProfileDropdownRow(
                 label = stringResource(CommonR.string.menu_switchProfile),
                 icon = Icons.Filled.People,
+                iconTint = TvAccent.Mint, // DavyFlix
                 onClick = onSwitchProfile,
             )
             ProfileMenuRow.AddProfile -> ProfileDropdownRow(
                 label = stringResource(CommonR.string.menu_addProfile),
                 icon = Icons.Filled.PersonAdd,
+                iconTint = TvAccent.Mint, // DavyFlix
                 onClick = onAddProfile,
             )
             ProfileMenuRow.None -> Unit
@@ -2260,6 +2277,7 @@ private fun TvProfileDropdown(
         ProfileDropdownRow(
             label = stringResource(CommonR.string.menu_changeAccount),
             icon = Icons.Filled.SwitchAccount,
+            iconTint = TvAccent.Amber, // DavyFlix
             onClick = onChangeAccount,
         )
         ProfileDropdownRow(
@@ -2413,6 +2431,7 @@ private fun ProfileDropdownRow(
     onClick: () -> Unit,
     focusRequester: FocusRequester? = null,
     destructive: Boolean = false,
+    iconTint: Color? = null, // DavyFlix: the phone menu's color per row, at rest only.
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -2458,7 +2477,7 @@ private fun ProfileDropdownRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = contentColor,
+                tint = if (isFocused) contentColor else iconTint ?: contentColor, // DavyFlix
                 modifier = Modifier.size(TvSkyline.profileMenuRowIconSize),
             )
             Text(

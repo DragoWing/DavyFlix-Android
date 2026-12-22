@@ -551,6 +551,10 @@ kleuren (`SiloAccent` in `Color.kt` van de telefoon). Een gefocuste rij houdt he
 achtergrond. Kleuren: `davyflix/kotlin-tv/eu/dragowing/davyflix/settings/TvSettingsAccent.kt`; wijzigt upstream
 de telefoonkleuren, pas ze daar aan. Plekken, gemarkeerd met `// DavyFlix:`: `TvSettingsScreen` en `TvAccountsScreen`.
 
+Het profielmenu op TV (`TvProfileDropdown` in `TvMainShell`, `iconTint` op `ProfileDropdownRow`) heeft per rij de kleur
+van `ProfileMenu` op de telefoon. Geschiedenis (amber) en Live TV (roze) staan niet in het telefoonmenu en hebben een
+eigen kleur. Verandert een kleur op de telefoon, pas hem dan ook hier aan.
+
 ## Feestdag-thema's
 
 Kerst (6 t/m 27 december), Oud & Nieuw (28 december t/m 2 januari) en Halloween (25 oktober t/m 1 november)
