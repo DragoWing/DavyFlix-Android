@@ -4,4 +4,5 @@
     <!-- DavyFlix: zie values/davyflix_strings.xml. -->
     <string name="requests_long_queued">Wacht op release</string>
     <string name="requests_stage_downloading">Klaarzetten</string>
+    <string name="diagnostics_report_sentBody">Het rapport is van dit apparaat verwijderd nadat de server een kopie had ontvangen. Deel de referentie-ID met je serverbeheerder.</string>
 </resources>

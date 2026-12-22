@@ -83,6 +83,8 @@ class DiagnosticsSettingsStore(
     private val afterErasureIntentPersisted: suspend (DiagnosticsBinding) -> Unit = {},
     private val allEvidencePurger: DiagnosticsAllEvidencePurger? = null,
     private val activeAccount: () -> AccountEntry? = { null },
+    // DavyFlix: reports only ever go to the viewer's own server, never to Silo Diagnostics.
+    private val selfHostedOnly: Boolean = false,
 ) {
     init {
         require(historyLimit > 0) { "historyLimit must be positive" }
@@ -201,7 +203,7 @@ class DiagnosticsSettingsStore(
 
     // Preserve upgrades for adults. Reading the device preference never authorizes a child.
     private fun Preferences.destination(): DiagnosticsDestinationKind =
-        explicitDestination() ?: this[DESTINATION_KIND_KEY]
+        if (selfHostedOnly) DiagnosticsDestinationKind.SELF_HOSTED else explicitDestination() ?: this[DESTINATION_KIND_KEY]
             ?.let { raw -> DiagnosticsDestinationKind.entries.firstOrNull { it.name == raw } }
             ?: DiagnosticsDestinationKind.HOSTED
 

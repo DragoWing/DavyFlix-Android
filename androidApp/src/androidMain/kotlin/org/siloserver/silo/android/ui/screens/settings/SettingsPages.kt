@@ -1062,7 +1062,8 @@ private fun SettingsSupportAboutHost(
                 )
                 SettingsNavigationRow(
                     label = stringResource(CommonR.string.settings_about_privacyPolicy),
-                    onClick = { uriHandler.openUri(SettingsAcknowledgements.PRIVACY_POLICY_URL) },
+                    // DavyFlix: our own privacy page instead of Silo's policy.
+                    onClick = { eu.dragowing.davyflix.privacy.DavyFlixPrivacyActivity.open(davyFlixContext) },
                 )
                 SettingsNavigationRow(
                     label = stringResource(CommonR.string.settings_about_acknowledgements),

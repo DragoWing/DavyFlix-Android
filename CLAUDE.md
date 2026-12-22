@@ -581,6 +581,18 @@ vervangen tijdelijk het profielthema van iedereen; daarna geldt weer het eigen t
   (`CardOutline.shadowElevation`) en de rustschaduwen in `TvDetailEpisodeRail` en `TvDetailTrailersSection`.
 - Plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`.
 
+## Foutrapporten en privacy
+
+Foutrapporten (Instellingen → Ondersteuning & Over → Diagnostiek) gaan alleen naar de eigen DavyFlix-server, nooit
+naar Silo Diagnostics (`diagnostics.siloserver.org`): `DiagnosticsSettingsStore(selfHostedOnly = true)` in
+`DiagnosticsModule`, ook als er eerder Silo Diagnostics gekozen was. De keuzerij "Rapporten versturen naar" is weg uit
+`DiagnosticsSettingsScreen` (telefoon) en `TvDiagnosticsSettingsPane` (TV). De server bewaart ze (Admin → Diagnostics,
+instelling `diagnostics.uploads_enabled`). Kinderprofielen kunnen geen rapport sturen. De upstream-tests draaien met
+`selfHostedOnly = false`.
+
+"Privacybeleid" opent `davyflix/kotlin/eu/dragowing/davyflix/privacy/DavyFlixPrivacyActivity.kt` in plaats van het beleid
+van Silo. Gebruikt de app of server een nieuwe dienst van buiten, werk dan die tekst bij. Plekken gemarkeerd met `// DavyFlix:`.
+
 ## Aanvraagstatus (geen download)
 
 De virtuele bibliotheek downloadt niets: een aanvraag in de wachtrij wacht tot de titel thuis te kijken is (digitale

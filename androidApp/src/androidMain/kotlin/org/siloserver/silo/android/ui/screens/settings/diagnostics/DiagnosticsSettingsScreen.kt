@@ -30,7 +30,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.siloserver.silo.android.ui.components.SiloConfirmDialog
 import org.siloserver.silo.android.ui.components.SiloTopBar
 import org.siloserver.silo.android.ui.screens.settings.SettingsDestructiveRow
-import org.siloserver.silo.android.ui.screens.settings.SettingsIndexedDropdownRow
 import org.siloserver.silo.android.ui.screens.settings.SettingsNavigationRow
 import org.siloserver.silo.android.ui.screens.settings.SettingsPageScaffold
 import org.siloserver.silo.android.ui.screens.settings.SettingsRow
@@ -144,7 +143,6 @@ internal fun LazyListScope.diagnosticsSettingsSections(
 
     if (!state.isChild) {
         item(key = "diag-capture") {
-            val destinationLabels = DiagnosticsDestinationKind.entries.associateWith { destinationLabel(it) }
             val disclosure = if (hosted) {
                 pluralStringResource(
                     CommonR.plurals.diagnostics_disclosure_hosted,
@@ -158,14 +156,7 @@ internal fun LazyListScope.diagnosticsSettingsSections(
                 title = stringResource(CommonR.string.settings_diagnostics),
                 footer = disclosure,
             ) {
-                SettingsIndexedDropdownRow(
-                    label = stringResource(CommonR.string.diagnostics_row_sendReportsTo),
-                    value = destinationLabels.getValue(state.destinationKind),
-                    options = destinationLabels.values.toList(),
-                    selectedIndex = DiagnosticsDestinationKind.entries.indexOf(state.destinationKind),
-                    onIndexSelected = { onDestinationChanged(DiagnosticsDestinationKind.entries[it]) },
-                    showDivider = false,
-                )
+                // DavyFlix: no destination row; reports only go to the viewer's own server.
                 SettingsSegmentedRow(
                     label = stringResource(CommonR.string.diagnostics_row_crashReports),
                     options = consentOptions.map { stringResource(diagnosticsConsentTitle(it)) },
@@ -178,6 +169,7 @@ internal fun LazyListScope.diagnosticsSettingsSections(
                             onConsentChanged(mode)
                         }
                     },
+                    showDivider = false,
                 )
                 SettingsSwitchRow(
                     label = stringResource(CommonR.string.diagnostics_row_debugLogging),
@@ -301,14 +293,6 @@ internal fun DiagnosticsConfirmAlwaysDialog(
         onDismiss = onDismiss,
     )
 }
-
-@Composable
-private fun destinationLabel(destination: DiagnosticsDestinationKind): String = stringResource(
-    when (destination) {
-        DiagnosticsDestinationKind.HOSTED -> CommonR.string.diagnostics_destination_hosted
-        DiagnosticsDestinationKind.SELF_HOSTED -> CommonR.string.diagnostics_destination_myServer
-    },
-)
 
 private fun availabilityDetail(state: DiagnosticsUiState): Int? = when (state.availability) {
     DiagnosticsAvailabilityUi.AVAILABLE -> null

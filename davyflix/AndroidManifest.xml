@@ -68,6 +68,11 @@
             android:name="eu.dragowing.davyflix.theme.DavyFlixThemeActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar" />
+        <!-- DavyFlix privacy page (davyflix/kotlin/eu/dragowing/davyflix/privacy). -->
+        <activity
+            android:name="eu.dragowing.davyflix.privacy.DavyFlixPrivacyActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
         <!-- DavyFlix Admin / Serverbeheer (davyflix/kotlin/eu/dragowing/davyflix/admin). -->
         <activity
             android:name="eu.dragowing.davyflix.admin.AdminActivity"
