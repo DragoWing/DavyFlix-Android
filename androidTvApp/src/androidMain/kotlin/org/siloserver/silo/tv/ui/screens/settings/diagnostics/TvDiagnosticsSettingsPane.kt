@@ -189,10 +189,11 @@ internal fun TvDiagnosticsSettingsPane(
             } else {
                 item {
                     SettingsGroup(title = stringResource(CommonR.string.diagnostics_section_capture)) {
+                        // DavyFlix: no destination row; reports only go to the viewer's own server.
                         SettingsValueRow(
-                            label = stringResource(CommonR.string.diagnostics_row_sendReportsTo),
-                            value = stringResource(tvDiagnosticsDestinationTitle(state.destinationKind)),
-                            onClick = { activePicker = TvDiagnosticsPicker.Destination },
+                            label = stringResource(CommonR.string.diagnostics_row_crashReports),
+                            value = stringResource(tvDiagnosticsConsentTitle(effectiveConsent)),
+                            onClick = { activePicker = TvDiagnosticsPicker.Consent },
                             caption = disclosureText,
                             focusRequester = if (captureOwnsFirstFocus) firstFocusRequester else null,
                             modifier = if (captureOwnsFirstFocus) {
@@ -210,12 +211,6 @@ internal fun TvDiagnosticsSettingsPane(
                             modifier = Modifier
                                 .tvControlSemantics(TvControlState.structural(debugLoggingApplies))
                                 .dimWhenDisabled(debugLoggingApplies),
-                        )
-                        SettingsValueRow(
-                            label = stringResource(CommonR.string.diagnostics_row_crashReports),
-                            value = stringResource(tvDiagnosticsConsentTitle(effectiveConsent)),
-                            onClick = { activePicker = TvDiagnosticsPicker.Consent },
-                            caption = disclosureText,
                         )
                         SettingsFooterText(text = disclosureText)
                     }
@@ -311,8 +306,8 @@ internal fun TvDiagnosticsSettingsPane(
                 )
                 SettingsActionRow(
                     label = privacyPolicyTitle,
-                    onClick = { qrModal = privacyPolicyTitle to SettingsAcknowledgements.PRIVACY_POLICY_URL },
-                    caption = SettingsAcknowledgements.PRIVACY_POLICY_URL,
+                    // DavyFlix: our own privacy page instead of Silo's policy.
+                    onClick = { eu.dragowing.davyflix.privacy.DavyFlixPrivacyActivity.open(davyFlixContext) },
                 )
                 SettingsActionRow(
                     label = sourceCodeTitle,
@@ -326,18 +321,6 @@ internal fun TvDiagnosticsSettingsPane(
 
     if (state.profileEligible && !state.isChild) {
         when (activePicker) {
-            TvDiagnosticsPicker.Destination -> TvSettingsPickerSheet(
-                title = stringResource(CommonR.string.diagnostics_row_sendReportsTo),
-                options = TvDiagnosticsDestinations.map {
-                    PickerOption(it.name, stringResource(tvDiagnosticsDestinationTitle(it)))
-                },
-                selectedId = state.destinationKind.name,
-                onSelect = { id ->
-                    activePicker = null
-                    TvDiagnosticsDestinations.firstOrNull { it.name == id }?.let(onSetDestination)
-                },
-                onDismiss = { activePicker = null },
-            )
             TvDiagnosticsPicker.Consent -> TvSettingsPickerSheet(
                 title = stringResource(CommonR.string.diagnostics_row_crashReports),
                 options = tvDiagnosticsConsentOptions(state.allowsAutomaticUpload).map {
@@ -567,7 +550,7 @@ internal fun TvAcknowledgementsDialog(onDismiss: () -> Unit) {
     }
 }
 
-private enum class TvDiagnosticsPicker { Destination, Consent }
+private enum class TvDiagnosticsPicker { Consent }
 
 private fun Modifier.dimWhenDisabled(enabled: Boolean): Modifier =
     if (enabled) this else alpha(0.45f)

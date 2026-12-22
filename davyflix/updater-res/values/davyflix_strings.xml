@@ -7,4 +7,6 @@
          request waits until the title is out for home viewing. Overrides the catalog keys. -->
     <string name="requests_long_queued">Waiting for release</string>
     <string name="requests_stage_downloading">Preparing</string>
+    <!-- DavyFlix: reports only go to the viewer's own server, so no mention of Silo Diagnostics. -->
+    <string name="diagnostics_report_sentBody">The report was removed from this device after the server accepted a copy. Share the reference ID with your server admin.</string>
 </resources>

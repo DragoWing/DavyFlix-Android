@@ -131,6 +131,18 @@ class DiagnosticsSettingsStoreTest {
         assertEquals(capabilities, store.hostedCapabilities())
     }
 
+    // DavyFlix: a stored or device-wide choice for Silo Diagnostics no longer counts.
+    @Test
+    fun selfHostedOnlyIgnoresAStoredHostedDestination() = runTest {
+        val dataStore = PreferenceDataStoreFactory.create(scope = TestScope(UnconfinedTestDispatcher(testScheduler))) {
+            temporaryFolder.newFile("diagnostics-self-hosted-only.preferences_pb")
+        }
+        dataStore.edit { it[stringPreferencesKey("diagnostics.device.destination_kind")] = "HOSTED" }
+        val store = DiagnosticsSettingsStore(dataStore, RecordingBindingPurger(), selfHostedOnly = true)
+
+        assertEquals(DiagnosticsDestinationKind.SELF_HOSTED, store.destinationKind())
+    }
+
     @Test
     fun serverBindingIndexSurvivesStoreReconstructionAndPurgesOnlyTheTargetWithoutLiveCapture() = runTest {
         val scope = TestScope(UnconfinedTestDispatcher(testScheduler))

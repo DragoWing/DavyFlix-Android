@@ -267,6 +267,7 @@ val diagnosticsModule = module {
             bindingPurger = get(),
             allEvidencePurger = get(),
             activeAccount = { registry.activeAccount.value },
+            selfHostedOnly = true, // DavyFlix: see CLAUDE.md, "Foutrapporten en privacy".
         )
     }
     single<DiagnosticsUploadConsentProvider> {
