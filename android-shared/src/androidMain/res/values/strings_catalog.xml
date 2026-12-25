@@ -449,11 +449,11 @@
     <!-- Android phone: Remote Control TV picker sheet; screen reader label of the button that removes a Roku the phone added by pairing code. {tv}: the Roku's name. -->
     <string name="cast_picker_forget">Forget %1$s</string>
     <!-- Android phone: Remote Control TV picker sheet; heading when the search found no TV running Silo. Apple iOS: Remote Control TV picker sheet; title of the empty state when no TV was found. -->
-    <string name="cast_picker_noneFound">No Silo TVs Found</string>
+    <string name="cast_picker_noneFound">No TVs found</string>
     <!-- Android phone: Remote Control TV picker sheet; hint under "No Silo TVs Found": TVs show up while Silo is open on them. -->
-    <string name="cast_picker_noneFoundHint">Foreground Silo TVs on this network appear here.</string>
+    <string name="cast_picker_noneFoundHint">TVs on this network appear here while Silo is open on them.</string>
     <!-- Android phone: Remote Control TV picker sheet; title when the sheet opens to send a title to a TV. Silo TV is the name of a TV running Silo. -->
-    <string name="cast_picker_playOnSiloTv">Play on Silo TV</string>
+    <string name="cast_picker_playOnSiloTv">Choose a device</string>
     <!-- Android phone: Remote Control TV picker sheet; line under a TV that is playing something. Apple iOS: Remote Control TV picker sheet; line under a TV that is playing. -->
     <string name="cast_picker_playingNow">Playing now</string>
     <!-- Android phone: Remote Control TV picker sheet; line under a Roku that uses another Silo server. {server}: that server's name. -->
@@ -461,7 +461,7 @@
     <!-- Android phone: Remote Control TV picker sheet; line under a Roku that uses another Silo server whose name is not known. -->
     <string name="cast_picker_playsFromOther">Plays from another server</string>
     <!-- Android phone: Remote Control TV picker sheet; title when the sheet opens from the remote. Remote Control is the feature that controls Silo on a TV from the phone. Apple iOS: Remote Control TV picker sheet title; also the Remote Control button in the top bar (screen reader label) and its menu item that opens the remote. -->
-    <string name="cast_picker_remoteControl">Remote Control</string>
+    <string name="cast_picker_remoteControl">Silo Control</string>
     <!-- Android phone: Remote Control TV picker sheet; note when the Roku the phone last used is not found. {tv}: the Roku's name. -->
     <string name="cast_picker_rokuMissing">%1$s isn\'t showing up. Open Silo on your Roku.</string>
     <!-- Android phone: Remote Control TV picker sheet; line under a Roku that must be paired first. -->
@@ -505,7 +505,7 @@
     <!-- Android phone: Remote Control error shown on the remote and the TV picker; the code the TV showed did not match the server's record, so the phone did not approve it. -->
     <string name="cast_remote_error_codeUnverified">The TV\'s remote playback code could not be verified.</string>
     <!-- Android phone: Remote Control error shown on the remote and the TV picker; opening the connection to the TV failed. SiloCast is the name of the phone-to-TV link. -->
-    <string name="cast_remote_error_connectionFailed">SiloCast connection failed.</string>
+    <string name="cast_remote_error_connectionFailed">Silo Control connection failed.</string>
     <!-- Android phone: Remote Control error shown on the remote and the TV picker; the TV never reported the title the phone sent. -->
     <string name="cast_remote_error_didNotStart">The TV didn\'t start playback.</string>
     <!-- Android phone: Remote Control error shown on the remote and the TV picker; the TV took another profile than the one the phone offered. -->
@@ -521,7 +521,7 @@
     <!-- Android phone: Remote Control error shown on the remote and the TV picker; the TV did not answer the phone's greeting in time. -->
     <string name="cast_remote_error_noResponse">The TV did not respond.</string>
     <!-- Android phone: Remote Control error shown on the remote and the TV picker; a message to the TV could not be sent because the link is closed. SiloCast is the name of the phone-to-TV link. -->
-    <string name="cast_remote_error_notConnected">SiloCast is not connected.</string>
+    <string name="cast_remote_error_notConnected">Silo Control is not connected.</string>
     <!-- Android phone: Remote Control error shown on the remote and the TV picker; the Roku did not answer, usually because the Silo app is not open on it. {tv}: the Roku's name. -->
     <string name="cast_remote_error_openSiloOnRoku">Can\'t reach %1$s. Open Silo on your Roku.</string>
     <!-- Android phone: Remote Control error shown on the remote and the TV picker; the Roku's pairing key changed (it was reset), so the phone must scan its new code. {tv}: the Roku's name. "Connect a Phone" is the name of the Roku app's menu item. -->
@@ -541,11 +541,11 @@
     <!-- Android phone: Remote Control error shown on the remote and the TV picker; connecting to the TV failed without a reason. -->
     <string name="cast_remote_error_unableToConnect">Unable to connect.</string>
     <!-- Android phone: Remote Control error shown on the remote and the TV picker; a control (play, seek, volume) could not be sent because no TV session is open. -->
-    <string name="cast_remote_error_unavailable">Remote Control is unavailable.</string>
+    <string name="cast_remote_error_unavailable">Silo Control is unavailable.</string>
     <!-- Android phone: Remote Control error shown on the remote and the TV picker; the TV answered the profile handoff with something the phone does not understand. -->
     <string name="cast_remote_error_unexpectedReply">The TV sent an unexpected handoff reply.</string>
     <!-- Android phone: Remote Control error shown on the remote and the TV picker; the phone and the TV speak different versions of the Remote Control protocol. -->
-    <string name="cast_remote_error_updateBoth">Update Silo on both devices to use Remote Control.</string>
+    <string name="cast_remote_error_updateBoth">Update Silo on both devices to use Silo Control.</string>
     <!-- Android phone: Remote Control remote, under "Connected to <TV>" while the TV plays nothing. Apple iOS: Remote Control remote; text under "Connected to …" while the TV is idle. -->
     <string name="cast_remote_idleHint">Pick something from your library to start playing.</string>
     <!-- Android phone: Remote Control remote; screen reader label of the chevron that hides the remote and keeps the TV playing. Apple iOS: Remote Control remote; screen reader label of the chevron that hides the remote. -->
@@ -579,9 +579,9 @@
     <!-- Android phone: Remote Control "Replace what's playing?" dialog; message when the phone sends a different title to a TV that is playing. {tv}: the TV's name; {title}: the title it plays. -->
     <string name="cast_replace_tvIsPlaying">%1$s is playing %2$s. Playing this will stop it.</string>
     <!-- Android TV: Remote Control standby screen shown while a phone controls the TV and nothing plays; line under the heading when the server's name is not known. Apple TV: Remote Control standby screen; line under the heading when the server's name is not known. -->
-    <string name="cast_standby_active">Remote control active</string>
+    <string name="cast_standby_active">Silo Control active</string>
     <!-- Android TV: Remote Control standby screen shown while a phone controls the TV and nothing plays; button that disconnects the phone. Apple TV: Remote Control standby screen; button that disconnects the phones. -->
-    <string name="cast_standby_disconnect">Disconnect Remote</string>
+    <string name="cast_standby_disconnect">Disconnect</string>
     <!-- Android TV: Remote Control standby screen shown while a phone controls the TV and nothing plays; line under "Starting <title>". {name}: the controlling phone's name. Apple tvOS: second line of the notice over the player when a phone's Remote Control started playback; a server name may follow after a dot. -->
     <string name="cast_standby_from">From %1$s</string>
     <!-- Android TV: Remote Control standby screen shown while a phone controls the TV and nothing plays; line under "Starting <title>" when the phone sent no name. Apple tvOS: second line of the notice over the player when a phone's Remote Control started playback and sent no device name. -->
@@ -1724,7 +1724,7 @@
     <!-- Row label in the title page's Details section for a movie's release date. -->
     <string name="detail_released">Released</string>
     <!-- Button on a title page that opens the remote for controlling Silo on a TV (Android phone and Apple iOS). On Android it is also an item in the title page's menu. -->
-    <string name="detail_remoteControl">Remote Control</string>
+    <string name="detail_remoteControl">Silo Control</string>
     <!-- Apple iOS and tvOS: primary button on a title page that continues playback where the user stopped. -->
     <string name="detail_resume">Resume</string>
     <!-- Primary button on a title page that continues playback from where the user stopped. {time}: the saved position, such as 42:10. -->
@@ -1843,7 +1843,7 @@
     <!-- Android phone and TV: status under a title's description while the server translates it using AI. -->
     <string name="detail_translation_translatingDescription">Translating description…</string>
     <!-- Android phone: item in a title page's remote control menu that disconnects from the TV being controlled. -->
-    <string name="detail_turnOffControlMode">Turn Off Control Mode</string>
+    <string name="detail_turnOffControlMode">Disconnect from TV</string>
     <!-- Android TV: type label at the start of the metadata line under an audiobook's title, followed by its publisher and narrators. Apple iOS: small label above an audiobook's title on its page. -->
     <string name="detail_type_audiobook">Audiobook</string>
     <!-- Android TV: type label at the start of the metadata line under a title's name when the item is an episode. -->
@@ -5179,13 +5179,13 @@
     <!-- Android phone: ebook reader bottom bar; sync problem message.  -->
     <string name="reader_sync_settingsSavedLocally">Reader settings are saved locally. Reopen the reader before retrying server sync.</string>
     <!-- Body of a phone dialog explaining that battery restrictions can disconnect Remote Control (controlling a TV or player from the phone) once the app is in the background. Names the system settings entries to choose. -->
-    <string name="remote_battery_message">Allow Silo to run without battery restrictions so Remote Control can stay connected after you leave the app. In Battery optimization, choose Silo and set it to Not optimized.</string>
+    <string name="remote_battery_message">Allow Silo to run without battery restrictions so Silo Control can stay connected after you leave the app. In Battery optimization, choose Silo and set it to Not optimized.</string>
     <!-- Dialog button on the phone that dismisses the Remote Control battery prompt without changing settings. -->
     <string name="remote_battery_notNow">Not now</string>
     <!-- Dialog button on the phone that opens the system battery settings for the app. -->
     <string name="remote_battery_settings">Battery settings</string>
     <!-- Title of the phone dialog about battery restrictions affecting the Remote Control connection. -->
-    <string name="remote_battery_title">Keep Remote Control connected</string>
+    <string name="remote_battery_title">Keep Silo Control connected</string>
     <!-- Title of a phone confirmation dialog in Remote Control, asked before starting new media on a device that is already playing something. Apple (iPhone): same Remote Control confirmation, asked before starting a title on a connected TV that is already playing something. -->
     <string name="remote_replace_title">Replace what\'s playing?</string>
     <!-- Button or menu item that cancels the user's pending request (Roku; Android phone request detail page and long-press menu; Android TV request detail page and long-press dialog). Apple (iPhone, iPad, Mac, Apple TV): same button on a request detail page and context menu item on My Requests and Apple TV request cards. -->
@@ -8135,9 +8135,9 @@
     <!-- Android phone: row in the top bar's remote-control menu, shown while controlling a TV, that opens the list of TVs to control. -->
     <string name="topBar_remote_chooseTv">Choose TV</string>
     <!-- Android phone: accessibility label of the remote-control button in a tab's top bar, and the row in its menu (shown while controlling a TV) that opens the remote screen. -->
-    <string name="topBar_remote_title">Remote Control</string>
+    <string name="topBar_remote_title">Silo Control</string>
     <!-- Android phone: destructive row in the top bar's remote-control menu that stops controlling the TV and disconnects. -->
-    <string name="topBar_remote_turnOff">Turn Off Control Mode</string>
+    <string name="topBar_remote_turnOff">Disconnect from TV</string>
     <!-- Label for the search button in the Roku home top bar and the Android TV top bar; on Android phone, the accessibility label of the search button in a tab's top bar. Apple (iPhone, iPad, Apple TV): accessibility label of the search button in a tab's top bar. -->
     <string name="topBar_search">Search</string>
     <!-- Series tab in the Roku and Android TV top navigation bar, opening the TV shows library; also the title of its Android TV dropdown. Apple TV: same tab in the top bar. -->
@@ -9341,4 +9341,18 @@
     <string name="web_issues_version_part">%2$s · Part %1$d</string>
     <!-- Issues: the version of an issue when the server gave it no label. -->
     <string name="web_issues_version_unnamed">Specific version</string>
+    <string name="remote_devices_always">Always allow</string>
+    <string name="remote_devices_askAgain">Ask next time</string>
+    <string name="remote_devices_asking">Asking %1$s…</string>
+    <string name="remote_devices_asks">%1$s wants to play something here.</string>
+    <string name="remote_devices_chooseHint">Choose devices</string>
+    <string name="remote_devices_declined">%1$s declined playback.</string>
+    <string name="remote_devices_never">Never allow</string>
+    <string name="remote_devices_once">Allow this time</string>
+    <string name="remote_devices_permissions">Playback from other devices</string>
+    <string name="remote_devices_permissionsHint">Your answer when another device wanted to play something on this one.</string>
+    <string name="remote_devices_phones">Phones and tablets</string>
+    <string name="remote_devices_title">Devices</string>
+    <string name="remote_devices_unsupported">%1$s can’t play this version. Try another version.</string>
+    <string name="web_profiles_allowances_allowedByCollection">Allowed through a collection</string>
 </resources>

@@ -1,5 +1,9 @@
 package org.siloserver.silo.android.ui.navigation
 
+import org.siloserver.silo.common.remote.RemoteDevices
+import org.siloserver.silo.common.remote.whileRemoteAppVisible
+import org.siloserver.silo.common.remote.IncomingRemotePlayback
+import org.siloserver.silo.common.remote.RemotePlaybackStatus
 import android.widget.Toast
 import org.siloserver.silo.android.ui.metadata.*
 import org.siloserver.silo.common.R as CommonR
@@ -17,6 +21,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
@@ -818,6 +823,40 @@ fun AppNavigation(
     ) {
         value = tokenManager.getProfileId()
     }
+
+    val remoteDevices: RemoteDevices = koinInject()
+    val remoteLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(remoteDevices, remoteLifecycle) {
+        remoteLifecycle.whileRemoteAppVisible(remoteDevices.unfinished) { canReceive ->
+            remoteDevices.foreground(
+                tv = false,
+                canOpen = {
+                    canReceive() && navController.currentDestination?.route?.let {
+                        it !in ProfileFreeRoutes &&
+                            it != Route.Player.ROUTE && it != Route.AudiobookPlayer.ROUTE &&
+                            it != Route.WatchPartyLobby.ROUTE && it != Route.WatchPartyHub.ROUTE
+                    } == true
+                },
+                open = { start ->
+                    navController.navigate(
+                        Route.Player(
+                            contentId = start.contentId,
+                            fileId = start.fileId,
+                            versionChosen = true,
+                            resumePositionSeconds = start.position,
+                            audioTrackIndex = start.audio,
+                            subtitleTrackIndex = start.subtitle,
+                        ).route,
+                    )
+                    navController.currentBackStackEntry?.savedStateHandle?.set("remote_command", start.commandId)
+                },
+            )
+        }
+    }
+    LaunchedEffect(remoteDevices, siloCastController) {
+        remoteDevices.moves.collect(siloCastController::follow)
+    }
+    IncomingRemotePlayback(remoteDevices)
 
     ProvideCardOverlays(store = overlayPrefsStore, sessionKey = overlaySessionKey) {
     ProvideCardPresentation(store = cardPresentationStore, sessionKey = overlaySessionKey) {
@@ -2375,6 +2414,14 @@ fun AppNavigation(
                 },
             ),
         ) { backStackEntry ->
+            val commandId = backStackEntry.savedStateHandle.get<String>("remote_command")
+            val remoteStart = remember(backStackEntry.id) { commandId?.let(remoteDevices::pendingStart) }
+            if (commandId != null && remoteStart == null) {
+                LaunchedEffect(backStackEntry.id) {
+                    if (navController.currentBackStackEntry?.id == backStackEntry.id) navController.popBackStack()
+                }
+                return@composable
+            }
             val playerViewModel = koinViewModel<PlayerViewModel>()
             DisposableEffect(backStackEntry.id, playerViewModel) {
                 val registration = PlayerTargetProviderRegistration(
@@ -2389,6 +2436,7 @@ fun AppNavigation(
                 }
             }
             PlayerScreen(
+                remotePlayback = remoteStart,
                 libraryId = backStackEntry.arguments?.getString("libraryId")?.toIntOrNull(),
                 contentId = backStackEntry.arguments?.getString("contentId") ?: "",
                 initialFileId = backStackEntry.arguments?.getString("fileId")?.toIntOrNull(),
@@ -2576,6 +2624,18 @@ fun AppNavigation(
                     .padding(bottom = if (currentRoute in tabRoutes) 80.dp else 0.dp),
             )
         }
+
+        // Below the player's top bar, and above its centered controls.
+        RemotePlaybackStatus(
+            remoteDevices,
+            tv = false,
+            Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 72.dp, start = 16.dp, end = 16.dp),
+        )
+
+        // Above the player, which can close or open underneath it.
+        org.siloserver.silo.android.ui.screens.cast.RoomsPickerHost(
+            remoteDevices, siloCastController, immersive = currentRoute == Route.Player.ROUTE,
+        )
 
         WatchPartySoloGuardDialog(externalSoloGuard)
 
