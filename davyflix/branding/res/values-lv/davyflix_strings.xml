@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">DavyFlix Control nav pieejams.</string>
     <string name="cast_remote_error_updateBoth">Atjauniniet DavyFlix abās ierīcēs, lai izmantotu DavyFlix Control.</string>
     <string name="cast_standby_active">DavyFlix Control ir aktīvs</string>
+    <string name="collections_error_unconfirmedChange">DavyFlix neizdevās apstiprināt šīs izmaiņas. Pirms atkārtota mēģinājuma ielādējiet vēlreiz, lai pārbaudītu, vai tās tika saglabātas.</string>
     <string name="curation_endTranslation">DavyFlix neatrada tulkošanas darbu. Pārbaudiet, vai vienumā ir izmaiņas.</string>
     <string name="curation_locksManagerFooter">Kad DavyFlix atsvaidzina metadatus no nodrošinātājiem, bloķētie lauki tiek saglabāti.</string>
     <string name="curation_replaceMessage">Vai aizstāt vienumu „%1$s” ar „%2$s”? DavyFlix atjauninās atbilstību un atsvaidzinās vienuma metadatus.</string>
@@ -37,6 +38,8 @@
     <string name="diagnostics_prompt_privacyNotice">Pārskatā ir iekļauta DavyFlix lietotnes versija un būvējums, Android versija, ierīces modelis, avārijas informācija un diagnostikas žurnāli. Tā pseidonīmie akreditācijas dati nav saistīti ar kontu jūsu pašmitinātajā serverī. Lietotājvārds, e-pasts, profils, servera adrese un atskaņošanas sesiju ID netiek iekļauti. Tas nekad netiek sūtīts automātiski, un to var glabāt līdz 30 dienām.</string>
     <string name="diagnostics_prompt_title">DavyFlix lietotnē radās problēma</string>
     <string name="downloads_device_storageHelp">Ierobežojums attiecas uz visām DavyFlix lejupielādēm šajā ierīcē. Ja to samazināsiet, esošie faili tiks saglabāti.</string>
+    <string name="downloads_error_monitoringUncertain">DavyFlix neizdevās apstiprināt pārraudzības izmaiņas. Pārbaudiet šo seriālu vēlreiz, kad atkal būsiet tiešsaistē.</string>
+    <string name="downloads_settings_otherDataFooter">Saglabāti citiem serveriem, citiem profiliem vai citās DavyFlix versijās. Šim profilam tie netiek rādīti sadaļā „Lejupielādes”.</string>
     <string name="notifications_channel_description">Privāti DavyFlix paziņojumu brīdinājumi</string>
     <string name="notifications_push_episodeBody">Atveriet DavyFlix, lai skatītos.</string>
     <string name="notifications_push_genericBody">Atveriet DavyFlix, lai pārbaudītu paziņojumus.</string>
@@ -50,6 +53,10 @@
     <string name="player_error_serverUpgradeMedia3">Šis DavyFlix serveris ir jāatjaunina, lai atbalstītu Media3 atskaņošanas protokolu.</string>
     <string name="player_subtitleSync_failureNoAudio">Šim video nav audio, ko DavyFlix varētu nolasīt.</string>
     <string name="profiles_addChoice_serverDetailTv">Savienot šo televizoru ar citu DavyFlix serveri</string>
+    <string name="profiles_edit_allowancesError">DavyFlix neizdevās pārbaudīt, vai varat atļaut atsevišķus nosaukumus.</string>
+    <string name="profiles_edit_photoError">Izvēlieties citu fotoattēlu. DavyFlix neizdevās nolasīt šo attēlu.</string>
+    <string name="profiles_edit_photoUnconfirmed">Fotoattēls tika saglabāts. DavyFlix neizdevās apstiprināt pārējās izmaiņas. Pirms mēģināt vēlreiz, pārbaudiet profilu.</string>
+    <string name="profiles_edit_unconfirmed">Pirms mēģināt vēlreiz, pārbaudiet profilu. DavyFlix neizdevās apstiprināt izmaiņas.</string>
     <string name="profiles_error_passwordReset">Jūsu parole ir jāatiestata. Izmantojiet DavyFlix mobilo lietotni vai vietni, lai iestatītu jaunu paroli, un pēc tam atgriezieties.</string>
     <string name="profiles_rememberOffer_body">DavyFlix var izlaist ekrānu „Kas skatās?” un atvērt šo profilu, kad lietotne tiek palaista šajā televizorā. To var mainīt vēlāk sadaļā „Iestatījumi &gt; Vispārīgi &gt; Profila atlase”.</string>
     <string name="remote_battery_message">Atļaujiet DavyFlix darboties bez akumulatora ierobežojumiem, lai DavyFlix Control savienojums saglabātos arī pēc tam, kad izejat no lietotnes. Sadaļā „Akumulatora optimizācija” izvēlieties DavyFlix un iestatiet „Nav optimizēts”.</string>
@@ -90,6 +97,11 @@
     <string name="setup_body">Ievadiet adresi, kuru izmantojat, lai piekļūtu DavyFlix.</string>
     <string name="setup_error_jellyfinCompat">Šī adrese ir paredzēta ar Jellyfin saderīgām lietotnēm. Tās vietā izmantojiet sava galvenā DavyFlix servera adresi.</string>
     <string name="setup_error_unreachable">Šajā adresē neizdevās sasniegt DavyFlix serveri.</string>
+    <string name="setup_recovery_error_forgetFailed">DavyFlix neizdevās aizmirst šo serveri. Mēģiniet vēlreiz.</string>
+    <string name="setup_recovery_leadNotRecognized">Iespējams, serveris ir pārvietots vai atiestatīts, vai arī šī adrese vairs nenorāda uz DavyFlix. Jūsu saglabātā pierakstīšanās informācija nav noņemta.</string>
+    <string name="setup_recovery_stillAppUpdate">Šim serverim joprojām nepieciešama jaunāka DavyFlix versija.</string>
+    <string name="setup_recovery_stillNotRecognized">Šī adrese joprojām neizskatās pēc DavyFlix servera.</string>
+    <string name="setup_recovery_titleAppUpdate">Atjauniniet DavyFlix</string>
     <string name="setup_step_open">Atveriet DavyFlix savā tālrunī</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix neizdevās ar serveri apstiprināt šī vienuma pievienošanu jūsu izlasei, tāpēc tas netiek rādīts kā saglabāts.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix neizdevās ar serveri apstiprināt šī vienuma pievienošanu jūsu skatīšanās sarakstam, tāpēc tas netiek rādīts kā saglabāts.</string>
@@ -131,7 +143,9 @@
     <string name="tvSignIn_signOut_localFailed">DavyFlix neizdevās notīrīt saglabāto pierakstīšanos šajā ierīcē. Mēģiniet izrakstīties vēlreiz.</string>
     <string name="tvSignIn_signup_body">Pievienojieties šim DavyFlix serverim, izmantojot ielūgumu.</string>
     <string name="tvSignIn_signup_phoneCard">Jums jau ir konts? Atveriet DavyFlix tālrunī vai planšetdatorā tajā pašā Wi‑Fi tīklā, un lietotne var pierakstīt šo televizoru jūsu vietā.</string>
+    <string name="update_appRequired">Atjauniniet DavyFlix, lai turpinātu izmantot šo serveri.</string>
     <string name="update_body">Šajā serverī darbojas vecāka DavyFlix versija, ko šī lietotne vairs neatbalsta. Atjauniniet serveri un mēģiniet vēlreiz.</string>
+    <string name="update_serverRequired">Šis serveris ir jāatjaunina, lai šī DavyFlix versija varētu to izmantot.</string>
     <string name="watchParty_error_otherServerSignIn">Šis ielūgums ir paredzēts citam DavyFlix serverim. Pierakstieties šajā serverī, lai pievienotos.</string>
     <string name="watchParty_invite_body">Ikviens, kam ir profils šajā DavyFlix serverī, var to ievadīt Watch Party sadaļā.</string>
     <string name="watchParty_invite_shareSubject">Pievienojieties manam DavyFlix Watch Party</string>

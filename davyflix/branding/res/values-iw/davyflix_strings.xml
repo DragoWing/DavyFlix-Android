@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">התכונה DavyFlix Control לא זמינה.</string>
     <string name="cast_remote_error_updateBoth">יש לעדכן את DavyFlix בשני המכשירים כדי להשתמש ב-DavyFlix Control.</string>
     <string name="cast_standby_active">התכונה DavyFlix Control פעילה</string>
+    <string name="collections_error_unconfirmedChange">לא הייתה ל-DavyFlix אפשרות לאשר את השינוי הזה. אפשר לרענן כדי לבדוק אם הוא נשמר לפני ניסיון נוסף.</string>
     <string name="curation_endTranslation">עבודת התרגום לא נמצאה ב-DavyFlix. יש לבדוק אם חלו שינויים בפריט.</string>
     <string name="curation_locksManagerFooter">שדות נעולים נשמרים כש-DavyFlix מרענן מטא-נתונים מהספקים.</string>
     <string name="curation_replaceMessage">להחליף את ”%1$s” בהתאמה ”%2$s”? DavyFlix יעדכן את ההתאמה וירענן את המטא-נתונים של הפריט.</string>
@@ -37,6 +38,8 @@
     <string name="diagnostics_prompt_privacyNotice">הדוח כולל את הגרסה וה-build של אפליקציית DavyFlix, את גרסת Android, את דגם המכשיר, את פרטי הקריסה ויומני אבחון. פרטי הזיהוי הפסבדונימיים שלו לא מקושרים לחשבון בשרת שלך באירוח עצמי. שם המשתמש, האימייל, הפרופיל, כתובת השרת ומזהי סשן ההפעלה לא נכללים. הדוח אף פעם לא נשלח אוטומטית ועשוי להישמר עד 30 יום.</string>
     <string name="diagnostics_prompt_title">התרחשה בעיה ב-DavyFlix</string>
     <string name="downloads_device_storageHelp">המגבלה חלה על כל ההורדות של DavyFlix במכשיר הזה. הורדת המגבלה לא מוחקת קבצים קיימים.</string>
+    <string name="downloads_error_monitoringUncertain">ל-DavyFlix לא הייתה אפשרות לאשר את השינוי במעקב. יש לבדוק שוב את הסדרה הזו כשהחיבור לאינטרנט יחזור.</string>
+    <string name="downloads_settings_otherDataFooter">נתונים שנשמרו עבור שרתים אחרים, פרופילים אחרים או על ידי גרסאות אחרות של DavyFlix. הם לא מופיעים בהורדות של הפרופיל הזה.</string>
     <string name="notifications_channel_description">התראות פרטיות של DavyFlix</string>
     <string name="notifications_push_episodeBody">אפשר לפתוח את DavyFlix כדי לצפות.</string>
     <string name="notifications_push_genericBody">אפשר לפתוח את DavyFlix כדי לבדוק את ההתראות.</string>
@@ -50,6 +53,10 @@
     <string name="player_error_serverUpgradeMedia3">יש לעדכן את שרת DavyFlix הזה כדי שיתמוך בפרוטוקול ההפעלה Media3.</string>
     <string name="player_subtitleSync_failureNoAudio">בסרטון הזה אין אודיו ש-DavyFlix יכול לקרוא.</string>
     <string name="profiles_addChoice_serverDetailTv">חיבור הטלוויזיה הזו לשרת DavyFlix אחר</string>
+    <string name="profiles_edit_allowancesError">לא ניתן היה לבדוק ב-DavyFlix אם אפשר להתיר צפייה בתכנים בודדים.</string>
+    <string name="profiles_edit_photoError">יש לבחור תמונה אחרת. DavyFlix לא הצליח לקרוא את התמונה הזו.</string>
+    <string name="profiles_edit_photoUnconfirmed">התמונה נשמרה. DavyFlix לא הצליח לאשר את השינויים האחרים. יש לבדוק את הפרופיל לפני ניסיון נוסף.</string>
+    <string name="profiles_edit_unconfirmed">יש לבדוק את הפרופיל לפני ניסיון נוסף. DavyFlix לא הצליח לאשר את השינוי.</string>
     <string name="profiles_error_passwordReset">יש לאפס את הסיסמה שלך. אפשר להגדיר סיסמה חדשה באפליקציית DavyFlix לנייד או באתר של DavyFlix, ואז לחזור לכאן.</string>
     <string name="profiles_rememberOffer_body">כש-DavyFlix מופעל בטלוויזיה הזו, הוא יכול לדלג על המסך ”מי צופה?” ולפתוח את הפרופיל הזה. אפשר לשנות את זה בהמשך בהגדרות ← כללי ← בחירת פרופיל.</string>
     <string name="remote_battery_message">יש לאפשר ל-DavyFlix לפעול ללא הגבלות סוללה כדי ש-DavyFlix Control יישאר מחובר גם אחרי היציאה מהאפליקציה. בהגדרה ”אופטימיזציה של הסוללה” יש לבחור ב-DavyFlix ולהגדיר ”ללא אופטימיזציה”.</string>
@@ -89,6 +96,10 @@
     <string name="setup_body">יש להקליד את הכתובת שמשמשת אותך לגישה ל-DavyFlix.</string>
     <string name="setup_error_jellyfinCompat">הכתובת הזו מיועדת לאפליקציות שתואמות ל-Jellyfin. יש להשתמש במקומה בכתובת הראשית של שרת DavyFlix שלך.</string>
     <string name="setup_error_unreachable">לא ניתן היה להגיע לשרת DavyFlix בכתובת הזו.</string>
+    <string name="setup_recovery_leadNotRecognized">ייתכן שהשרת הועבר או אופס, או שהכתובת הזו כבר לא מפנה ל-DavyFlix. פרטי ההתחברות השמורים שלך לא הוסרו.</string>
+    <string name="setup_recovery_stillAppUpdate">השרת הזה עדיין דורש גרסה חדשה יותר של DavyFlix.</string>
+    <string name="setup_recovery_stillNotRecognized">הכתובת הזו עדיין לא נראית כמו שרת DavyFlix.</string>
+    <string name="setup_recovery_titleAppUpdate">עדכון DavyFlix</string>
     <string name="setup_step_open">פתיחת DavyFlix בטלפון</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix לא הצליח לאשר מול השרת את הוספת הפריט הזה למועדפים שלך, ולכן הוא לא מוצג כשמור.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix לא הצליח לאשר מול השרת את הוספת הפריט הזה לרשימת הצפייה שלך, ולכן הוא לא מוצג כשמור.</string>
@@ -129,7 +140,9 @@
     <string name="tvSignIn_server_phoneCard">אפשר לפתוח את DavyFlix בטלפון או בטאבלט באותה רשת Wi‑Fi ולהקיש על ”הגדרה”. האפליקציה תשלים את התהליך בשבילך.</string>
     <string name="tvSignIn_signup_body">הצטרפות לשרת DavyFlix הזה עם ההזמנה שלך.</string>
     <string name="tvSignIn_signup_phoneCard">כבר יש לך חשבון? אפשר לפתוח את DavyFlix בטלפון או בטאבלט באותה רשת Wi‑Fi, והאפליקציה תחבר את הטלוויזיה הזו בשבילך.</string>
+    <string name="update_appRequired">יש לעדכן את DavyFlix כדי להמשיך להשתמש בשרת הזה.</string>
     <string name="update_body">בשרת הזה פועלת גרסה ישנה של DavyFlix שהאפליקציה הזו כבר לא תומכת בה. יש לעדכן את השרת ולנסות שוב.</string>
+    <string name="update_serverRequired">יש לעדכן את השרת הזה כדי שהגרסה הזו של DavyFlix תוכל להשתמש בו.</string>
     <string name="watchParty_error_otherServerSignIn">ההזמנה הזו מיועדת לשרת DavyFlix אחר. כדי להצטרף, יש להתחבר לשרת הזה.</string>
     <string name="watchParty_invite_body">כל מי שיש לו פרופיל בשרת DavyFlix הזה יכול להזין את הקוד ב-Watch Party.</string>
     <string name="watchParty_invite_shareSubject">הזמנה ל-Watch Party שלי ב-DavyFlix</string>

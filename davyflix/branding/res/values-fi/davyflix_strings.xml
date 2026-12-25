@@ -14,6 +14,7 @@
     <string name="cast_remote_error_unavailable">DavyFlix Control ei ole käytettävissä.</string>
     <string name="cast_remote_error_updateBoth">Päivitä DavyFlix molempiin laitteisiin, jotta voit käyttää DavyFlix Control -toimintoa.</string>
     <string name="cast_standby_active">DavyFlix Control käytössä</string>
+    <string name="collections_error_unconfirmedChange">DavyFlix ei voinut vahvistaa tätä muutosta. Valitse Lataa uudelleen ja tarkista, tallentuiko muutos, ennen kuin yrität uudelleen.</string>
     <string name="curation_endTranslation">DavyFlix ei löytänyt käännöstyötä. Tarkista, onko kohde muuttunut.</string>
     <string name="curation_locksManagerFooter">Lukitut kentät säilyvät, kun DavyFlix päivittää metatiedot palveluista.</string>
     <string name="curation_replaceMessage">Korvataanko kohde ”%1$s” kohteella ”%2$s”? DavyFlix päivittää tunnistuksen ja sen metatiedot.</string>
@@ -32,6 +33,7 @@
     <string name="diagnostics_destination_thisServer">Tämä DavyFlix-palvelin</string>
     <string name="diagnostics_disclosure_selfHosted">Lähetetään DavyFlix-palvelimellesi laitetietojen, viimeaikaisten toistoistuntojen tunnisteiden ja lokien kanssa.</string>
     <string name="diagnostics_prompt_privacyNotice">Raportti sisältää DavyFlix-sovelluksen version ja koontiversion, Android-version, laitemallin, kaatumistiedot ja diagnostiikkalokit. Sen pseudonyymiä tunnistetta ei liitetä tiliin itse ylläpitämälläsi palvelimella. Käyttäjänimi, sähköpostiosoite, profiili, palvelimen osoite ja toistoistuntojen tunnisteet jätetään pois. Raporttia ei koskaan lähetetä automaattisesti, ja sitä voidaan säilyttää enintään 30 päivää.</string>
+    <string name="downloads_error_monitoringUncertain">DavyFlix ei voinut vahvistaa seurannan muutosta. Tarkista tämä sarja uudelleen, kun olet taas verkossa.</string>
     <string name="notifications_push_episodeBody">Avaa DavyFlix ja katso.</string>
     <string name="notifications_push_genericBody">Avaa DavyFlix ja tarkista ilmoitukset.</string>
     <string name="notifications_push_genericTitle">DavyFlix-ilmoitus</string>
@@ -43,6 +45,10 @@
     <string name="player_error_serverUpgradeMedia3">Tämä DavyFlix-palvelin on päivitettävä Media3-toistoprotokollan tukemiseksi.</string>
     <string name="player_subtitleSync_failureNoAudio">Tässä videossa ei ole ääntä, jota DavyFlix voi lukea.</string>
     <string name="profiles_addChoice_serverDetailTv">Yhdistä tämä tv toiseen DavyFlix-palvelimeen</string>
+    <string name="profiles_edit_allowancesError">DavyFlix ei voinut tarkistaa, voitko sallia yksittäisiä nimikkeitä.</string>
+    <string name="profiles_edit_photoError">Valitse toinen kuva. DavyFlix ei voinut lukea tätä kuvaa.</string>
+    <string name="profiles_edit_photoUnconfirmed">Kuva tallennettiin. DavyFlix ei voinut vahvistaa muita muutoksia. Tarkista profiili ennen kuin yrität uudelleen.</string>
+    <string name="profiles_edit_unconfirmed">Tarkista profiili ennen kuin yrität uudelleen. DavyFlix ei voinut vahvistaa muutosta.</string>
     <string name="profiles_rememberOffer_body">DavyFlix voi ohittaa Kuka katsoo -näkymän ja avata tämän profiilin, kun se käynnistyy tässä tv:ssä. Voit muuttaa tätä myöhemmin kohdassa Asetukset &gt; Yleiset &gt; Profiilin valinta.</string>
     <string name="remote_battery_message">Salli Silon toimia ilman akkurajoituksia, jotta DavyFlix Control pysyy yhteydessä, kun poistut sovelluksesta. Valitse Akun optimointi -kohdassa DavyFlix ja aseta sen tilaksi Ei optimoitu.</string>
     <string name="remote_battery_title">Pidä DavyFlix Control yhdistettynä</string>
@@ -68,6 +74,9 @@
     <string name="settingsManifest_player_passout_threshold_description">Kuinka monta jaksoa toistetaan automaattisesti, ennen kuin DavyFlix kysyy, katsotko vielä. Arvolla 0 ei kysytä koskaan.</string>
     <string name="setup_error_jellyfinCompat">Tämä osoite on Jellyfin-yhteensopiville sovelluksille. Käytä sen sijaan DavyFlix-palvelimesi pääosoitetta.</string>
     <string name="setup_error_unreachable">DavyFlix-palvelinta ei tavoitettu tästä osoitteesta.</string>
+    <string name="setup_recovery_error_forgetFailed">DavyFlix ei voinut unohtaa tätä palvelinta. Yritä uudelleen.</string>
+    <string name="setup_recovery_stillNotRecognized">Tämä osoite ei vieläkään näytä DavyFlix-palvelimelta.</string>
+    <string name="setup_recovery_titleAppUpdate">Päivitä DavyFlix</string>
     <string name="setup_step_open">Avaa DavyFlix puhelimessa</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix ei voinut vahvistaa palvelimelta tämän kohteen lisäämistä suosikkeihisi, joten sitä ei näytetä tallennettuna.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix ei voinut vahvistaa palvelimelta tämän kohteen lisäämistä katselulistallesi, joten sitä ei näytetä tallennettuna.</string>
@@ -104,7 +113,9 @@
     <string name="tvSignIn_signOut_localFailed">DavyFlix ei voinut tyhjentää tähän laitteeseen tallennettua kirjautumista. Yritä kirjautua ulos uudelleen.</string>
     <string name="tvSignIn_signup_body">Liity tälle DavyFlix-palvelimelle kutsullasi.</string>
     <string name="tvSignIn_signup_phoneCard">Onko sinulla jo tili? Avaa DavyFlix puhelimessa tai tabletissa samassa Wi‑Fi-verkossa, niin se voi hoitaa tämän tv:n kirjautumisen puolestasi.</string>
+    <string name="update_appRequired">Päivitä DavyFlix, jotta voit jatkaa tämän palvelimen käyttöä.</string>
     <string name="update_body">Tällä palvelimella on vanhempi DavyFlix-versio, jota tämä sovellus ei enää tue. Päivitä palvelin ja yritä sitten uudelleen.</string>
+    <string name="update_serverRequired">Tämä palvelin on päivitettävä, ennen kuin tämä DavyFlix-versio voi käyttää sitä.</string>
     <string name="watchParty_error_otherServerSignIn">Tämä kutsu on toiselle DavyFlix-palvelimelle. Kirjaudu sisään kyseiselle palvelimelle, jotta voit liittyä.</string>
     <string name="watchParty_invite_body">Kuka tahansa, jolla on profiili tällä DavyFlix-palvelimella, voi syöttää sen Watch Partyssa.</string>
 </resources>

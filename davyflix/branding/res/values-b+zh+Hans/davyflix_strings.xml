@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">DavyFlix Control不可用。</string>
     <string name="cast_remote_error_updateBoth">请在两台设备上更新DavyFlix以使用DavyFlix Control。</string>
     <string name="cast_standby_active">DavyFlix Control已启用</string>
+    <string name="collections_error_unconfirmedChange">DavyFlix无法确认此更改。请重新加载，检查是否已保存，然后再重试。</string>
     <string name="curation_endTranslation">DavyFlix找不到翻译作业。请检查该项目是否有更改。</string>
     <string name="curation_locksManagerFooter">DavyFlix从提供商刷新元数据时，已锁定的字段会保留。</string>
     <string name="curation_replaceMessage">将“%1$s”替换为“%2$s”？DavyFlix将更新匹配并刷新其元数据。</string>
@@ -33,6 +34,8 @@
     <string name="diagnostics_prompt_privacyNotice">报告包含DavyFlix应用的版本和构建号、Android版本、设备型号、崩溃详情和诊断日志。其假名化凭据不会与你自托管服务器上的账户关联。报告不包含用户名、电子邮件、个人资料、服务器地址和播放会话ID。报告绝不会自动发送，最多可能保留30天。</string>
     <string name="diagnostics_prompt_title">DavyFlix遇到了问题</string>
     <string name="downloads_device_storageHelp">此上限适用于此设备上的所有DavyFlix下载。降低上限不会删除现有文件。</string>
+    <string name="downloads_error_monitoringUncertain">DavyFlix无法确认监控更改。恢复联网后，请再次检查此剧集。</string>
+    <string name="downloads_settings_otherDataFooter">为其他服务器、其他个人资料或由其他版本的DavyFlix保存。这些数据不会显示在此个人资料的下载中。</string>
     <string name="notifications_channel_description">DavyFlix私密通知提醒</string>
     <string name="notifications_push_episodeBody">打开DavyFlix观看。</string>
     <string name="notifications_push_genericBody">打开DavyFlix查看通知。</string>
@@ -46,6 +49,10 @@
     <string name="player_error_serverUpgradeMedia3">必须更新此DavyFlix服务器才能支持Media3播放协议。</string>
     <string name="player_subtitleSync_failureNoAudio">此视频没有DavyFlix可读取的音频。</string>
     <string name="profiles_addChoice_serverDetailTv">将此电视连接到其他DavyFlix服务器</string>
+    <string name="profiles_edit_allowancesError">DavyFlix无法确认你是否可以允许单个内容。</string>
+    <string name="profiles_edit_photoError">请选择其他照片。DavyFlix无法读取此图片。</string>
+    <string name="profiles_edit_photoUnconfirmed">照片已保存。DavyFlix无法确认其他更改。请检查个人资料，然后重试。</string>
+    <string name="profiles_edit_unconfirmed">请检查个人资料，然后重试。DavyFlix无法确认此更改。</string>
     <string name="profiles_error_passwordReset">你的密码需要重置。请使用DavyFlix手机应用或网站设置新密码，然后再回来。</string>
     <string name="profiles_rememberOffer_body">DavyFlix在这台电视上启动时，可以跳过“谁在观看”并直接打开此个人资料。你之后可以在设置 &gt; 通用 &gt; 个人资料选择中更改。</string>
     <string name="remote_battery_message">允许DavyFlix在不受电池限制的情况下运行，这样你离开应用后DavyFlix Control仍能保持连接。在“电池优化”中，选择DavyFlix并将其设为“不优化”。</string>
@@ -86,6 +93,11 @@
     <string name="setup_body">输入你访问DavyFlix时使用的地址。</string>
     <string name="setup_error_jellyfinCompat">此地址用于兼容Jellyfin的应用。请改用你的DavyFlix主服务器地址。</string>
     <string name="setup_error_unreachable">无法在该地址访问DavyFlix服务器。</string>
+    <string name="setup_recovery_error_forgetFailed">DavyFlix无法忘记此服务器。请重试。</string>
+    <string name="setup_recovery_leadNotRecognized">服务器可能已迁移或被重置，或者此地址可能不再指向DavyFlix。你已保存的登录信息未被移除。</string>
+    <string name="setup_recovery_stillAppUpdate">此服务器仍需要更新版本的DavyFlix。</string>
+    <string name="setup_recovery_stillNotRecognized">此地址看起来仍不是DavyFlix服务器。</string>
+    <string name="setup_recovery_titleAppUpdate">更新DavyFlix</string>
     <string name="setup_step_open">在手机上打开DavyFlix</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix无法与服务器确认已将此作品添加到你的收藏，因此未显示为已保存。</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix无法与服务器确认已将此作品添加到你的待看清单，因此未显示为已保存。</string>
@@ -127,7 +139,9 @@
     <string name="tvSignIn_signOut_localFailed">DavyFlix无法清除此设备上保存的登录信息。请再次尝试退出登录。</string>
     <string name="tvSignIn_signup_body">使用你的邀请加入此DavyFlix服务器。</string>
     <string name="tvSignIn_signup_phoneCard">已有账户？在同一Wi‑Fi下的手机或平板电脑上打开DavyFlix，即可帮这台电视登录。</string>
+    <string name="update_appRequired">请更新DavyFlix以继续使用此服务器。</string>
     <string name="update_body">此服务器运行的是旧版DavyFlix，此应用已不再支持。请更新服务器，然后重试。</string>
+    <string name="update_serverRequired">此服务器需要更新后，此版本的DavyFlix才能使用它。</string>
     <string name="watchParty_error_otherServerSignIn">此邀请属于另一台DavyFlix服务器。请登录该服务器后加入。</string>
     <string name="watchParty_invite_body">在此DavyFlix服务器上拥有个人资料的任何人，都可以在Watch Party中输入此代码。</string>
     <string name="watchParty_invite_shareSubject">加入我的DavyFlix Watch Party</string>

@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">DavyFlix Control غير متاح.</string>
     <string name="cast_remote_error_updateBoth">حدّث DavyFlix على كلا الجهازين لاستخدام DavyFlix Control.</string>
     <string name="cast_standby_active">DavyFlix Control نشط</string>
+    <string name="collections_error_unconfirmedChange">تعذّر على DavyFlix تأكيد هذا التغيير. أعد التحميل للتحقق مما إذا كان قد حُفظ قبل المحاولة مرة أخرى.</string>
     <string name="curation_endTranslation">تعذّر على DavyFlix العثور على عملية الترجمة. تحقق من العنصر لمعرفة التغييرات.</string>
     <string name="curation_locksManagerFooter">تُحفظ الحقول المقفلة عندما يحدّث DavyFlix البيانات الوصفية من المزودين.</string>
     <string name="curation_replaceMessage">هل تريد استبدال «%1$s» بـ«%2$s»؟ سيُحدّث DavyFlix المطابقة ويجلب بياناتها الوصفية من جديد.</string>
@@ -43,6 +44,8 @@
     <string name="diagnostics_prompt_privacyNotice">يتضمن التقرير إصدار تطبيق DavyFlix ورقم بنائه، وإصدار Android، وطراز الجهاز، وتفاصيل العطل، وسجلات التشخيص. بيانات الاعتماد المستعارة الخاصة به غير مرتبطة بأي حساب على خادمك المستضاف ذاتيًا. يُستبعد اسم المستخدم والبريد الإلكتروني والملف الشخصي وعنوان الخادم ومعرّفات جلسات التشغيل. لا يُرسل التقرير تلقائيًا أبدًا، وقد يُحتفظ به لمدة تصل إلى 30 يومًا.</string>
     <string name="diagnostics_prompt_title">واجه DavyFlix مشكلة</string>
     <string name="downloads_device_storageHelp">ينطبق الحد على كل تنزيلات DavyFlix على هذا الجهاز. لا يؤدي خفضه إلى حذف الملفات الموجودة.</string>
+    <string name="downloads_error_monitoringUncertain">تعذّر على DavyFlix تأكيد تغيير المراقبة. تحقّق من هذا المسلسل مرة أخرى عند عودتك إلى الاتصال.</string>
+    <string name="downloads_settings_otherDataFooter">محفوظة لخوادم أخرى أو ملفات شخصية أخرى أو بواسطة إصدارات أخرى من DavyFlix. لا تظهر في «التنزيلات» لهذا الملف الشخصي.</string>
     <string name="notifications_channel_description">تنبيهات إشعارات DavyFlix الخاصة</string>
     <string name="notifications_push_episodeBody">افتح DavyFlix للمشاهدة.</string>
     <string name="notifications_push_genericBody">افتح DavyFlix للاطلاع على الإشعارات.</string>
@@ -51,11 +54,16 @@
     <string name="pairing_error_noServers">لا توجد خوادم DavyFlix محفوظة متاحة لإرسالها.</string>
     <string name="pairing_failure_updateRequired">يحتاج %1$s أو تطبيق DavyFlix على %2$s إلى تحديث أولًا.</string>
     <string name="picker_addServerDetail">توصيل هذا الجهاز بخادم DavyFlix آخر</string>
+    <string name="player_error_connectionLost">انقطع الاتصال\nتعذّر على DavyFlix إعادة الاتصال بالخادم. تحقق من اتصالك، ثم حاول مرة أخرى لمتابعة المشاهدة من حيث توقفت.</string>
     <string name="player_error_recoveryUnsupported">يجب تحديث خادم DavyFlix هذا ليدعم استعادة التشغيل.</string>
     <string name="player_error_seekUnsupported">لا يدعم خادم DavyFlix هذا التنقل الموثوق.</string>
     <string name="player_error_serverUpgradeMedia3">يجب تحديث خادم DavyFlix هذا ليدعم بروتوكول التشغيل Media3.</string>
     <string name="player_subtitleSync_failureNoAudio">لا يحتوي هذا الفيديو على صوت يستطيع DavyFlix قراءته.</string>
     <string name="profiles_addChoice_serverDetailTv">توصيل هذا التلفزيون بخادم DavyFlix آخر</string>
+    <string name="profiles_edit_allowancesError">تعذّر على DavyFlix التحقق مما إذا كان بإمكانك السماح بعناوين فردية.</string>
+    <string name="profiles_edit_photoError">اختر صورة أخرى. تعذّر على DavyFlix قراءة هذه الصورة.</string>
+    <string name="profiles_edit_photoUnconfirmed">حُفظت الصورة. تعذّر على DavyFlix تأكيد التغييرات الأخرى. تحقق من الملف الشخصي قبل المحاولة مرة أخرى.</string>
+    <string name="profiles_edit_unconfirmed">تحقق من الملف الشخصي قبل المحاولة مرة أخرى. تعذّر على DavyFlix تأكيد التغيير.</string>
     <string name="profiles_error_passwordReset">يجب إعادة تعيين كلمة المرور. استخدم تطبيق DavyFlix للهاتف أو موقع الويب لتعيين كلمة مرور جديدة، ثم عُد.</string>
     <string name="profiles_rememberOffer_body">يمكن لـ DavyFlix تخطي «من يشاهد؟» وفتح هذا الملف الشخصي عند بدء تشغيله على هذا التلفزيون. يمكنك تغيير ذلك لاحقًا في الإعدادات ← عام ← اختيار الملف الشخصي.</string>
     <string name="remote_battery_message">اسمح لتطبيق DavyFlix بالعمل دون قيود البطارية حتى يظل DavyFlix Control متصلًا بعد مغادرة التطبيق. في «تحسين البطارية»، اختر DavyFlix واضبطه على «غير محسَّن».</string>
@@ -96,6 +104,11 @@
     <string name="setup_body">اكتب العنوان الذي تستخدمه للوصول إلى DavyFlix.</string>
     <string name="setup_error_jellyfinCompat">هذا العنوان مخصّص للتطبيقات المتوافقة مع Jellyfin. استخدم عنوان خادم DavyFlix الرئيسي بدلًا منه.</string>
     <string name="setup_error_unreachable">تعذّر الوصول إلى خادم DavyFlix على هذا العنوان.</string>
+    <string name="setup_recovery_error_forgetFailed">تعذّر على DavyFlix نسيان هذا الخادم. حاول مرة أخرى.</string>
+    <string name="setup_recovery_leadNotRecognized">ربما نُقل الخادم أو أُعيد ضبطه، أو ربما لم يعد هذا العنوان يشير إلى DavyFlix. لم تُحذف معلومات تسجيل الدخول المحفوظة.</string>
+    <string name="setup_recovery_stillAppUpdate">لا يزال هذا الخادم يتطلب إصدارًا أحدث من DavyFlix.</string>
+    <string name="setup_recovery_stillNotRecognized">لا يزال هذا العنوان لا يبدو كخادم DavyFlix.</string>
+    <string name="setup_recovery_titleAppUpdate">تحديث DavyFlix</string>
     <string name="setup_step_open">افتح DavyFlix على هاتفك</string>
     <string name="shell_membership_notConfirmed_addFavorite">تعذّر على DavyFlix تأكيد إضافة هذا العنوان إلى المفضلة مع الخادم، لذا لا يظهر على أنه محفوظ.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">تعذّر على DavyFlix تأكيد إضافة هذا العنوان إلى قائمة المشاهدة مع الخادم، لذا لا يظهر على أنه محفوظ.</string>
@@ -137,7 +150,9 @@
     <string name="tvSignIn_signOut_localFailed">تعذّر على DavyFlix مسح بيانات تسجيل الدخول المحفوظة على هذا الجهاز. حاول تسجيل الخروج مرة أخرى.</string>
     <string name="tvSignIn_signup_body">انضم إلى خادم DavyFlix هذا باستخدام دعوتك.</string>
     <string name="tvSignIn_signup_phoneCard">هل لديك حساب بالفعل؟ افتح DavyFlix على هاتف أو جهاز لوحي متصل بشبكة Wi‑Fi نفسها ويمكنه تسجيل دخول هذا التلفزيون نيابةً عنك.</string>
+    <string name="update_appRequired">حدّث DavyFlix لمواصلة استخدام هذا الخادم.</string>
     <string name="update_body">يعمل هذا الخادم بإصدار أقدم من DavyFlix لم يعد هذا التطبيق يدعمه. حدّث الخادم، ثم حاول مرة أخرى.</string>
+    <string name="update_serverRequired">يجب تحديث هذا الخادم قبل أن يتمكن هذا الإصدار من DavyFlix من استخدامه.</string>
     <string name="watchParty_error_otherServerSignIn">هذه الدعوة لخادم DavyFlix آخر. سجّل الدخول إلى ذلك الخادم للانضمام.</string>
     <string name="watchParty_invite_body">يمكن لأي شخص لديه ملف شخصي على خادم DavyFlix هذا إدخاله من Watch Party.</string>
     <string name="watchParty_invite_shareSubject">انضم إلى Watch Party الخاصة بي على DavyFlix</string>

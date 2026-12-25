@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">DavyFlix Control is niet beschikbaar.</string>
     <string name="cast_remote_error_updateBoth">Werk DavyFlix op beide apparaten bij om DavyFlix Control te gebruiken.</string>
     <string name="cast_standby_active">DavyFlix Control actief</string>
+    <string name="collections_error_unconfirmedChange">DavyFlix kan deze wijziging niet bevestigen. Laad opnieuw om te controleren of ze is opgeslagen voordat je het nog eens probeert.</string>
     <string name="curation_endTranslation">DavyFlix kan de vertaaljob niet vinden. Controleer het item op wijzigingen.</string>
     <string name="curation_locksManagerFooter">Vergrendelde velden blijven behouden wanneer DavyFlix metadata van providers vernieuwt.</string>
     <string name="curation_replaceMessage">“%1$s” vervangen door “%2$s”? DavyFlix werkt de match bij en vernieuwt de metadata.</string>
@@ -35,6 +36,8 @@
     <string name="diagnostics_prompt_privacyNotice">Het rapport bevat de versie en build van de DavyFlix-app, de Android-versie, het apparaatmodel, crashgegevens en diagnostische logs. De pseudonieme referentie is niet gekoppeld aan een account op je zelfgehoste server. Gebruikersnaam, e-mailadres, profiel, serveradres en afspeelsessie-ID’s worden weggelaten. Het wordt nooit automatisch verzonden en kan maximaal 30 dagen worden bewaard.</string>
     <string name="diagnostics_prompt_title">DavyFlix heeft een probleem ondervonden</string>
     <string name="downloads_device_storageHelp">De limiet geldt voor alle DavyFlix-downloads op dit apparaat. Als je hem verlaagt, blijven bestaande bestanden behouden.</string>
+    <string name="downloads_error_monitoringUncertain">DavyFlix kan de wijziging in het volgen niet bevestigen. Controleer deze serie opnieuw zodra je weer online bent.</string>
+    <string name="downloads_settings_otherDataFooter">Opgeslagen voor andere servers, andere profielen of door andere versies van DavyFlix. Deze gegevens verschijnen niet in Downloads voor dit profiel.</string>
     <string name="notifications_channel_description">Privémeldingen van DavyFlix</string>
     <string name="notifications_push_episodeBody">Open DavyFlix om te kijken.</string>
     <string name="notifications_push_genericBody">Open DavyFlix om je meldingen te bekijken.</string>
@@ -48,6 +51,10 @@
     <string name="player_error_serverUpgradeMedia3">Deze DavyFlix-server moet worden bijgewerkt om het Media3-afspeelprotocol te ondersteunen.</string>
     <string name="player_subtitleSync_failureNoAudio">Deze video heeft geen audio die DavyFlix kan lezen.</string>
     <string name="profiles_addChoice_serverDetailTv">Verbind deze tv met een andere DavyFlix-server</string>
+    <string name="profiles_edit_allowancesError">DavyFlix kan niet controleren of je afzonderlijke titels kunt toestaan.</string>
+    <string name="profiles_edit_photoError">Kies een andere foto. DavyFlix kan deze afbeelding niet lezen.</string>
+    <string name="profiles_edit_photoUnconfirmed">De foto is opgeslagen. DavyFlix kan de andere wijzigingen niet bevestigen. Controleer het profiel voordat je het opnieuw probeert.</string>
+    <string name="profiles_edit_unconfirmed">Controleer het profiel voordat je het opnieuw probeert. DavyFlix kan de wijziging niet bevestigen.</string>
     <string name="profiles_error_passwordReset">Je wachtwoord moet opnieuw worden ingesteld. Stel een nieuw wachtwoord in via de mobiele DavyFlix-app of de website en kom dan terug.</string>
     <string name="profiles_rememberOffer_body">DavyFlix kan “Wie kijkt er?” overslaan en dit profiel openen wanneer de app op deze tv start. Je kunt dit later wijzigen in Instellingen &gt; Algemeen &gt; Profielselectie.</string>
     <string name="remote_battery_message">Laat DavyFlix werken zonder batterijbeperkingen, zodat DavyFlix Control verbonden blijft nadat je de app verlaat. Kies bij Batterijoptimalisatie DavyFlix en stel het in op Niet geoptimaliseerd.</string>
@@ -89,6 +96,11 @@
     <string name="setup_body">Typ het adres dat je voor DavyFlix gebruikt.</string>
     <string name="setup_error_jellyfinCompat">Dit adres is voor Jellyfin-compatibele apps. Gebruik in plaats daarvan het hoofdadres van je DavyFlix-server.</string>
     <string name="setup_error_unreachable">Kan geen DavyFlix-server op dat adres bereiken.</string>
+    <string name="setup_recovery_error_forgetFailed">DavyFlix kan deze server niet vergeten. Probeer het opnieuw.</string>
+    <string name="setup_recovery_leadNotRecognized">De server is misschien verplaatst of gereset, of dit adres verwijst niet meer naar DavyFlix. Je opgeslagen inloggegevens zijn niet verwijderd.</string>
+    <string name="setup_recovery_stillAppUpdate">Deze server vereist nog steeds een nieuwere versie van DavyFlix.</string>
+    <string name="setup_recovery_stillNotRecognized">Dit adres lijkt nog steeds niet op een DavyFlix-server.</string>
+    <string name="setup_recovery_titleAppUpdate">DavyFlix bijwerken</string>
     <string name="setup_step_open">Open DavyFlix op je telefoon</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix kan het toevoegen van deze titel aan je favorieten niet bij de server bevestigen, dus wordt het niet als opgeslagen weergegeven.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix kan het toevoegen van deze titel aan je kijklijst niet bij de server bevestigen, dus wordt het niet als opgeslagen weergegeven.</string>
@@ -130,7 +142,9 @@
     <string name="tvSignIn_signOut_localFailed">DavyFlix kan de opgeslagen inloggegevens op dit apparaat niet wissen. Probeer opnieuw uit te loggen.</string>
     <string name="tvSignIn_signup_body">Word lid van deze DavyFlix-server met je uitnodiging.</string>
     <string name="tvSignIn_signup_phoneCard">Heb je al een account? Open DavyFlix op een telefoon of tablet op hetzelfde wifi-netwerk en de app kan deze tv voor je inloggen.</string>
+    <string name="update_appRequired">Werk DavyFlix bij om deze server te blijven gebruiken.</string>
     <string name="update_body">Deze server draait een oudere versie van DavyFlix die deze app niet meer ondersteunt. Werk de server bij en probeer het opnieuw.</string>
+    <string name="update_serverRequired">Deze server moet worden bijgewerkt voordat deze versie van DavyFlix hem kan gebruiken.</string>
     <string name="watchParty_error_otherServerSignIn">Deze uitnodiging is voor een andere DavyFlix-server. Log in bij die server om deel te nemen.</string>
     <string name="watchParty_invite_body">Iedereen met een profiel op deze DavyFlix-server kan de code invoeren via Watch Party.</string>
     <string name="watchParty_invite_shareSubject">Doe mee met mijn DavyFlix Watch Party</string>

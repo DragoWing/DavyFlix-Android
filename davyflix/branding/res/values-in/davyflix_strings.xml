@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">DavyFlix Control tidak tersedia.</string>
     <string name="cast_remote_error_updateBoth">Perbarui DavyFlix di kedua perangkat untuk menggunakan DavyFlix Control.</string>
     <string name="cast_standby_active">DavyFlix Control aktif</string>
+    <string name="collections_error_unconfirmedChange">DavyFlix tidak dapat mengonfirmasi perubahan ini. Muat ulang untuk memeriksa apakah perubahan sudah disimpan sebelum mencoba lagi.</string>
     <string name="curation_endTranslation">DavyFlix tidak dapat menemukan pekerjaan terjemahan. Periksa perubahan pada item.</string>
     <string name="curation_locksManagerFooter">Kolom yang dikunci tetap dipertahankan saat DavyFlix menyegarkan metadata dari penyedia.</string>
     <string name="curation_replaceMessage">Ganti “%1$s” dengan “%2$s”? DavyFlix akan memperbarui kecocokan dan menyegarkan metadata judul ini.</string>
@@ -33,6 +34,8 @@
     <string name="diagnostics_prompt_privacyNotice">Laporan mencakup versi dan build aplikasi DavyFlix, versi Android, model perangkat, detail crash, dan log diagnostik. Kredensial pseudonim laporan ini tidak ditautkan ke akun di server self-hosted Anda. Nama pengguna, email, profil, alamat server, dan ID sesi pemutaran tidak disertakan. Laporan tidak pernah dikirim secara otomatis dan dapat disimpan hingga 30 hari.</string>
     <string name="diagnostics_prompt_title">DavyFlix mengalami masalah</string>
     <string name="downloads_device_storageHelp">Batas ini berlaku untuk semua unduhan DavyFlix di perangkat ini. Menurunkan batas tidak menghapus file yang sudah ada.</string>
+    <string name="downloads_error_monitoringUncertain">DavyFlix tidak dapat mengonfirmasi perubahan pemantauan. Periksa serial ini lagi setelah Anda kembali online.</string>
+    <string name="downloads_settings_otherDataFooter">Disimpan untuk server lain, profil lain, atau oleh versi DavyFlix lain. Data ini tidak muncul di Unduhan untuk profil ini.</string>
     <string name="notifications_channel_description">Peringatan notifikasi pribadi DavyFlix</string>
     <string name="notifications_push_episodeBody">Buka DavyFlix untuk menonton.</string>
     <string name="notifications_push_genericBody">Buka DavyFlix untuk memeriksa notifikasi.</string>
@@ -46,6 +49,10 @@
     <string name="player_error_serverUpgradeMedia3">Server DavyFlix ini harus diperbarui agar mendukung protokol pemutaran Media3.</string>
     <string name="player_subtitleSync_failureNoAudio">Video ini tidak memiliki audio yang dapat dibaca DavyFlix.</string>
     <string name="profiles_addChoice_serverDetailTv">Hubungkan TV ini ke server DavyFlix lain</string>
+    <string name="profiles_edit_allowancesError">DavyFlix tidak dapat memeriksa apakah Anda dapat mengizinkan judul satu per satu.</string>
+    <string name="profiles_edit_photoError">Pilih foto lain. DavyFlix tidak dapat membaca gambar ini.</string>
+    <string name="profiles_edit_photoUnconfirmed">Foto sudah disimpan. DavyFlix tidak dapat mengonfirmasi perubahan lainnya. Periksa profil sebelum mencoba lagi.</string>
+    <string name="profiles_edit_unconfirmed">Periksa profil sebelum mencoba lagi. DavyFlix tidak dapat mengonfirmasi perubahan.</string>
     <string name="profiles_error_passwordReset">Kata sandi Anda perlu direset. Gunakan aplikasi seluler atau situs web DavyFlix untuk mengatur kata sandi baru, lalu kembali.</string>
     <string name="profiles_rememberOffer_body">DavyFlix dapat melewati layar Siapa yang menonton dan membuka profil ini saat dimulai di TV ini. Anda dapat mengubahnya nanti di Pengaturan &gt; Umum &gt; Pemilihan profil.</string>
     <string name="remote_battery_message">Izinkan DavyFlix berjalan tanpa batasan baterai agar DavyFlix Control tetap terhubung setelah Anda keluar dari aplikasi. Di Pengoptimalan baterai, pilih DavyFlix dan setel ke Tidak dioptimalkan.</string>
@@ -86,6 +93,11 @@
     <string name="setup_body">Ketik alamat yang Anda gunakan untuk DavyFlix.</string>
     <string name="setup_error_jellyfinCompat">Alamat ini untuk aplikasi yang kompatibel dengan Jellyfin. Gunakan alamat server DavyFlix utama Anda.</string>
     <string name="setup_error_unreachable">Tidak dapat menjangkau server DavyFlix di alamat itu.</string>
+    <string name="setup_recovery_error_forgetFailed">DavyFlix tidak dapat melupakan server ini. Coba lagi.</string>
+    <string name="setup_recovery_leadNotRecognized">Server mungkin telah dipindahkan atau direset, atau alamat ini mungkin tidak lagi mengarah ke DavyFlix. Informasi masuk Anda yang tersimpan tidak dihapus.</string>
+    <string name="setup_recovery_stillAppUpdate">Server ini masih memerlukan versi DavyFlix yang lebih baru.</string>
+    <string name="setup_recovery_stillNotRecognized">Alamat ini masih tidak tampak seperti server DavyFlix.</string>
+    <string name="setup_recovery_titleAppUpdate">Perbarui DavyFlix</string>
     <string name="setup_step_open">Buka DavyFlix di ponsel Anda</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix tidak dapat mengonfirmasi penambahan judul ini ke favorit Anda dengan server, jadi judul ini tidak ditampilkan sebagai tersimpan.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix tidak dapat mengonfirmasi penambahan judul ini ke daftar tonton Anda dengan server, jadi judul ini tidak ditampilkan sebagai tersimpan.</string>
@@ -127,7 +139,9 @@
     <string name="tvSignIn_signOut_localFailed">DavyFlix tidak dapat menghapus data masuk yang tersimpan di perangkat ini. Silakan coba keluar lagi.</string>
     <string name="tvSignIn_signup_body">Bergabung ke server DavyFlix ini dengan undangan Anda.</string>
     <string name="tvSignIn_signup_phoneCard">Sudah punya akun? Buka DavyFlix di ponsel atau tablet di Wi‑Fi yang sama, dan perangkat itu dapat memasukkan TV ini untuk Anda.</string>
+    <string name="update_appRequired">Perbarui DavyFlix untuk terus menggunakan server ini.</string>
     <string name="update_body">Server ini menjalankan rilis DavyFlix lama yang tidak lagi didukung aplikasi ini. Perbarui server, lalu coba lagi.</string>
+    <string name="update_serverRequired">Server ini perlu diperbarui sebelum versi DavyFlix ini dapat menggunakannya.</string>
     <string name="watchParty_error_otherServerSignIn">Undangan ini untuk server DavyFlix lain. Masuk ke server itu untuk bergabung.</string>
     <string name="watchParty_invite_body">Siapa pun yang memiliki profil di server DavyFlix ini dapat memasukkannya dari Watch Party.</string>
     <string name="watchParty_invite_shareSubject">Gabung ke Watch Party DavyFlix saya</string>

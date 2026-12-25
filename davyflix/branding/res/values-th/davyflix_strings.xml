@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">DavyFlix Control ไม่พร้อมใช้งาน</string>
     <string name="cast_remote_error_updateBoth">อัปเดต DavyFlix บนอุปกรณ์ทั้งสองเครื่องเพื่อใช้ DavyFlix Control</string>
     <string name="cast_standby_active">DavyFlix Control ทำงานอยู่</string>
+    <string name="collections_error_unconfirmedChange">DavyFlix ยืนยันการเปลี่ยนแปลงนี้ไม่ได้ โหลดซ้ำเพื่อตรวจสอบว่าบันทึกแล้วหรือไม่ก่อนลองอีกครั้ง</string>
     <string name="curation_endTranslation">DavyFlix ไม่พบงานแปล โปรดตรวจสอบการเปลี่ยนแปลงในรายการ</string>
     <string name="curation_locksManagerFooter">ช่องที่ล็อกไว้จะคงเดิมเมื่อ DavyFlix รีเฟรชข้อมูลเมตาจากผู้ให้บริการ</string>
     <string name="curation_replaceMessage">แทนที่ “%1$s” ด้วย “%2$s” ใช่ไหม DavyFlix จะอัปเดตผลที่ตรงกันและรีเฟรชข้อมูลเมตา</string>
@@ -33,6 +34,8 @@
     <string name="diagnostics_prompt_privacyNotice">รายงานประกอบด้วยเวอร์ชันและบิลด์ของแอป DavyFlix เวอร์ชัน Android รุ่นอุปกรณ์ รายละเอียดข้อขัดข้อง และล็อกการวินิจฉัย ข้อมูลรับรองแบบนามแฝงของรายงานไม่ได้เชื่อมโยงกับบัญชีในเซิร์ฟเวอร์ที่คุณโฮสต์เอง ระบบจะละเว้นชื่อผู้ใช้ อีเมล โปรไฟล์ ที่อยู่เซิร์ฟเวอร์ และ ID เซสชันการเล่น ระบบไม่ส่งรายงานโดยอัตโนมัติ และอาจเก็บรายงานไว้นานสุด 30 วัน</string>
     <string name="diagnostics_prompt_title">DavyFlix พบปัญหา</string>
     <string name="downloads_device_storageHelp">ขีดจำกัดนี้ใช้กับการดาวน์โหลดทั้งหมดของ DavyFlix ในอุปกรณ์นี้ การลดขีดจำกัดจะไม่ลบไฟล์ที่มีอยู่</string>
+    <string name="downloads_error_monitoringUncertain">DavyFlix ยืนยันการเปลี่ยนแปลงการติดตามไม่ได้ โปรดตรวจสอบซีรีส์นี้อีกครั้งเมื่อกลับมาออนไลน์</string>
+    <string name="downloads_settings_otherDataFooter">บันทึกไว้สำหรับเซิร์ฟเวอร์อื่น โปรไฟล์อื่น หรือโดย DavyFlix เวอร์ชันอื่น ข้อมูลนี้จะไม่แสดงในการดาวน์โหลดของโปรไฟล์นี้</string>
     <string name="notifications_channel_description">การแจ้งเตือนส่วนตัวของ DavyFlix</string>
     <string name="notifications_push_episodeBody">เปิด DavyFlix เพื่อดู</string>
     <string name="notifications_push_genericBody">เปิด DavyFlix เพื่อดูการแจ้งเตือน</string>
@@ -46,6 +49,10 @@
     <string name="player_error_serverUpgradeMedia3">ต้องอัปเดตเซิร์ฟเวอร์ DavyFlix นี้เพื่อให้รองรับโปรโตคอลการเล่น Media3</string>
     <string name="player_subtitleSync_failureNoAudio">วิดีโอนี้ไม่มีเสียงที่ DavyFlix อ่านได้</string>
     <string name="profiles_addChoice_serverDetailTv">เชื่อมต่อทีวีเครื่องนี้กับเซิร์ฟเวอร์ DavyFlix อื่น</string>
+    <string name="profiles_edit_allowancesError">DavyFlix ตรวจสอบไม่ได้ว่าคุณอนุญาตเรื่องเป็นรายเรื่องได้หรือไม่</string>
+    <string name="profiles_edit_photoError">เลือกรูปภาพอื่น DavyFlix อ่านรูปภาพนี้ไม่ได้</string>
+    <string name="profiles_edit_photoUnconfirmed">บันทึกรูปภาพแล้ว DavyFlix ยืนยันการเปลี่ยนแปลงอื่นไม่ได้ ตรวจสอบโปรไฟล์ก่อนลองอีกครั้ง</string>
+    <string name="profiles_edit_unconfirmed">ตรวจสอบโปรไฟล์ก่อนลองอีกครั้ง DavyFlix ยืนยันการเปลี่ยนแปลงไม่ได้</string>
     <string name="profiles_error_passwordReset">ต้องรีเซ็ตรหัสผ่าน ใช้แอป DavyFlix บนมือถือหรือเว็บไซต์เพื่อตั้งรหัสผ่านใหม่ แล้วกลับมาที่นี่</string>
     <string name="profiles_rememberOffer_body">DavyFlix ข้ามหน้าจอ “ใครกำลังดู” และเปิดโปรไฟล์นี้เมื่อเริ่มต้นบนทีวีเครื่องนี้ได้ คุณเปลี่ยนได้ภายหลังในการตั้งค่า &gt; ทั่วไป &gt; การเลือกโปรไฟล์</string>
     <string name="remote_battery_message">อนุญาตให้ DavyFlix ทำงานโดยไม่จำกัดการใช้แบตเตอรี่ เพื่อให้ DavyFlix Control ยังเชื่อมต่ออยู่หลังจากที่คุณออกจากแอป ใน “การเพิ่มประสิทธิภาพแบตเตอรี่” ให้เลือก DavyFlix แล้วตั้งค่าเป็น “ไม่ได้เพิ่มประสิทธิภาพ”</string>
@@ -86,6 +93,11 @@
     <string name="setup_body">พิมพ์ที่อยู่ที่คุณใช้สำหรับ DavyFlix</string>
     <string name="setup_error_jellyfinCompat">ที่อยู่นี้ใช้สำหรับแอปที่ใช้งานร่วมกับ Jellyfin ได้ โปรดใช้ที่อยู่หลักของเซิร์ฟเวอร์ DavyFlix แทน</string>
     <string name="setup_error_unreachable">เข้าถึงเซิร์ฟเวอร์ DavyFlix ที่ที่อยู่นั้นไม่ได้</string>
+    <string name="setup_recovery_error_forgetFailed">DavyFlix ลืมเซิร์ฟเวอร์นี้ไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="setup_recovery_leadNotRecognized">เซิร์ฟเวอร์อาจย้ายหรือรีเซ็ตไปแล้ว หรือที่อยู่นี้อาจไม่ได้ชี้ไปยัง DavyFlix อีกต่อไป ข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้ยังไม่ได้ลบ</string>
+    <string name="setup_recovery_stillAppUpdate">เซิร์ฟเวอร์นี้ยังต้องใช้ DavyFlix เวอร์ชันที่ใหม่กว่า</string>
+    <string name="setup_recovery_stillNotRecognized">ที่อยู่นี้ยังดูไม่เหมือนเซิร์ฟเวอร์ DavyFlix</string>
+    <string name="setup_recovery_titleAppUpdate">อัปเดต DavyFlix</string>
     <string name="setup_step_open">เปิด DavyFlix บนโทรศัพท์</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix ยืนยันกับเซิร์ฟเวอร์ไม่ได้ว่าเพิ่มเรื่องนี้ในรายการโปรดแล้ว จึงไม่แสดงว่าบันทึกแล้ว</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix ยืนยันกับเซิร์ฟเวอร์ไม่ได้ว่าเพิ่มเรื่องนี้ในรายการที่อยากดูแล้ว จึงไม่แสดงว่าบันทึกแล้ว</string>
@@ -127,7 +139,9 @@
     <string name="tvSignIn_signOut_localFailed">DavyFlix ล้างข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้ในอุปกรณ์นี้ไม่ได้ โปรดลองออกจากระบบอีกครั้ง</string>
     <string name="tvSignIn_signup_body">เข้าร่วมเซิร์ฟเวอร์ DavyFlix นี้ด้วยคำเชิญ</string>
     <string name="tvSignIn_signup_phoneCard">มีบัญชีอยู่แล้วใช่ไหม เปิด DavyFlix ในโทรศัพท์หรือแท็บเล็ตบน Wi‑Fi เดียวกัน แล้วแอปจะลงชื่อเข้าใช้ทีวีเครื่องนี้ให้คุณ</string>
+    <string name="update_appRequired">อัปเดต DavyFlix เพื่อใช้เซิร์ฟเวอร์นี้ต่อ</string>
     <string name="update_body">เซิร์ฟเวอร์นี้ใช้ DavyFlix รุ่นเก่าที่แอปนี้ไม่รองรับแล้ว โปรดอัปเดตเซิร์ฟเวอร์ แล้วลองอีกครั้ง</string>
+    <string name="update_serverRequired">ต้องอัปเดตเซิร์ฟเวอร์นี้ก่อน DavyFlix เวอร์ชันนี้จึงจะใช้งานได้</string>
     <string name="watchParty_error_otherServerSignIn">คำเชิญนี้เป็นของเซิร์ฟเวอร์ DavyFlix อื่น โปรดลงชื่อเข้าใช้เซิร์ฟเวอร์นั้นเพื่อเข้าร่วม</string>
     <string name="watchParty_invite_body">ทุกคนที่มีโปรไฟล์ในเซิร์ฟเวอร์ DavyFlix นี้ป้อนรหัสนี้ได้จาก Watch Party</string>
     <string name="watchParty_invite_shareSubject">เข้าร่วม Watch Party ของฉันบน DavyFlix</string>

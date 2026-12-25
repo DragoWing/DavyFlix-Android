@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">Το DavyFlix Control δεν είναι διαθέσιμο.</string>
     <string name="cast_remote_error_updateBoth">Ενημερώστε το DavyFlix και στις δύο συσκευές για να χρησιμοποιήσετε το DavyFlix Control.</string>
     <string name="cast_standby_active">Το DavyFlix Control είναι ενεργό</string>
+    <string name="collections_error_unconfirmedChange">Το DavyFlix δεν μπόρεσε να επιβεβαιώσει αυτή την αλλαγή. Επιλέξτε «Ανανέωση» για να ελέγξετε αν αποθηκεύτηκε πριν δοκιμάσετε ξανά.</string>
     <string name="curation_endTranslation">Το DavyFlix δεν βρήκε τη διεργασία μετάφρασης. Ελέγξτε αν υπάρχουν αλλαγές στο στοιχείο.</string>
     <string name="curation_locksManagerFooter">Τα κλειδωμένα πεδία διατηρούνται όταν το DavyFlix ανανεώνει τα μεταδεδομένα από τους παρόχους.</string>
     <string name="curation_replaceMessage">Αντικατάσταση του στοιχείου «%1$s» με το στοιχείο «%2$s»; Το DavyFlix θα ενημερώσει την αντιστοίχιση και θα ανανεώσει τα μεταδεδομένα του.</string>
@@ -35,6 +36,8 @@
     <string name="diagnostics_prompt_privacyNotice">Η αναφορά περιλαμβάνει την έκδοση και το build της εφαρμογής DavyFlix, την έκδοση Android, το μοντέλο της συσκευής, λεπτομέρειες της κατάρρευσης και αρχεία καταγραφής διαγνωστικών. Το ψευδώνυμο διαπιστευτήριό της δεν συνδέεται με λογαριασμό στον αυτοφιλοξενούμενο διακομιστή σας. Το όνομα χρήστη, το email, το προφίλ, η διεύθυνση του διακομιστή και τα αναγνωριστικά συνεδριών αναπαραγωγής παραλείπονται. Δεν αποστέλλεται ποτέ αυτόματα και ενδέχεται να διατηρηθεί έως 30 ημέρες.</string>
     <string name="diagnostics_prompt_title">Το DavyFlix αντιμετώπισε πρόβλημα</string>
     <string name="downloads_device_storageHelp">Το όριο ισχύει για όλες τις λήψεις του DavyFlix σε αυτή τη συσκευή. Αν το μειώσετε, τα υπάρχοντα αρχεία διατηρούνται.</string>
+    <string name="downloads_error_monitoringUncertain">Το DavyFlix δεν μπόρεσε να επιβεβαιώσει την αλλαγή παρακολούθησης. Ελέγξτε ξανά αυτή τη σειρά μόλις συνδεθείτε ξανά στο διαδίκτυο.</string>
+    <string name="downloads_settings_otherDataFooter">Αποθηκεύτηκαν για άλλους διακομιστές, για άλλα προφίλ ή από άλλες εκδόσεις του DavyFlix. Δεν εμφανίζονται στις Λήψεις για αυτό το προφίλ.</string>
     <string name="notifications_channel_description">Ιδιωτικές ειδοποιήσεις του DavyFlix</string>
     <string name="notifications_push_episodeBody">Ανοίξτε το DavyFlix για να το παρακολουθήσετε.</string>
     <string name="notifications_push_genericBody">Ανοίξτε το DavyFlix για να δείτε τις ειδοποιήσεις.</string>
@@ -43,11 +46,16 @@
     <string name="pairing_error_noServers">Δεν υπάρχουν διαθέσιμοι αποθηκευμένοι διακομιστές DavyFlix για αποστολή.</string>
     <string name="pairing_failure_updateRequired">Ο διακομιστής %1$s ή η εφαρμογή DavyFlix στην τηλεόραση %2$s χρειάζεται πρώτα ενημέρωση.</string>
     <string name="picker_addServerDetail">Σύνδεση αυτής της συσκευής σε άλλον διακομιστή DavyFlix</string>
+    <string name="player_error_connectionLost">Η σύνδεση χάθηκε\nΤο DavyFlix δεν μπόρεσε να επανασυνδεθεί στον διακομιστή. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά για να συνεχίσετε από εκεί που σταματήσατε.</string>
     <string name="player_error_recoveryUnsupported">Αυτός ο διακομιστής DavyFlix πρέπει να ενημερωθεί για να υποστηρίζει την ανάκτηση της αναπαραγωγής.</string>
     <string name="player_error_seekUnsupported">Αυτός ο διακομιστής DavyFlix δεν υποστηρίζει αξιόπιστη μετάβαση.</string>
     <string name="player_error_serverUpgradeMedia3">Αυτός ο διακομιστής DavyFlix πρέπει να ενημερωθεί για να υποστηρίζει το πρωτόκολλο αναπαραγωγής Media3.</string>
     <string name="player_subtitleSync_failureNoAudio">Αυτό το βίντεο δεν έχει ήχο που μπορεί να διαβάσει το DavyFlix.</string>
     <string name="profiles_addChoice_serverDetailTv">Σύνδεση αυτής της τηλεόρασης σε άλλον διακομιστή DavyFlix</string>
+    <string name="profiles_edit_allowancesError">Το DavyFlix δεν μπόρεσε να ελέγξει αν μπορείτε να επιτρέψετε μεμονωμένους τίτλους.</string>
+    <string name="profiles_edit_photoError">Επιλέξτε άλλη φωτογραφία. Το DavyFlix δεν μπόρεσε να διαβάσει αυτή την εικόνα.</string>
+    <string name="profiles_edit_photoUnconfirmed">Η φωτογραφία αποθηκεύτηκε. Το DavyFlix δεν μπόρεσε να επιβεβαιώσει τις υπόλοιπες αλλαγές. Ελέγξτε το προφίλ πριν δοκιμάσετε ξανά.</string>
+    <string name="profiles_edit_unconfirmed">Ελέγξτε το προφίλ πριν δοκιμάσετε ξανά. Το DavyFlix δεν μπόρεσε να επιβεβαιώσει την αλλαγή.</string>
     <string name="profiles_error_passwordReset">Πρέπει να γίνει επαναφορά του κωδικού πρόσβασής σας. Χρησιμοποιήστε την εφαρμογή DavyFlix για κινητά ή τον ιστότοπο για να ορίσετε νέο και, στη συνέχεια, επιστρέψτε.</string>
     <string name="profiles_rememberOffer_body">Το DavyFlix μπορεί να παραλείπει την οθόνη «Ποιος βλέπει;» και να ανοίγει αυτό το προφίλ κατά την εκκίνηση σε αυτή την τηλεόραση. Μπορείτε να το αλλάξετε αργότερα στις Ρυθμίσεις &gt; Γενικά &gt; Επιλογή προφίλ.</string>
     <string name="remote_battery_message">Επιτρέψτε στο DavyFlix να εκτελείται χωρίς περιορισμούς μπαταρίας, ώστε το DavyFlix Control να παραμένει συνδεδεμένο αφού βγείτε από την εφαρμογή. Στην ενότητα «Βελτιστοποίηση μπαταρίας», επιλέξτε το DavyFlix και ορίστε το σε «Χωρίς βελτιστοποίηση».</string>
@@ -88,6 +96,11 @@
     <string name="setup_body">Πληκτρολογήστε τη διεύθυνση που χρησιμοποιείτε για το DavyFlix.</string>
     <string name="setup_error_jellyfinCompat">Αυτή η διεύθυνση είναι για εφαρμογές συμβατές με το Jellyfin. Χρησιμοποιήστε αντί για αυτήν την κύρια διεύθυνση του διακομιστή DavyFlix.</string>
     <string name="setup_error_unreachable">Δεν ήταν δυνατή η πρόσβαση σε διακομιστή DavyFlix σε αυτή τη διεύθυνση.</string>
+    <string name="setup_recovery_error_forgetFailed">Το DavyFlix δεν μπόρεσε να αφαιρέσει αυτόν τον διακομιστή. Δοκιμάστε ξανά.</string>
+    <string name="setup_recovery_leadNotRecognized">Ο διακομιστής μπορεί να έχει μετακινηθεί ή να έχει γίνει επαναφορά του, ή αυτή η διεύθυνση μπορεί να μην οδηγεί πλέον στο DavyFlix. Τα αποθηκευμένα στοιχεία σύνδεσης δεν έχουν αφαιρεθεί.</string>
+    <string name="setup_recovery_stillAppUpdate">Αυτός ο διακομιστής εξακολουθεί να απαιτεί νεότερη έκδοση του DavyFlix.</string>
+    <string name="setup_recovery_stillNotRecognized">Αυτή η διεύθυνση εξακολουθεί να μη μοιάζει με διακομιστή DavyFlix.</string>
+    <string name="setup_recovery_titleAppUpdate">Ενημέρωση του DavyFlix</string>
     <string name="setup_step_open">Ανοίξτε το DavyFlix στο τηλέφωνό σας</string>
     <string name="shell_membership_notConfirmed_addFavorite">Το DavyFlix δεν μπόρεσε να επιβεβαιώσει με τον διακομιστή την προσθήκη αυτού του τίτλου στα Αγαπημένα σας, οπότε η αλλαγή δεν εμφανίζεται ως αποθηκευμένη.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">Το DavyFlix δεν μπόρεσε να επιβεβαιώσει με τον διακομιστή την προσθήκη αυτού του τίτλου στη λίστα παρακολούθησης, οπότε η αλλαγή δεν εμφανίζεται ως αποθηκευμένη.</string>
@@ -129,7 +142,9 @@
     <string name="tvSignIn_signOut_localFailed">Το DavyFlix δεν μπόρεσε να εκκαθαρίσει την αποθηκευμένη σύνδεση σε αυτή τη συσκευή. Δοκιμάστε να αποσυνδεθείτε ξανά.</string>
     <string name="tvSignIn_signup_body">Γίνετε μέλος αυτού του διακομιστή DavyFlix με την πρόσκλησή σας.</string>
     <string name="tvSignIn_signup_phoneCard">Έχετε ήδη λογαριασμό; Ανοίξτε το DavyFlix σε ένα τηλέφωνο ή tablet στο ίδιο Wi‑Fi και μπορεί να συνδέσει αυτή την τηλεόραση για εσάς.</string>
+    <string name="update_appRequired">Ενημερώστε το DavyFlix για να συνεχίσετε να χρησιμοποιείτε αυτόν τον διακομιστή.</string>
     <string name="update_body">Αυτός ο διακομιστής εκτελεί μια παλαιότερη έκδοση του DavyFlix που δεν υποστηρίζεται πλέον από αυτή την εφαρμογή. Ενημερώστε τον διακομιστή και, στη συνέχεια, δοκιμάστε ξανά.</string>
+    <string name="update_serverRequired">Αυτός ο διακομιστής πρέπει να ενημερωθεί για να μπορεί να τον χρησιμοποιήσει αυτή η έκδοση του DavyFlix.</string>
     <string name="watchParty_error_otherServerSignIn">Αυτή η πρόσκληση αφορά άλλον διακομιστή DavyFlix. Συνδεθείτε σε αυτόν τον διακομιστή για να συμμετάσχετε.</string>
     <string name="watchParty_invite_body">Όποιος έχει προφίλ σε αυτόν τον διακομιστή DavyFlix μπορεί να εισαγάγει τον κωδικό στο Watch Party.</string>
     <string name="watchParty_invite_shareSubject">Ελάτε στο Watch Party μου στο DavyFlix</string>

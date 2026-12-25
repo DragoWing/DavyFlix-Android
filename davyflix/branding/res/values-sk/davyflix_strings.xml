@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">Funkcia DavyFlix Control nie je dostupná.</string>
     <string name="cast_remote_error_updateBoth">Aktualizujte aplikáciu DavyFlix na oboch zariadeniach, aby ste mohli používať funkciu DavyFlix Control.</string>
     <string name="cast_standby_active">Funkcia DavyFlix Control je aktívna</string>
+    <string name="collections_error_unconfirmedChange">DavyFlix nedokázalo potvrdiť túto zmenu. Pred ďalším pokusom vyberte Znova načítať a skontrolujte, či sa uložila.</string>
     <string name="curation_endTranslation">DavyFlix nenašlo úlohu prekladu. Skontrolujte zmeny v položke.</string>
     <string name="curation_locksManagerFooter">Uzamknuté polia sa zachovajú, keď DavyFlix obnovuje metadáta od poskytovateľov.</string>
     <string name="curation_replaceMessage">Nahradiť „%1$s“ položkou „%2$s“? DavyFlix aktualizuje zhodu a obnoví metadáta položky.</string>
@@ -39,6 +40,8 @@
     <string name="diagnostics_prompt_privacyNotice">Hlásenie obsahuje verziu a zostavu aplikácie DavyFlix, verziu systému Android, model zariadenia, podrobnosti o zlyhaní a diagnostické denníky. Jeho pseudonymné poverenie nie je prepojené s účtom na vašom vlastnom serveri. Používateľské meno, e-mail, profil, adresa servera a ID relácií prehrávania sa vynechávajú. Hlásenie sa nikdy neodosiela automaticky a môže sa uchovávať najviac 30 dní.</string>
     <string name="diagnostics_prompt_title">V aplikácii DavyFlix sa vyskytol problém</string>
     <string name="downloads_device_storageHelp">Limit platí pre všetky stiahnuté súbory aplikácie DavyFlix na tomto zariadení. Pri jeho znížení sa existujúce súbory ponechajú.</string>
+    <string name="downloads_error_monitoringUncertain">DavyFlix nemohlo potvrdiť zmenu sledovania. Keď budete znova online, skontrolujte tento seriál.</string>
+    <string name="downloads_settings_otherDataFooter">Uložené pre iné servery, iné profily alebo inými verziami aplikácie DavyFlix. Nezobrazujú sa v sekcii Stiahnuté pre tento profil.</string>
     <string name="notifications_channel_description">Súkromné upozornenia aplikácie DavyFlix</string>
     <string name="notifications_push_episodeBody">Pozerajte v aplikácii DavyFlix.</string>
     <string name="notifications_push_genericBody">Otvorte aplikáciu DavyFlix a skontrolujte upozornenia.</string>
@@ -47,11 +50,16 @@
     <string name="pairing_error_noServers">Nie sú k dispozícii žiadne uložené servery DavyFlix na odoslanie.</string>
     <string name="pairing_failure_updateRequired">Server %1$s alebo aplikáciu DavyFlix v televízore %2$s treba najprv aktualizovať.</string>
     <string name="picker_addServerDetail">Pripojte toto zariadenie k inému serveru DavyFlix</string>
+    <string name="player_error_connectionLost">Spojenie sa prerušilo\nAplikácii DavyFlix sa nepodarilo znova pripojiť k serveru. Skontrolujte pripojenie a skúste to znova, aby ste mohli pokračovať tam, kde ste prestali.</string>
     <string name="player_error_recoveryUnsupported">Tento server DavyFlix je potrebné aktualizovať, aby podporoval obnovenie prehrávania.</string>
     <string name="player_error_seekUnsupported">Tento server DavyFlix nepodporuje spoľahlivé pretáčanie.</string>
     <string name="player_error_serverUpgradeMedia3">Tento server DavyFlix je potrebné aktualizovať, aby podporoval protokol prehrávania Media3.</string>
     <string name="player_subtitleSync_failureNoAudio">Toto video nemá zvuk, ktorý dokáže DavyFlix prečítať.</string>
     <string name="profiles_addChoice_serverDetailTv">Pripojte tento televízor k inému serveru DavyFlix</string>
+    <string name="profiles_edit_allowancesError">DavyFlix nemohlo overiť, či môžete povoliť jednotlivé tituly.</string>
+    <string name="profiles_edit_photoError">Vyberte inú fotku. DavyFlix nemohlo prečítať tento obrázok.</string>
+    <string name="profiles_edit_photoUnconfirmed">Fotka sa uložila. DavyFlix nemohlo potvrdiť ostatné zmeny. Pred ďalším pokusom skontrolujte profil.</string>
+    <string name="profiles_edit_unconfirmed">Pred ďalším pokusom skontrolujte profil. DavyFlix nemohlo potvrdiť zmenu.</string>
     <string name="profiles_error_passwordReset">Vaše heslo je potrebné obnoviť. Nastavte si nové v mobilnej aplikácii DavyFlix alebo na webe DavyFlix a potom sa vráťte.</string>
     <string name="profiles_rememberOffer_body">DavyFlix môže preskočiť obrazovku Kto sa pozerá a pri spustení na tomto televízore otvoriť tento profil. Neskôr to môžete zmeniť v časti Nastavenia &gt; Všeobecné &gt; Výber profilu.</string>
     <string name="remote_battery_message">Povoľte aplikácii DavyFlix bežať bez obmedzení batérie, aby funkcia DavyFlix Control zostala pripojená aj po opustení aplikácie. V časti Optimalizácia batérie vyberte DavyFlix a nastavte možnosť Neoptimalizované.</string>
@@ -92,6 +100,11 @@
     <string name="setup_body">Zadajte adresu, ktorú používate pre DavyFlix.</string>
     <string name="setup_error_jellyfinCompat">Táto adresa je určená pre aplikácie kompatibilné so serverom Jellyfin. Namiesto nej použite hlavnú adresu servera DavyFlix.</string>
     <string name="setup_error_unreachable">Na tejto adrese sa nepodarilo spojiť so serverom DavyFlix.</string>
+    <string name="setup_recovery_error_forgetFailed">Aplikácii DavyFlix sa nepodarilo zabudnúť tento server. Skúste to znova.</string>
+    <string name="setup_recovery_leadNotRecognized">Server mohol byť presunutý alebo resetovaný, prípadne táto adresa už nemusí smerovať na DavyFlix. Vaše uložené prihlasovacie údaje neboli odstránené.</string>
+    <string name="setup_recovery_stillAppUpdate">Tento server stále vyžaduje novšiu verziu aplikácie DavyFlix.</string>
+    <string name="setup_recovery_stillNotRecognized">Táto adresa stále nevyzerá ako server DavyFlix.</string>
+    <string name="setup_recovery_titleAppUpdate">Aktualizujte aplikáciu DavyFlix</string>
     <string name="setup_step_open">Otvorte DavyFlix v telefóne</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix nedokázalo so serverom potvrdiť pridanie tohto titulu do obľúbených, preto sa zmena nezobrazuje ako uložená.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix nedokázalo so serverom potvrdiť pridanie tohto titulu do zoznamu na pozretie, preto sa zmena nezobrazuje ako uložená.</string>
@@ -133,7 +146,9 @@
     <string name="tvSignIn_signOut_localFailed">DavyFlix nedokázalo vymazať uložené prihlásenie v tomto zariadení. Skúste sa odhlásiť znova.</string>
     <string name="tvSignIn_signup_body">Pripojte sa k tomuto serveru DavyFlix pomocou pozvánky.</string>
     <string name="tvSignIn_signup_phoneCard">Už máte účet? Otvorte aplikáciu DavyFlix v telefóne alebo tablete v rovnakej sieti Wi‑Fi a prihlási tento televízor za vás.</string>
+    <string name="update_appRequired">Ak chcete tento server naďalej používať, aktualizujte aplikáciu DavyFlix.</string>
     <string name="update_body">Tento server používa staršie vydanie DavyFlix, ktoré táto aplikácia už nepodporuje. Aktualizujte server a skúste to znova.</string>
+    <string name="update_serverRequired">Tento server je potrebné aktualizovať, aby ho mohla používať táto verzia aplikácie DavyFlix.</string>
     <string name="watchParty_error_otherServerSignIn">Táto pozvánka je pre iný server DavyFlix. Ak sa chcete pripojiť, prihláste sa na daný server.</string>
     <string name="watchParty_invite_body">Ktokoľvek s profilom na tomto serveri DavyFlix ho môže zadať v sekcii Watch Party.</string>
     <string name="watchParty_invite_shareSubject">Pripojte sa k mojej Watch Party v aplikácii DavyFlix</string>

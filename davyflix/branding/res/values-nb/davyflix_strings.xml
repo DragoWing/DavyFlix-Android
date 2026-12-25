@@ -14,6 +14,7 @@
     <string name="cast_remote_error_unavailable">DavyFlix Control er ikke tilgjengelig.</string>
     <string name="cast_remote_error_updateBoth">Oppdater DavyFlix på begge enhetene for å bruke DavyFlix Control.</string>
     <string name="cast_standby_active">DavyFlix Control er aktiv</string>
+    <string name="collections_error_unconfirmedChange">DavyFlix kunne ikke bekrefte denne endringen. Last inn på nytt for å sjekke om den ble lagret, før du prøver igjen.</string>
     <string name="curation_endTranslation">DavyFlix fant ikke oversettelsesjobben. Se etter endringer i elementet.</string>
     <string name="curation_locksManagerFooter">Låste felt beholdes når DavyFlix oppdaterer metadata fra leverandører.</string>
     <string name="curation_replaceMessage">Erstatte «%1$s» med «%2$s»? DavyFlix oppdaterer treffet og henter metadataene på nytt.</string>
@@ -34,6 +35,8 @@
     <string name="diagnostics_prompt_privacyNotice">Rapporten inneholder versjon og bygg av DavyFlix-appen, Android-versjon, enhetsmodell, krasjdetaljer og diagnostikklogger. Den pseudonyme legitimasjonen er ikke knyttet til en konto på din selvhostede server. Brukernavn, e-post, profil, serveradresse og ID-er for avspillingsøkter utelates. Den sendes aldri automatisk og kan lagres i opptil 30 dager.</string>
     <string name="diagnostics_prompt_title">DavyFlix støtte på et problem</string>
     <string name="downloads_device_storageHelp">Grensen gjelder alle DavyFlix-nedlastinger på denne enheten. Hvis du senker den, beholdes eksisterende filer.</string>
+    <string name="downloads_error_monitoringUncertain">DavyFlix kunne ikke bekrefte endringen i overvåkingen. Sjekk denne serien igjen når du er på nett igjen.</string>
+    <string name="downloads_settings_otherDataFooter">Lagret for andre servere, andre profiler eller av andre versjoner av DavyFlix. Dataene vises ikke i Nedlastinger for denne profilen.</string>
     <string name="notifications_channel_description">Private varsler fra DavyFlix</string>
     <string name="notifications_push_episodeBody">Åpne DavyFlix for å se.</string>
     <string name="notifications_push_genericBody">Åpne DavyFlix for å se varslene.</string>
@@ -47,6 +50,10 @@
     <string name="player_error_serverUpgradeMedia3">Denne DavyFlix-serveren må oppdateres for å støtte avspillingsprotokollen Media3.</string>
     <string name="player_subtitleSync_failureNoAudio">Denne videoen har ingen lyd som DavyFlix kan lese.</string>
     <string name="profiles_addChoice_serverDetailTv">Koble denne TV-en til en annen DavyFlix-server</string>
+    <string name="profiles_edit_allowancesError">DavyFlix kunne ikke sjekke om du kan tillate enkelttitler.</string>
+    <string name="profiles_edit_photoError">Velg et annet bilde. DavyFlix kunne ikke lese dette bildet.</string>
+    <string name="profiles_edit_photoUnconfirmed">Bildet ble lagret. DavyFlix kunne ikke bekrefte de andre endringene. Kontroller profilen før du prøver igjen.</string>
+    <string name="profiles_edit_unconfirmed">Kontroller profilen før du prøver igjen. DavyFlix kunne ikke bekrefte endringen.</string>
     <string name="profiles_error_passwordReset">Passordet ditt må tilbakestilles. Bruk DavyFlix-mobilappen eller nettstedet til å angi et nytt, og kom tilbake.</string>
     <string name="profiles_rememberOffer_body">DavyFlix kan hoppe over «Hvem ser på?» og åpne denne profilen når appen starter på denne TV-en. Du kan endre dette senere under Innstillinger &gt; Generelt &gt; Profilvalg.</string>
     <string name="remote_battery_message">La DavyFlix kjøre uten batteribegrensninger, slik at DavyFlix Control kan holde forbindelsen etter at du forlater appen. Under Batterioptimalisering velger du DavyFlix og setter den til Ikke optimalisert.</string>
@@ -82,6 +89,11 @@
     <string name="setup_body">Skriv inn adressen du bruker for DavyFlix.</string>
     <string name="setup_error_jellyfinCompat">Denne adressen er for Jellyfin-kompatible apper. Bruk hovedadressen til DavyFlix-serveren din i stedet.</string>
     <string name="setup_error_unreachable">Fant ingen DavyFlix-server på den adressen.</string>
+    <string name="setup_recovery_error_forgetFailed">DavyFlix kunne ikke glemme denne serveren. Prøv igjen.</string>
+    <string name="setup_recovery_leadNotRecognized">Serveren kan ha blitt flyttet eller tilbakestilt, eller så peker denne adressen ikke lenger til DavyFlix. Den lagrede påloggingsinformasjonen din er ikke fjernet.</string>
+    <string name="setup_recovery_stillAppUpdate">Denne serveren krever fortsatt en nyere versjon av DavyFlix.</string>
+    <string name="setup_recovery_stillNotRecognized">Denne adressen ser fortsatt ikke ut som en DavyFlix-server.</string>
+    <string name="setup_recovery_titleAppUpdate">Oppdater DavyFlix</string>
     <string name="setup_step_open">Åpne DavyFlix på telefonen</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix kunne ikke bekrefte med serveren at denne tittelen ble lagt til i favorittene dine, så den vises ikke som lagret.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix kunne ikke bekrefte med serveren at denne tittelen ble lagt til i huskelisten din, så den vises ikke som lagret.</string>
@@ -123,7 +135,9 @@
     <string name="tvSignIn_signOut_localFailed">DavyFlix kunne ikke fjerne den lagrede påloggingen på denne enheten. Prøv å logge ut igjen.</string>
     <string name="tvSignIn_signup_body">Bli med på denne DavyFlix-serveren med invitasjonen din.</string>
     <string name="tvSignIn_signup_phoneCard">Har du allerede en konto? Åpne DavyFlix på en telefon eller et nettbrett på samme Wi‑Fi, så kan appen logge på denne TV-en for deg.</string>
+    <string name="update_appRequired">Oppdater DavyFlix for å fortsette å bruke denne serveren.</string>
     <string name="update_body">Denne serveren kjører en eldre DavyFlix-versjon som denne appen ikke lenger støtter. Oppdater serveren, og prøv igjen.</string>
+    <string name="update_serverRequired">Denne serveren må oppdateres før denne versjonen av DavyFlix kan bruke den.</string>
     <string name="watchParty_error_otherServerSignIn">Denne invitasjonen gjelder en annen DavyFlix-server. Logg på den serveren for å bli med.</string>
     <string name="watchParty_invite_body">Alle med en profil på denne DavyFlix-serveren kan skrive den inn fra Watch Party.</string>
     <string name="watchParty_invite_shareSubject">Bli med i min Watch Party på DavyFlix</string>

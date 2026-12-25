@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">O DavyFlix Control não está disponível.</string>
     <string name="cast_remote_error_updateBoth">Atualize o DavyFlix em ambos os dispositivos para usar o DavyFlix Control.</string>
     <string name="cast_standby_active">DavyFlix Control ativo</string>
+    <string name="collections_error_unconfirmedChange">O DavyFlix não conseguiu confirmar esta alteração. Recarregue para verificar se foi guardada antes de tentar novamente.</string>
     <string name="curation_endTranslation">O DavyFlix não encontrou o trabalho de tradução. Verifique se o item tem alterações.</string>
     <string name="curation_locksManagerFooter">Os campos bloqueados são mantidos quando o DavyFlix atualiza os metadados a partir dos fornecedores.</string>
     <string name="curation_replaceMessage">Substituir «%1$s» por «%2$s»? O DavyFlix vai atualizar a correspondência e os respetivos metadados.</string>
@@ -37,6 +38,8 @@
     <string name="diagnostics_prompt_privacyNotice">O relatório inclui a versão e a compilação da app DavyFlix, a versão do Android, o modelo do dispositivo, os detalhes da falha e os registos de diagnóstico. A credencial pseudónima do relatório não está associada a nenhuma conta no seu servidor autoalojado. O nome de utilizador, o email, o perfil, o endereço do servidor e os IDs de sessão de reprodução são omitidos. Nunca é enviado automaticamente e pode ser guardado até 30 dias.</string>
     <string name="diagnostics_prompt_title">O DavyFlix encontrou um problema</string>
     <string name="downloads_device_storageHelp">O limite aplica-se a todas as transferências do DavyFlix neste dispositivo. Reduzi-lo mantém os ficheiros existentes.</string>
+    <string name="downloads_error_monitoringUncertain">O DavyFlix não conseguiu confirmar a alteração da monitorização. Verifique novamente esta série quando voltar a estar online.</string>
+    <string name="downloads_settings_otherDataFooter">Guardados para outros servidores, outros perfis ou por outras versões do DavyFlix. Não aparecem em Transferências para este perfil.</string>
     <string name="notifications_channel_description">Alertas de notificações privadas do DavyFlix</string>
     <string name="notifications_push_episodeBody">Abra o DavyFlix para ver.</string>
     <string name="notifications_push_genericBody">Abra o DavyFlix para ver as notificações.</string>
@@ -45,11 +48,16 @@
     <string name="pairing_error_noServers">Não há servidores DavyFlix guardados disponíveis para enviar.</string>
     <string name="pairing_failure_updateRequired">O servidor %1$s ou a app DavyFlix na TV %2$s precisa primeiro de uma atualização.</string>
     <string name="picker_addServerDetail">Ligar este dispositivo a outro servidor DavyFlix</string>
+    <string name="player_error_connectionLost">Ligação perdida\nO DavyFlix não conseguiu voltar a ligar-se ao servidor. Verifique a sua ligação e tente novamente para continuar onde parou.</string>
     <string name="player_error_recoveryUnsupported">Este servidor DavyFlix tem de ser atualizado para suportar a recuperação da reprodução.</string>
     <string name="player_error_seekUnsupported">Este servidor DavyFlix não suporta avançar ou recuar de forma fiável.</string>
     <string name="player_error_serverUpgradeMedia3">Este servidor DavyFlix tem de ser atualizado para suportar o protocolo de reprodução Media3.</string>
     <string name="player_subtitleSync_failureNoAudio">Este vídeo não tem áudio que o DavyFlix consiga ler.</string>
     <string name="profiles_addChoice_serverDetailTv">Ligar esta TV a outro servidor DavyFlix</string>
+    <string name="profiles_edit_allowancesError">O DavyFlix não conseguiu verificar se pode permitir títulos individuais.</string>
+    <string name="profiles_edit_photoError">Escolha outra fotografia. O DavyFlix não conseguiu ler esta imagem.</string>
+    <string name="profiles_edit_photoUnconfirmed">A fotografia foi guardada. O DavyFlix não conseguiu confirmar as outras alterações. Verifique o perfil antes de tentar novamente.</string>
+    <string name="profiles_edit_unconfirmed">Verifique o perfil antes de tentar novamente. O DavyFlix não conseguiu confirmar a alteração.</string>
     <string name="profiles_error_passwordReset">É necessário repor a sua palavra-passe. Use a app móvel ou o site do DavyFlix para definir uma nova e, depois, volte aqui.</string>
     <string name="profiles_rememberOffer_body">O DavyFlix pode saltar o ecrã Quem está a ver e abrir este perfil ao iniciar nesta TV. Pode alterar isto mais tarde em Definições &gt; Geral &gt; Seleção de perfil.</string>
     <string name="remote_battery_message">Permita que o DavyFlix seja executado sem restrições de bateria para que o DavyFlix Control possa continuar ligado depois de sair da app. Em Otimização da bateria, escolha DavyFlix e defina como Não otimizada.</string>
@@ -90,6 +98,11 @@
     <string name="setup_body">Introduza o endereço que usa para o DavyFlix.</string>
     <string name="setup_error_jellyfinCompat">Este endereço destina-se a apps compatíveis com o Jellyfin. Em vez dele, use o endereço principal do seu servidor DavyFlix.</string>
     <string name="setup_error_unreachable">Não foi possível aceder a um servidor DavyFlix nesse endereço.</string>
+    <string name="setup_recovery_error_forgetFailed">O DavyFlix não conseguiu esquecer este servidor. Tente novamente.</string>
+    <string name="setup_recovery_leadNotRecognized">O servidor pode ter mudado de sítio ou sido reposto, ou este endereço pode já não apontar para o DavyFlix. As suas informações de início de sessão guardadas não foram removidas.</string>
+    <string name="setup_recovery_stillAppUpdate">Este servidor continua a exigir uma versão mais recente do DavyFlix.</string>
+    <string name="setup_recovery_stillNotRecognized">Este endereço continua a não parecer um servidor DavyFlix.</string>
+    <string name="setup_recovery_titleAppUpdate">Atualizar o DavyFlix</string>
     <string name="setup_step_open">Abra o DavyFlix no seu telemóvel</string>
     <string name="shell_membership_notConfirmed_addFavorite">O DavyFlix não conseguiu confirmar com o servidor a adição deste título aos seus favoritos, por isso não aparece como guardado.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">O DavyFlix não conseguiu confirmar com o servidor a adição deste título à sua lista para ver, por isso não aparece como guardado.</string>
@@ -131,7 +144,9 @@
     <string name="tvSignIn_signOut_localFailed">O DavyFlix não conseguiu limpar o início de sessão guardado neste dispositivo. Tente terminar sessão novamente.</string>
     <string name="tvSignIn_signup_body">Junte-se a este servidor DavyFlix com o seu convite.</string>
     <string name="tvSignIn_signup_phoneCard">Já tem conta? Abra o DavyFlix num telemóvel ou tablet na mesma rede Wi‑Fi e a app pode iniciar sessão nesta TV por si.</string>
+    <string name="update_appRequired">Atualize o DavyFlix para continuar a usar este servidor.</string>
     <string name="update_body">Este servidor tem uma versão mais antiga do DavyFlix que esta app já não suporta. Atualize o servidor e tente novamente.</string>
+    <string name="update_serverRequired">Este servidor tem de ser atualizado para que esta versão do DavyFlix o possa usar.</string>
     <string name="watchParty_error_otherServerSignIn">Este convite é para outro servidor DavyFlix. Inicie sessão nesse servidor para entrar.</string>
     <string name="watchParty_invite_body">Qualquer pessoa com um perfil neste servidor DavyFlix pode introduzi-lo a partir da Watch Party.</string>
     <string name="watchParty_invite_shareSubject">Junte-se à minha Watch Party no DavyFlix</string>

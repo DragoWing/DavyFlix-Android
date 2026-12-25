@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">DavyFlix Control pole saadaval.</string>
     <string name="cast_remote_error_updateBoth">DavyFlix Controli kasutamiseks värskendage DavyFlix mõlemas seadmes.</string>
     <string name="cast_standby_active">DavyFlix Control on aktiivne</string>
+    <string name="collections_error_unconfirmedChange">DavyFlix ei saanud seda muudatust kinnitada. Enne uuesti proovimist laadige uuesti, et kontrollida, kas see salvestati.</string>
     <string name="curation_endTranslation">DavyFlix ei leidnud tõlketööd. Kontrollige, kas üksuses on muudatusi.</string>
     <string name="curation_locksManagerFooter">Lukustatud väljad säilivad, kui DavyFlix värskendab metaandmeid teenusepakkujatelt.</string>
     <string name="curation_replaceMessage">Kas asendada vaste „%1$s“ vastega „%2$s“? DavyFlix uuendab vastet ja värskendab selle metaandmeid.</string>
@@ -34,6 +35,8 @@
     <string name="diagnostics_disclosure_selfHosted">Saadetakse teie DavyFlix serverisse koos seadme teabe, hiljutiste esitusseansside ID-de ja logidega.</string>
     <string name="diagnostics_prompt_privacyNotice">Aruanne sisaldab DavyFlix rakenduse versiooni ja järku, Androidi versiooni, seadme mudelit, kokkujooksmise üksikasju ja diagnostikalogisid. Selle pseudonüümne mandaat ei ole seotud teie isehostitud serveri ühegi kontoga. Kasutajanimi, e-post, profiil, serveri aadress ja esitusseansside ID-d jäetakse välja. Seda ei saadeta kunagi automaatselt ja seda võidakse säilitada kuni 30 päeva.</string>
     <string name="downloads_device_storageHelp">Piirang kehtib kõigile DavyFlix allalaadimistele selles seadmes. Piirangu vähendamisel jäävad olemasolevad failid alles.</string>
+    <string name="downloads_error_monitoringUncertain">DavyFlix ei saanud jälgimise muudatust kinnitada. Kontrollige seda sarja uuesti, kui olete taas võrgus.</string>
+    <string name="downloads_settings_otherDataFooter">Salvestatud teiste serverite või teiste profiilide jaoks või DavyFlix muude versioonidega. Neid ei kuvata selle profiili jaotises „Allalaadimised“.</string>
     <string name="notifications_channel_description">DavyFlix privaatsed teavitused</string>
     <string name="notifications_push_episodeBody">Vaatamiseks avage DavyFlix.</string>
     <string name="notifications_push_genericBody">Teavituste vaatamiseks avage DavyFlix.</string>
@@ -47,6 +50,10 @@
     <string name="player_error_serverUpgradeMedia3">Esitusprotokolli Media3 toetamiseks tuleb see DavyFlix server värskendada.</string>
     <string name="player_subtitleSync_failureNoAudio">Selles videos pole heli, mida DavyFlix saaks lugeda.</string>
     <string name="profiles_addChoice_serverDetailTv">Ühendage see teler teise DavyFlix serveriga</string>
+    <string name="profiles_edit_allowancesError">DavyFlix ei saanud kontrollida, kas te saate üksikuid pealkirju lubada.</string>
+    <string name="profiles_edit_photoError">Valige mõni teine foto. DavyFlix ei saanud seda pilti lugeda.</string>
+    <string name="profiles_edit_photoUnconfirmed">Foto salvestati. DavyFlix ei saanud teisi muudatusi kinnitada. Enne uuesti proovimist kontrollige profiili.</string>
+    <string name="profiles_edit_unconfirmed">Enne uuesti proovimist kontrollige profiili. DavyFlix ei saanud muudatust kinnitada.</string>
     <string name="profiles_error_passwordReset">Teie parool tuleb lähtestada. Määrake uus parool DavyFlix mobiilirakenduses või veebisaidil ja tulge siis tagasi.</string>
     <string name="profiles_rememberOffer_body">DavyFlix saab ekraani „Kes vaatab?“ vahele jätta ja selle profiili avada, kui rakendus selles teleris käivitub. Saate seda hiljem muuta jaotises Seaded &gt; Üldine &gt; Profiili valik.</string>
     <string name="remote_battery_message">Lubage Silol töötada ilma akupiiranguteta, et DavyFlix Control püsiks ühendatud ka pärast rakendusest lahkumist. Valige jaotises „Aku optimeerimine“ DavyFlix ja määrake selle väärtuseks „Pole optimeeritud“.</string>
@@ -79,6 +86,10 @@
     <string name="setup_body">Sisestage aadress, mida DavyFlix jaoks kasutate.</string>
     <string name="setup_error_jellyfinCompat">See aadress on mõeldud Jellyfiniga ühilduvatele rakendustele. Kasutage selle asemel oma DavyFlix serveri põhiaadressi.</string>
     <string name="setup_error_unreachable">Sellel aadressil ei õnnestunud DavyFlix serveriga ühendust saada.</string>
+    <string name="setup_recovery_error_forgetFailed">DavyFlix ei suutnud seda serverit unustada. Proovige uuesti.</string>
+    <string name="setup_recovery_stillAppUpdate">See server nõuab endiselt DavyFlix uuemat versiooni.</string>
+    <string name="setup_recovery_stillNotRecognized">See aadress ei paista endiselt olevat DavyFlix server.</string>
+    <string name="setup_recovery_titleAppUpdate">Värskendage DavyFlix</string>
     <string name="setup_step_open">Avage telefonis DavyFlix</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix ei saanud serveriga kinnitada selle pealkirja lisamist teie lemmikutesse, seega ei kuvata seda salvestatuna.</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix ei saanud serveriga kinnitada selle pealkirja lisamist teie vaatamisloendisse, seega ei kuvata seda salvestatuna.</string>
@@ -117,7 +128,9 @@
     <string name="tvSignIn_signOut_localFailed">DavyFlix ei saanud selles seadmes salvestatud sisselogimisandmeid kustutada. Proovige uuesti välja logida.</string>
     <string name="tvSignIn_signup_body">Liituge kutse abil selle DavyFlix serveriga.</string>
     <string name="tvSignIn_signup_phoneCard">Kas teil on juba konto? Avage DavyFlix samas Wi‑Fi-võrgus olevas telefonis või tahvelarvutis ja see saab selle teleri teie eest sisse logida.</string>
+    <string name="update_appRequired">Selle serveri kasutamise jätkamiseks värskendage DavyFlix rakendust.</string>
     <string name="update_body">Selles serveris töötab DavyFlix vanem versioon, mida see rakendus enam ei toeta. Värskendage serverit ja proovige siis uuesti.</string>
+    <string name="update_serverRequired">Seda serverit tuleb värskendada, enne kui see DavyFlix versioon saab seda kasutada.</string>
     <string name="watchParty_error_otherServerSignIn">See kutse on teise DavyFlix serveri jaoks. Liitumiseks logige sellesse serverisse sisse.</string>
     <string name="watchParty_invite_body">Kõik, kellel on selles DavyFlix serveris profiil, saavad selle Watch Party vaates sisestada.</string>
     <string name="watchParty_invite_shareSubject">Liituge minu DavyFlix Watch Partyga</string>

@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">DavyFlix Control 無法使用。</string>
     <string name="cast_remote_error_updateBoth">請在兩部裝置上更新 DavyFlix，才能使用 DavyFlix Control。</string>
     <string name="cast_standby_active">DavyFlix Control 使用中</string>
+    <string name="collections_error_unconfirmedChange">DavyFlix 無法確認這項變更。請重新載入，確認是否已儲存後再試一次。</string>
     <string name="curation_endTranslation">DavyFlix 找不到翻譯作業。請檢查項目是否有變更。</string>
     <string name="curation_locksManagerFooter">DavyFlix 從提供者重新整理中繼資料時，會保留已鎖定的欄位。</string>
     <string name="curation_replaceMessage">要將「%1$s」取代為「%2$s」嗎？DavyFlix 將更新配對並重新整理其中繼資料。</string>
@@ -33,6 +34,8 @@
     <string name="diagnostics_prompt_privacyNotice">報告包含 DavyFlix App 版本與組建編號、Android 版本、裝置型號、當機詳細資料和診斷記錄。其假名化憑證不會連結至你自架伺服器上的帳號。報告不含使用者名稱、電子郵件、個人檔案、伺服器位址和播放工作階段 ID。報告絕不會自動傳送，最多可能保留 30 天。</string>
     <string name="diagnostics_prompt_title">DavyFlix 發生問題</string>
     <string name="downloads_device_storageHelp">此上限適用於此裝置上所有 DavyFlix 下載項目。調低上限會保留現有檔案。</string>
+    <string name="downloads_error_monitoringUncertain">DavyFlix 無法確認監控變更。恢復連線後，請再次檢查此影集。</string>
+    <string name="downloads_settings_otherDataFooter">為其他伺服器或其他個人檔案儲存，或由其他版本的 DavyFlix 儲存。不會出現在此個人檔案的下載項目中。</string>
     <string name="notifications_channel_description">DavyFlix 私人通知提醒</string>
     <string name="notifications_push_episodeBody">開啟 DavyFlix 觀看。</string>
     <string name="notifications_push_genericBody">開啟 DavyFlix 查看通知。</string>
@@ -46,6 +49,10 @@
     <string name="player_error_serverUpgradeMedia3">此 DavyFlix 伺服器必須更新才能支援 Media3 播放通訊協定。</string>
     <string name="player_subtitleSync_failureNoAudio">此影片沒有 DavyFlix 可讀取的音訊。</string>
     <string name="profiles_addChoice_serverDetailTv">將這台電視連線至其他 DavyFlix 伺服器</string>
+    <string name="profiles_edit_allowancesError">DavyFlix 無法確認你是否可以允許個別作品。</string>
+    <string name="profiles_edit_photoError">請選擇其他照片。DavyFlix 無法讀取這張影像。</string>
+    <string name="profiles_edit_photoUnconfirmed">照片已儲存。DavyFlix 無法確認其他變更。請檢查個人檔案，然後再試一次。</string>
+    <string name="profiles_edit_unconfirmed">請檢查個人檔案，然後再試一次。DavyFlix 無法確認這項變更。</string>
     <string name="profiles_error_passwordReset">你的密碼需要重設。請使用 DavyFlix 行動 App 或網站設定新密碼，然後再回來。</string>
     <string name="profiles_rememberOffer_body">DavyFlix 在這台電視上啟動時，可以略過「誰在觀看」並直接開啟這個個人檔案。你之後可以在「設定 &gt; 一般 &gt; 個人檔案選擇」中變更。</string>
     <string name="remote_battery_message">允許 DavyFlix 在不受電池限制的情況下執行，讓 DavyFlix Control 在你離開 App 後仍保持連線。請在「電池最佳化」中選擇 DavyFlix，並設為「未最佳化」。</string>
@@ -86,6 +93,11 @@
     <string name="setup_body">輸入你用來連線 DavyFlix 的位址。</string>
     <string name="setup_error_jellyfinCompat">此位址適用於與 Jellyfin 相容的 App。請改用你的主要 DavyFlix 伺服器位址。</string>
     <string name="setup_error_unreachable">無法在該位址連上 DavyFlix 伺服器。</string>
+    <string name="setup_recovery_error_forgetFailed">DavyFlix 無法忘記此伺服器。請再試一次。</string>
+    <string name="setup_recovery_leadNotRecognized">伺服器可能已移動或重設，或此位址可能已不再指向 DavyFlix。你已儲存的登入資訊並未移除。</string>
+    <string name="setup_recovery_stillAppUpdate">此伺服器仍需要較新版本的 DavyFlix。</string>
+    <string name="setup_recovery_stillNotRecognized">此位址看起來仍不像 DavyFlix 伺服器。</string>
+    <string name="setup_recovery_titleAppUpdate">更新 DavyFlix</string>
     <string name="setup_step_open">在手機上開啟 DavyFlix</string>
     <string name="shell_membership_notConfirmed_addFavorite">DavyFlix 無法向伺服器確認已將此項目加入你的最愛，因此不會顯示為已儲存。</string>
     <string name="shell_membership_notConfirmed_addWatchlist">DavyFlix 無法向伺服器確認已將此項目加入你的待看清單，因此不會顯示為已儲存。</string>
@@ -127,7 +139,9 @@
     <string name="tvSignIn_signOut_localFailed">DavyFlix 無法清除這台裝置上儲存的登入資訊。請再試一次登出。</string>
     <string name="tvSignIn_signup_body">使用你的邀請加入這台 DavyFlix 伺服器。</string>
     <string name="tvSignIn_signup_phoneCard">已經有帳號了嗎？在同一個 Wi‑Fi 下的手機或平板電腦上開啟 DavyFlix，就能幫這台電視登入。</string>
+    <string name="update_appRequired">請更新 DavyFlix 以繼續使用這台伺服器。</string>
     <string name="update_body">這台伺服器執行的是較舊的 DavyFlix 版本，此 App 已不再支援。請更新伺服器，然後再試一次。</string>
+    <string name="update_serverRequired">這台伺服器需要先更新，這個版本的 DavyFlix 才能使用。</string>
     <string name="watchParty_error_otherServerSignIn">這個邀請屬於另一台 DavyFlix 伺服器。請登入該伺服器以加入。</string>
     <string name="watchParty_invite_body">在這台 DavyFlix 伺服器上擁有個人檔案的任何人，都能在 Watch Party 中輸入此代碼。</string>
     <string name="watchParty_invite_shareSubject">加入我的 DavyFlix Watch Party</string>

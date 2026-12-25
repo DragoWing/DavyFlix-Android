@@ -15,6 +15,7 @@
     <string name="cast_remote_error_unavailable">DavyFlix Controlを利用できません。</string>
     <string name="cast_remote_error_updateBoth">DavyFlix Controlを使用するには、両方のデバイスのDavyFlixをアップデートしてください。</string>
     <string name="cast_standby_active">DavyFlix Control使用中</string>
+    <string name="collections_error_unconfirmedChange">DavyFlixはこの変更を確認できませんでした。もう一度お試しになる前に、再読み込みして保存されたかどうかを確認してください。</string>
     <string name="curation_endTranslation">DavyFlixは翻訳ジョブを見つけられませんでした。アイテムの変更を確認してください。</string>
     <string name="curation_locksManagerFooter">ロックされたフィールドは、DavyFlixがプロバイダーからメタデータを更新しても保持されます。</string>
     <string name="curation_replaceMessage">「%1$s」を「%2$s」に置き換えますか？DavyFlixはマッチを変更し、メタデータを更新します。</string>
@@ -33,6 +34,8 @@
     <string name="diagnostics_prompt_privacyNotice">レポートには、DavyFlixアプリのバージョンとビルド、Androidのバージョン、デバイスのモデル、クラッシュの詳細、診断ログが含まれます。仮名の認証情報は、セルフホストサーバーのアカウントとは紐付けられません。ユーザー名、メールアドレス、プロフィール、サーバーアドレス、再生セッションIDは含まれません。自動的に送信されることはなく、最大30日間保持される場合があります。</string>
     <string name="diagnostics_prompt_title">DavyFlixで問題が発生しました</string>
     <string name="downloads_device_storageHelp">この上限は、このデバイス上のすべてのDavyFlixのダウンロードに適用されます。上限を下げても既存のファイルは残ります。</string>
+    <string name="downloads_error_monitoringUncertain">DavyFlixは監視設定の変更を確認できませんでした。オンラインに戻ったら、このシリーズをもう一度確認してください。</string>
+    <string name="downloads_settings_otherDataFooter">他のサーバーや他のプロフィール用に、またはDavyFlixの他のバージョンによって保存されたデータです。このプロフィールのダウンロードには表示されません。</string>
     <string name="notifications_channel_description">DavyFlixのプライベート通知</string>
     <string name="notifications_push_episodeBody">DavyFlixを開くと視聴できます。</string>
     <string name="notifications_push_genericBody">DavyFlixを開いて通知を確認してください。</string>
@@ -46,6 +49,10 @@
     <string name="player_error_serverUpgradeMedia3">Media3再生プロトコルに対応するには、このDavyFlixサーバーを更新する必要があります。</string>
     <string name="player_subtitleSync_failureNoAudio">この動画にはDavyFlixが読み取れる音声がありません。</string>
     <string name="profiles_addChoice_serverDetailTv">このテレビを別のDavyFlixサーバーに接続</string>
+    <string name="profiles_edit_allowancesError">DavyFlixは作品ごとの許可を設定できるかどうかを確認できませんでした。</string>
+    <string name="profiles_edit_photoError">別の写真を選択してください。DavyFlixはこの画像を読み込めませんでした。</string>
+    <string name="profiles_edit_photoUnconfirmed">写真は保存されました。DavyFlixはほかの変更を確認できませんでした。プロフィールを確認してから、もう一度お試しください。</string>
+    <string name="profiles_edit_unconfirmed">プロフィールを確認してから、もう一度お試しください。DavyFlixは変更を確認できませんでした。</string>
     <string name="profiles_error_passwordReset">パスワードのリセットが必要です。DavyFlixのモバイルアプリまたはウェブサイトで新しいパスワードを設定してから、もう一度お試しください。</string>
     <string name="profiles_rememberOffer_body">このテレビでDavyFlixを起動したときに、「誰が視聴しますか？」を省略してこのプロフィールを開くことができます。この設定は後から「設定 &gt; 一般 &gt; プロフィールの選択」で変更できます。</string>
     <string name="remote_battery_message">アプリを離れた後もDavyFlix Controlの接続を維持できるよう、DavyFlixをバッテリー制限なしで実行できるようにしてください。「電池の最適化」でDavyFlixを選び、「最適化しない」に設定してください。</string>
@@ -86,6 +93,10 @@
     <string name="setup_body">DavyFlixで使用しているアドレスを入力してください。</string>
     <string name="setup_error_jellyfinCompat">このアドレスはJellyfin互換アプリ用です。代わりにメインのDavyFlixサーバーアドレスを使用してください。</string>
     <string name="setup_error_unreachable">そのアドレスでDavyFlixサーバーに接続できませんでした。</string>
+    <string name="setup_recovery_leadNotRecognized">サーバーが移動またはリセットされたか、このアドレスがDavyFlixを指していない可能性があります。保存済みのサインイン情報は削除されていません。</string>
+    <string name="setup_recovery_stillAppUpdate">このサーバーには引き続き新しいバージョンのDavyFlixが必要です。</string>
+    <string name="setup_recovery_stillNotRecognized">このアドレスは引き続きDavyFlixサーバーとして認識できません。</string>
+    <string name="setup_recovery_titleAppUpdate">DavyFlixをアップデート</string>
     <string name="setup_step_open">スマートフォンでDavyFlixを開く</string>
     <string name="shell_membership_notConfirmed_addFavorite">このタイトルのお気に入りへの追加をDavyFlixがサーバーで確認できなかったため、保存済みとして表示されていません。</string>
     <string name="shell_membership_notConfirmed_addWatchlist">このタイトルのウォッチリストへの追加をDavyFlixがサーバーで確認できなかったため、保存済みとして表示されていません。</string>
@@ -125,7 +136,9 @@
     <string name="tvSignIn_signOut_localFailed">DavyFlixはこのデバイスに保存されたサインイン情報をクリアできませんでした。もう一度サインアウトをお試しください。</string>
     <string name="tvSignIn_signup_body">招待を使ってこのDavyFlixサーバーに参加します。</string>
     <string name="tvSignIn_signup_phoneCard">すでにアカウントをお持ちですか？同じWi‑FiのスマートフォンまたはタブレットでDavyFlixを開くと、このテレビのサインインを代わりに行えます。</string>
+    <string name="update_appRequired">このサーバーを引き続き使用するには、DavyFlixをアップデートしてください。</string>
     <string name="update_body">このサーバーでは、このアプリがサポートしていない古いリリースのDavyFlixが動作しています。サーバーをアップデートしてから、もう一度お試しください。</string>
+    <string name="update_serverRequired">このバージョンのDavyFlixで使用するには、このサーバーをアップデートする必要があります。</string>
     <string name="watchParty_error_otherServerSignIn">この招待は別のDavyFlixサーバーのものです。参加するには、そのサーバーにサインインしてください。</string>
     <string name="watchParty_invite_body">このDavyFlixサーバーにプロフィールがあるユーザーなら誰でも、Watch Partyからこのコードを入力できます。</string>
     <string name="watchParty_invite_shareSubject">DavyFlixのWatch Partyに参加してください</string>
