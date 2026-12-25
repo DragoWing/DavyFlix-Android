@@ -56,5 +56,7 @@ private fun RemotePlaybackPrompt(invite: RemoteCommand, onAnswer: (RemoteAnswer)
         onDismissRequest = { onAnswer(RemoteAnswer.Decline) },
         actions = answers.map { (label, answer) -> SiloDialogAction(stringResource(label), { onAnswer(answer) }) },
         glass = true,
+        // It opens on its own, so a tap that happens to come just before is not where it belongs.
+        press = null,
     )
 }

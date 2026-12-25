@@ -10,12 +10,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.siloserver.silo.android.ui.navigation.Route
+import org.siloserver.silo.common.player.ActivePlaybackFile
 import org.siloserver.silo.common.player.AudiobookPlayerViewModel
 
 /**
@@ -67,6 +69,15 @@ data class AudiobookPlaybackRequest(
     }
 }
 
+/** What the page a book is opened from already shows of it (Apple `AudioPlaybackPreview`). */
+data class AudiobookPreview(
+    val contentId: String,
+    val title: String,
+    val author: String?,
+    val coverUrl: String?,
+    val coverThumbhash: String?,
+)
+
 /** The audiobook playing now, and the player view model that runs it. */
 class ActiveAudiobook(
     val request: AudiobookPlaybackRequest,
@@ -102,6 +113,9 @@ class AudiobookSessionViewModel(
     val active: StateFlow<ActiveAudiobook?> = _active.asStateFlow()
 
     private var store: ViewModelStore? = null
+
+    /** Set just before a page opens the player, which shows it while the book loads. */
+    var preview: AudiobookPreview? = null
     private var currentIdentity: Any? = null
     private var sessionIdentity: Any? = null
 
@@ -132,21 +146,27 @@ class AudiobookSessionViewModel(
                 createPlayer(request.savedState()) as T
         }
         val player = ViewModelProvider(newStore, factory)[AudiobookPlayerViewModel::class.java]
+        preview?.takeIf { it.contentId == request.contentId }
+            ?.let { player.showPreview(it.title, it.author, it.coverUrl, it.coverThumbhash) }
         store = newStore
         sessionIdentity = currentIdentity
         _active.value = ActiveAudiobook(request, player, openedBy = entryId)
+        ActivePlaybackFile.setAudiobook(request.contentId)
         return player
     }
 
     /** Ends the session: saves the position, stops the server session, and
-     *  clears the player. The engine bridge then releases the media item. */
-    fun stop() {
-        val current = _active.value ?: return
+     *  clears the player. The engine bridge then releases the media item.
+     *  The job, if any, finishes once the server has been told. */
+    fun stop(): Job? {
+        val current = _active.value ?: return null
         _active.value = null
         current.player.flushPosition()
-        current.player.stopPlaybackSession()
+        val stopping = current.player.stopPlaybackSession()
         store?.clear()
+        ActivePlaybackFile.setAudiobook(null)
         store = null
+        return stopping
     }
 
     override fun onCleared() {

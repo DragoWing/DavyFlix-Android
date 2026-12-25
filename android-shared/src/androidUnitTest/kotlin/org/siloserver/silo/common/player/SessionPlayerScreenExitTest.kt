@@ -1,18 +1,22 @@
 package org.siloserver.silo.common.player
 
 import android.content.Context
+import android.os.Looper
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
+import androidx.media3.session.MediaController
+import androidx.media3.session.MediaSession
 import androidx.test.core.app.ApplicationProvider
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.siloserver.silo.common.player.audio.DelayAudioProcessor
 import org.siloserver.silo.common.player.backend.Media3VideoPlaybackBackend
@@ -83,13 +87,40 @@ class SessionPlayerScreenExitTest {
         assertEquals(Player.STATE_IDLE, sessionPlayer.playbackState)
     }
 
-    @Test
-    fun `a screen with no successor stops and clears the session player`() {
-        val only = screen()
-        only.mountTitle("x")
+    private fun Media3VideoPlaybackBackend.hears(playWhenReady: Boolean, hasMounted: Boolean = true) =
+        reportsOwnPlayWhenReady(sessionPlayer, playWhenReady, hasMounted, activeMountInstanceId)
 
-        assertTrue(only.exit())
-        assertStopped()
+    @Test
+    fun `a successor that has not mounted yet ignores the replaced screen's stop`() {
+        val replaced = screen()
+        replaced.mountTitle("a")
+        val successor = screen()
+        // Its backend starts from the mount it found, so the id alone would match.
+        assertEquals(replaced.activeMountInstanceId, successor.activeMountInstanceId)
+
+        sessionPlayer.pause()
+        assertFalse(successor.hears(playWhenReady = false, hasMounted = false))
+
+        replaced.exit()
+        assertFalse(successor.hears(playWhenReady = false, hasMounted = false))
+
+        // The report can also arrive once the successor's own stream is on.
+        successor.mountTitle("b")
+        assertFalse(successor.hears(playWhenReady = false))
+        assertPlaying(successor)
+    }
+
+    @Test
+    fun `a pause of the screen's own stream counts, also while the same title reloads`() {
+        val only = screen()
+        only.mountTitle("a")
+        sessionPlayer.pause()
+        assertTrue(only.hears(playWhenReady = false))
+
+        only.mountTitle("a", quality = "720p")
+        assertFalse(only.hears(playWhenReady = false))
+        sessionPlayer.pause()
+        assertTrue(only.hears(playWhenReady = false))
     }
 
     @Test
@@ -107,43 +138,6 @@ class SessionPlayerScreenExitTest {
     }
 
     @Test
-    fun `a replaced screen disposed after its successor mounted leaves that mount playing`() {
-        val replaced = screen()
-        replaced.mountTitle("x")
-        val successor = screen()
-        successor.mountTitle("y")
-
-        assertFalse(replaced.exit())
-        assertPlaying(successor)
-    }
-
-    @Test
-    fun `a replaced screen disposed before its successor mounted stops its own stream and the successor still starts`() {
-        val replaced = screen()
-        replaced.mountTitle("x")
-        val successor = screen()
-
-        assertTrue(replaced.exit())
-        assertStopped()
-
-        successor.mountTitle("y")
-        assertPlaying(successor)
-    }
-
-    @Test
-    fun `a successor that never mounts leaves nothing of its predecessor playing`() {
-        val replaced = screen()
-        replaced.mountTitle("x")
-        val successor = screen()
-
-        // The viewer backs out of the successor before the predecessor is disposed.
-        assertTrue(successor.exit())
-        assertStopped()
-        assertTrue(replaced.exit())
-        assertStopped()
-    }
-
-    @Test
     fun `a replacement by the same title is told apart by its mount`() {
         val replaced = screen()
         replaced.mountTitle("x", quality = "4k")
@@ -155,6 +149,29 @@ class SessionPlayerScreenExitTest {
     }
 
     @Test
+    fun `a screen reads the shared player only while its own stream is on it`() {
+        fun Media3VideoPlaybackBackend.reads(contentId: String) =
+            sessionPlayer.holdsOwnStream(activeMountInstanceId, contentId)
+        val first = screen()
+        first.mountTitle("x")
+        assertTrue(first.reads("x"))
+        // Rotating recreates the screen around the player it left playing.
+        assertTrue(screen().reads("x"))
+
+        // The first screen stays composed behind a second one, whose title plays on.
+        val second = screen()
+        second.mountTitle("y")
+        assertFalse(first.reads("x"))
+        assertFalse(screen().reads("x"))
+        assertTrue(second.reads("y"))
+
+        // Swiping the app away empties the player.
+        sessionPlayer.clearMediaItems()
+        assertFalse(second.reads("y"))
+        assertFalse(screen().reads("y"))
+    }
+
+    @Test
     fun `an item no video screen mounted is left to its owner`() {
         val replaced = screen()
         replaced.mountTitle("x")
@@ -163,5 +180,34 @@ class SessionPlayerScreenExitTest {
 
         assertFalse(replaced.exit())
         assertTrue(sessionPlayer.playWhenReady)
+    }
+
+    /** What a headset's Play or the system's media controls send. */
+    private fun pressPlayOutside() {
+        val session = MediaSession.Builder(context, sessionPlayer).build()
+        val connecting = MediaController.Builder(context, session.token).buildAsync()
+        shadowOf(Looper.getMainLooper()).idle()
+        val controller = connecting.get()
+        try {
+            controller.play()
+            shadowOf(Looper.getMainLooper()).idle()
+        } finally {
+            controller.release()
+            session.release()
+        }
+    }
+
+    @Test
+    fun `Play from outside starts nothing behind an error and Retry still mounts`() {
+        val failed = screen()
+        failed.mountTitle("x")
+
+        clearFailedSessionStream(sessionPlayer, failed.activeMountInstanceId)
+        pressPlayOutside()
+        assertNull(sessionPlayer.currentMediaItem)
+        assertFalse(sessionPlayer.isPlaying)
+
+        failed.mountTitle("x")
+        assertPlaying(failed)
     }
 }

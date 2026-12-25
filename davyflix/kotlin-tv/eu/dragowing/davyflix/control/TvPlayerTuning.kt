@@ -43,9 +43,11 @@ internal class TvPlayerTuning(
 
     /** The menu's rows. Only a change of tracks builds them again. */
     private fun subtitles(state: TvPlayerViewModel.UiState): List<TvSubtitleHudOption> {
-        built?.takeIf { it.state.subtitleUrls === state.subtitleUrls && it.state.subtitleTracks === state.subtitleTracks }
-            ?.let { return it.options }
-        return buildTvSubtitleHudOptions(state.subtitleUrls, state.subtitleTracks, resources())
+        built?.takeIf {
+            it.state.subtitleUrls === state.subtitleUrls && it.state.subtitleTracks === state.subtitleTracks &&
+                it.state.preferredTextLanguage == state.preferredTextLanguage
+        }?.let { return it.options }
+        return buildTvSubtitleHudOptions(state.subtitleUrls, state.subtitleTracks, state.preferredTextLanguage, resources())
             .also { built = Built(state, it) }
     }
 

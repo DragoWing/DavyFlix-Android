@@ -79,6 +79,7 @@ import org.siloserver.silo.android.ui.screens.player.formatDelayMs
 import org.siloserver.silo.cast.SiloCastContextAction
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -460,7 +461,6 @@ private fun RemoteTopBar(
                     SiloMenuItem(
                         label = stringResource(CommonR.string.cast_remote_stopPlayback),
                         icon = Icons.Filled.Stop,
-                        iconTint = SiloAccent.Rose,
                         onClick = {
                             menuExpanded = false
                             onStopPlayback()
@@ -471,7 +471,6 @@ private fun RemoteTopBar(
                     SiloMenuItem(
                         label = stringResource(CommonR.string.cast_remote_aspectRatio),
                         icon = Icons.Outlined.AspectRatio,
-                        iconTint = SiloAccent.Violet,
                         onClick = {
                             menuExpanded = false
                             aspectMenuExpanded = true
@@ -482,7 +481,6 @@ private fun RemoteTopBar(
                     SiloMenuItem(
                         label = stringResource(CommonR.string.remote_battery_settings),
                         icon = Icons.Outlined.SettingsRemote,
-                        iconTint = SiloAccent.Mint,
                         onClick = {
                             menuExpanded = false
                             onBatterySettings()
@@ -1195,10 +1193,10 @@ private fun RemoteSlider(
     modifier: Modifier = Modifier,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
 ) {
+    val state = remember(valueRange) { SliderState(trackRange = valueRange) }
+    state.value = value
     Slider(
-        // DavyFlix: our Material version has no slider state with callbacks.
-        value = value,
-        valueRange = valueRange,
+        state = state,
         onValueChange = onValueChange,
         onValueChangeFinished = onValueChangeFinished,
         interactionSource = interactions,

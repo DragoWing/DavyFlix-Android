@@ -24,20 +24,39 @@ import androidx.media3.common.Player
  * is delivered later and could land on a mount made in between.
  */
 fun stopSessionPlayerOnScreenExit(player: Player?, ownMountInstanceId: Long?): Boolean {
-    if (player == null) return false
-    val current = player.currentMediaItem
-    val owned = ownsSessionPlayerOnExit(
-        ownMountInstanceId = ownMountInstanceId,
-        sessionHoldsItem = current != null,
-        sessionMountInstanceId = current?.siloMountInstanceId(),
-    )
-    if (!owned) return false
+    if (player == null || !player.isOwnedByScreen(ownMountInstanceId)) return false
     runCatching {
         player.pause()
         player.stop()
         player.clearMediaItems()
     }
     return true
+}
+
+/**
+ * Stops and clears [player] for a screen that stays and shows that playback
+ * failed, sparing another screen's mount in the same way. Stopping alone keeps
+ * the item queued, and Play on a headset or the system's controls would
+ * prepare it again and play it behind the error.
+ *
+ * The exit's pause is left out: a Watch Party would take it for the viewer's
+ * own and pause everybody.
+ */
+fun clearFailedSessionStream(player: Player?, ownMountInstanceId: Long?): Boolean {
+    if (player == null || !player.isOwnedByScreen(ownMountInstanceId)) return false
+    runCatching {
+        player.stop()
+        player.clearMediaItems()
+    }
+    return true
+}
+
+private fun Player.isOwnedByScreen(ownMountInstanceId: Long?): Boolean = currentMediaItem.let { current ->
+    ownsSessionPlayerOnExit(
+        ownMountInstanceId = ownMountInstanceId,
+        sessionHoldsItem = current != null,
+        sessionMountInstanceId = current?.siloMountInstanceId(),
+    )
 }
 
 /**
@@ -51,3 +70,13 @@ internal fun ownsSessionPlayerOnExit(
     sessionHoldsItem: Boolean,
     sessionMountInstanceId: Long?,
 ): Boolean = !sessionHoldsItem || (sessionMountInstanceId != null && sessionMountInstanceId == ownMountInstanceId)
+
+/**
+ * Whether the session player is on the stream this screen mounted, playing its
+ * title [contentId]. Only then does the player's clock tell the screen where its
+ * viewer is. The title counts because a recreated screen's backend starts from
+ * whichever mount it finds, which can be another screen's.
+ */
+fun Player.holdsOwnStream(ownMountInstanceId: Long?, contentId: String): Boolean =
+    ownMountInstanceId != null && currentSiloMountInstanceId() == ownMountInstanceId &&
+        currentMediaItem?.mediaId == contentId

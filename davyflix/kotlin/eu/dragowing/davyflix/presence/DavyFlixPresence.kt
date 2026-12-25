@@ -61,6 +61,8 @@ object DavyFlixPresence {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var installed = false
     private var startedActivities = 0
+    /** The visible activities, newest last. The phone's small video window stays visible while others stop. */
+    private val started = LinkedHashSet<Activity>()
     private var resumed: Activity? = null
     private var loop: Job? = null
     private var lastSent: String? = null
@@ -78,6 +80,8 @@ object DavyFlixPresence {
         app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) {
                 startedActivities += 1
+                started.remove(activity)
+                started.add(activity)
                 if (startedActivities == 1) startLoop()
             }
 
@@ -88,11 +92,14 @@ object DavyFlixPresence {
 
             override fun onActivityStopped(activity: Activity) {
                 startedActivities = (startedActivities - 1).coerceAtLeast(0)
+                started.remove(activity)
                 if (startedActivities == 0) {
                     loop?.cancel()
                     loop = null
                     main.removeCallbacks(changed)
                     leave()
+                } else {
+                    onChanged()
                 }
             }
 
@@ -221,7 +228,7 @@ object DavyFlixPresence {
     }
 
     private fun current(): Status? {
-        val top = resumed
+        val top = resumed?.takeIf { it in started } ?: started.lastOrNull()
         screenStatuses.values.lastOrNull { it.first === top }?.let { return it.second }
         if (top != null) activityStatus(top)?.let { return it }
         val routes = routeStatuses.values

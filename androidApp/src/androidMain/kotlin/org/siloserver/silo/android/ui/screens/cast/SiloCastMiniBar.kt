@@ -1,12 +1,5 @@
 package org.siloserver.silo.android.ui.screens.cast
 
-import org.siloserver.silo.android.ui.components.SiloGlassCapsule
-import org.siloserver.silo.android.ui.components.GlassPanelScrim
-import dev.chrisbanes.haze.HazeState
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,12 +11,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -50,10 +51,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeState
 import org.koin.compose.koinInject
 import org.siloserver.silo.android.cast.SiloCastArtwork
 import org.siloserver.silo.android.cast.SiloCastController
 import org.siloserver.silo.android.cast.SiloCastControllerState
+import org.siloserver.silo.android.ui.components.SiloGlassCapsule
+import org.siloserver.silo.android.ui.navigation.AccessoryHeight
+import org.siloserver.silo.android.ui.navigation.BarExpandedMaxWidth
+import org.siloserver.silo.android.ui.navigation.BarMargin
+import org.siloserver.silo.android.ui.navigation.barBottomMargin
 import org.siloserver.silo.android.ui.theme.SiloAccent
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.common.i18n.stringResourceWithNames
@@ -63,17 +70,16 @@ import org.siloserver.silo.common.remote.names
 import org.siloserver.silo.common.ui.components.RoomsIcon
 import org.siloserver.silo.common.ui.components.ThumbhashImage
 
-private enum class MiniBarPlacement(val posterWidth: Dp, val verticalPadding: Dp) {
-    Card(34.dp, 8.dp),
-    AboveTabs(24.dp, 4.dp),
-    Inline(22.dp, 0.dp),
+private enum class MiniBarPlacement(val posterWidth: Dp) {
+    Capsule(24.dp),
+    Inline(22.dp),
 }
 
 /**
  * The tab bar hosts the remote above its tabs or [inline] beside the minimized
  * tab. Both placements use [sharedArtwork] so the poster survives the move.
- * Other screens set [drawsCard] and supply their own navigation bar insets. The card
- * is a capsule of glass over the content on [hazeState].
+ * Other screens set [drawsCard], which draws the tab bar's glass capsule over
+ * the content on [hazeState], where the tab bar would be.
  */
 @Composable
 fun SiloCastMiniBar(
@@ -87,11 +93,7 @@ fun SiloCastMiniBar(
     devices: RemoteDevices = koinInject(),
 ) {
     val state by controller.state.collectAsState()
-    val placement = when {
-        drawsCard -> MiniBarPlacement.Card
-        inline -> MiniBarPlacement.Inline
-        else -> MiniBarPlacement.AboveTabs
-    }
+    val placement = if (inline) MiniBarPlacement.Inline else MiniBarPlacement.Capsule
     val content: @Composable () -> Unit = {
         val contentId = state.launch?.contentId ?: state.playbackState?.contentId
         CastBarRow(
@@ -114,12 +116,16 @@ fun SiloCastMiniBar(
         exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
         modifier = modifier,
     ) {
-        // DavyFlix: Silo's glass capsule.
-        Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).widthIn(max = 480.dp).fillMaxWidth()) {
-            SiloGlassCapsule(hazeState, Modifier.matchParentSize())
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-                Box(Modifier.clip(CircleShape).background(GlassPanelScrim)) { content() }
-            }
+        Box(
+            Modifier
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
+                .padding(start = BarMargin, end = BarMargin, bottom = barBottomMargin())
+                .widthIn(max = BarExpandedMaxWidth)
+                .fillMaxWidth()
+                .height(AccessoryHeight),
+        ) {
+            SiloGlassCapsule(hazeState, Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().clip(CircleShape)) { content() }
         }
     }
 }
@@ -148,14 +154,13 @@ private fun CastBarRow(
     val rooms = devices.activeRooms(playback?.sessionId).firstOrNull()?.takeIf { !state.isReconnecting && !starting }
     Row(
         modifier = modifier
-            .then(if (inline) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+            .fillMaxSize()
             .clickable(
                 role = Role.Button,
                 onClickLabel = stringResource(CommonR.string.topBar_remote_title),
                 onClick = onOpenRemote,
             )
-            .padding(start = 14.dp, end = 4.dp)
-            .padding(vertical = placement.verticalPadding),
+            .padding(start = 14.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (inline) 10.dp else 12.dp),
     ) {
@@ -264,7 +269,7 @@ private fun MiniBarThumb(artwork: SiloCastArtwork, placement: MiniBarPlacement) 
         modifier = Modifier
             .width(placement.posterWidth)
             .aspectRatio(2f / 3f)
-            .clip(RoundedCornerShape(if (placement == MiniBarPlacement.Card) 6.dp else 4.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHighest),
     ) {
         if (!artwork.posterUrl.isNullOrBlank()) {

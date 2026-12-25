@@ -273,7 +273,8 @@ zijn eigen plan (`plan()` hieronder). Het AI-vangnet stuurt meteen het eigen pla
   `SubtitlesRepository`); een gewisseld account of profiel stopt hem direct.
 - Versturen, pollen en de klare ondertitel aanzetten doen de upstream view models
   (`PlayerViewModel.startAiJob`, `TvPlayerViewModel.submitAiTranslate`), zodat de Nederlandse
-  ondertitel vanzelf aangaat zodra de server klaar is.
+  ondertitel vanzelf aangaat zodra de server klaar is. Upstream pauzeert de video tot de eerste regels er zijn; onze
+  knop en het AI-vangnet geven `davyflixPlaysOn = true` mee, zodat de video doorspeelt (`LiveSubtitleCoordinator.begin`).
 - Telefoon: knop bovenaan het ondertitelmenu in `TracksSheet` (boven Uit en de sporen), logica en
   kaart in `PlayerOverlay`.
 - TV: het ondertitelmenu van upstream (`HudSubtitlesMenu` in `TvPlayerHud`, sinds de sync van 17 december 2026)
@@ -290,7 +291,9 @@ zijn eigen plan (`plan()` hieronder). Het AI-vangnet stuurt meteen het eigen pla
   van de speler (`ActivePlayerHolder`), tot de job klaar is en de upstream view model het complete spoor aanzet. Een
   server zonder die functie geeft geen regels; dan verschijnt er niets extra. Job-id: telefoon
   `subtitleTools.activeJob`, TV `AiJobPhase.Running.jobId` (`// DavyFlix:` in `TvPlayerViewModel`). Aangeroepen uit
-  `PlayerOverlay` (telefoon) en `TvPlayerScreen` (TV).
+  `PlayerOverlay` (telefoon) en `TvPlayerScreen` (TV). Upstream toont zulke regels sinds december 2026 zelf via het
+  realtime-kanaal (`LiveSubtitleCoordinator`); heeft die een spoor, of koos de kijker een andere ondertitel
+  (`davyflixDismissed`), dan blijft onze overlay weg.
 
 ## Nederlandse ondertitels automatisch
 
@@ -434,7 +437,7 @@ Nederlandse zoeken), ontbrak daardoor in de pop-up ONDERTITELS op de pagina van 
 Kies je een rij uit deze lijst, dan start het afspelen op Automatisch en onthoudt de app de keuze per bestand; de
 speler zet dat spoor aan zodra het geladen is (hooguit 30 seconden wachten). Kies je Uit op de pagina,
 dan zet de speler ook geen automatische Nederlandse ondertitels aan. Plekken (gemarkeerd met
-`// DavyFlix:`): `SubtitlePickerSheet` in `MediaSelectors.kt`, `MovieDetailContent` en
+`// DavyFlix:`): `SubtitleSelectorRow` in `MediaSelectors.kt`, `MovieDetailContent` en
 `SeriesDetailContent` (telefoon), `TvPlaybackActionSelectors` in `TvPlaybackSelectorRow.kt` (TV).
 
 ## Automatische ondertitels op TV (alle talen)
@@ -513,16 +516,15 @@ en de kiezers `RoomsPickerSheet` (telefoon) en `TvRoomsPicker` (TV). De server l
 - `davyflix/kotlin-phone` is een extra `srcDir` van alleen de telefoon-app (`androidApp/build.gradle.kts`).
 - Telefoon en tablet: `DavyFlixRemote.kt` is het schermvullende afstandsbedieningsscherm, met de volumetoetsen voor het
   andere scherm; sluiten laat dat scherm doorspelen. `OpenScreens.kt` toont in "DavyFlix Control" de geopende schermen die
-  niets spelen, ook op een ander netwerk, en speelt er een titel op af. `DavyFlixRemoteHost` staat in `AppNavigation`.
+  niets spelen, ook op een ander netwerk, en speelt er een titel op af. `DavyFlixRemoteHost` staat in `RemoteOverlays`.
 - Een AIOStreams-stream (`virtual://`) mag op het andere scherm met een andere release van dezelfde titel starten
   (`DavyFlixRemoteStart.kt`, gebruikt in `MobileVideoPlaybackStarter` en `TvVideoPlaybackStarter`); een gewoon bestand niet.
 - Tik je op iets dat op een ander scherm speelt, dan opent altijd `DavyFlixRemote` (via de server), ook op je eigen wifi.
-- Glasstijl van Silo (#1556, #1568, #1570) op de telefoon: `SiloGlass.kt` maakt hem met onze Haze 1.6 (vervaging, kleuren en
-  lichtrand van Silo; de lichtbreking aan de randen vraagt Haze 2 met nieuwere Kotlin en Compose). Vanaf Android 13; daaronder
-  en over video het dichte donkere vlak. Zit op de vensters van DavyFlix Control (`SiloGlassSheet`), de vraag om hier af te
-  spelen (`RemotePlaybackPrompt`), de afspeelbalk, de tabbalk, menu's bij een aanraking (`TouchActionMenu`) en de knoppen van
-  `DavyFlixRemote`. `AppNavigation` levert de achtergrond (`LocalGlassBackdrop`, uit in de speler). Silo gebruikt op TV geen glas.
-- De schuiven gebruiken de `Slider` met `value`, want onze Material-versie heeft `SliderState(trackRange)` niet.
+- Glas: `SiloGlass.kt` en `SiloGlassSheet` zijn sinds de sync van 25 december 2026 ongewijzigd van upstream (Haze 2, met
+  lichtbreking). `DavyFlixRemote` en `OpenScreens` gebruiken ze; onze eigen versie met Haze 1.6 is weg. Op TV is er geen glas.
+- Een film of aflevering speelt op de telefoon in een eigen venster (`PlayerActivity`), dat klein kan doorspelen terwijl je
+  bladert. Alles wat over speler én app moet verschijnen staat daarom in `RemoteOverlays.kt`; `DavyFlixPresence` telt alle
+  zichtbare vensters mee, en een Live TV-zender openen pauzeert de kleine video (`LiveTvPlayerActivity.onStart`).
 - Alle plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`; zet ze na een sync terug.
 
 ## Live online- en bladerstatus
@@ -652,6 +654,9 @@ ooit ook in de gegenereerde branding-overlay (een "Silo"-tekst), haal hem dan hi
 
 ## Upstream bijhouden
 
+- De modules zijn gewone Android-modules (geen Kotlin Multiplatform meer): het DavyFlix-blok in de Gradle-bestanden voegt
+  mappen toe met `android.sourceSets.getByName("main").kotlin.directories`. Een extra dependency vraagt ook regels in
+  `gradle.lockfile` van die module.
 - Sync met Silo-Server/silo-android via GitHub "Sync fork" of een merge commit; nooit rebasen.
 - Na elke sync: `python3 davyflix/scripts/generate_branding.py`, en commit de gewijzigde
   overlay als er nieuwe of andere "Silo"-strings zijn.
