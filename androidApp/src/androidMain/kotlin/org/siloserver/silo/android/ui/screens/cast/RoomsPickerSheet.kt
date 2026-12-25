@@ -51,8 +51,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.Smartphone
-import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -62,7 +60,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -123,6 +120,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
+import eu.dragowing.davyflix.control.screenIcon
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.siloserver.silo.android.cast.SiloCastArtwork
@@ -476,13 +474,13 @@ private fun TitleScrubber(playing: NowPlaying, modifier: Modifier) {
     val state = stringResource(CommonR.string.player_progress_positionState, formatClockTime(live), formatClockTime(duration))
     val bar by animateDpAsState(if (dragging) 10.dp else 6.dp, motion(), label = "scrubber")
     val end = duration.coerceAtLeast(1.0).toFloat()
-    val slider = remember(end) { SliderState(trackRange = 0f..end) }
-    slider.value = if (duration > 0) live.toFloat() else 0f
     LeftToRight {
         Column(modifier) {
             // A bar without a thumb. It grows under the finger instead.
             Slider(
-                state = slider, onValueChange = { preview = it }, onValueChangeFinished = ::commit,
+                // DavyFlix: our Material version has no slider state with callbacks.
+                value = if (duration > 0) live.toFloat() else 0f, valueRange = 0f..end,
+                onValueChange = { preview = it }, onValueChangeFinished = ::commit,
                 interactionSource = interactions, enabled = duration > 0,
                 thumb = { Spacer(Modifier.size(1.dp, 24.dp)) },
                 track = {
@@ -550,6 +548,7 @@ private fun RoomList(
             .padding(start = start, end = Margin, bottom = 12.dp),
     ) {
         Title(actions.onClose, failure?.text())
+        eu.dragowing.davyflix.control.OpenRemoteRow(devices, picker.source) // DavyFlix: volume, quality, audio and subtitles.
         picker.everywhere?.let { on ->
             RoomRow(RoomsIcon, stringResource(CommonR.string.remote_devices_all), on = on) {
                 touch.switched(!on)
@@ -588,7 +587,7 @@ private fun rememberRoomTouch(): RoomTouch {
 private fun SwitchedRoom(room: Room, playing: NowPlaying, touch: RoomTouch, onRefused: () -> Unit) {
     val picker = playing.picker
     val devices = playing.devices
-    val symbol = if (room.device.isTv) Icons.Outlined.Tv else Icons.Outlined.Smartphone
+    val symbol = room.device.screenIcon // DavyFlix: a browser has its own icon.
     if (room.status == Room.Status.Elsewhere) {
         RoomRow(symbol, room.name(), room.suffix, room.statusText(picker), on = null) { devices.control(room.device) }
         return

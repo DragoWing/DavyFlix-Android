@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.CircularProgressIndicator
@@ -166,7 +167,9 @@ internal fun TvRoomsPicker(picker: RoomsPicker, title: TvRoomsTitle, devices: Re
                 key(room.device.id) {
                     val elsewhere = room.status == Room.Status.Elsewhere
                     RoomRow(
-                        if (room.device.isTv) Icons.Outlined.Tv else Icons.Outlined.Smartphone,
+                        if (room.device.isTv) Icons.Outlined.Tv
+                        else if (room.device.platform == "web") Icons.Outlined.Language // DavyFlix: a browser
+                        else Icons.Outlined.Smartphone,
                         listOfNotNull(room.name(), room.suffix).joinToString(" · "), room.statusText(picker),
                         Modifier.then(if (room.device.id == target) Modifier.focusRequester(first) else Modifier),
                         on = room.on.takeUnless { elsewhere }, joining = room.status == Room.Status.Joining, failed = room.failure != null,

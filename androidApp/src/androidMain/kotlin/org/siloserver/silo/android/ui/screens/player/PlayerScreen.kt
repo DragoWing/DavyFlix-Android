@@ -537,6 +537,7 @@ fun PlayerScreen(
             sourcePosition = viewModel::groupSourcePosition,
         )
     }
+    val phoneTuning = eu.dragowing.davyflix.control.rememberPhonePlayerTuning(viewModel, devices) // DavyFlix
     val remoteOwner = remember(viewModel) {
         RemotePlayer(
             position = remoteEngine::position,
@@ -560,6 +561,8 @@ fun PlayerScreen(
             autoAdvances = { viewModel.autoAdvances },
             asksIfWatching = { viewModel.asksIfWatching },
             audio = { viewModel.audioOutput.value },
+            controls = phoneTuning::controls, // DavyFlix
+            tune = phoneTuning::tune, // DavyFlix
         )
     }
     RemotePlayerBinding(devices, viewModel.uiState, remoteOwner) { sample ->
@@ -572,6 +575,7 @@ fun PlayerScreen(
             eligible = !inRoom && !castState.isConnected && shuffleId == null,
             buffering = sample.isBuffering,
             advancing = sample.isNextUpTransitioning && sample.error == null,
+            virtual = eu.dragowing.davyflix.control.DavyFlixRemoteStart.isVirtual(version), // DavyFlix
         )
     }
 

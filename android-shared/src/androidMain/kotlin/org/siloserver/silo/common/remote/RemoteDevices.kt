@@ -43,6 +43,7 @@ import org.siloserver.silo.network.apiv2.REMOTE_GROUP
 import org.siloserver.silo.network.apiv2.REMOTE_LAUNCH
 import org.siloserver.silo.network.apiv2.REMOTE_MOVE
 import org.siloserver.silo.network.apiv2.REMOTE_SAMPLE_TIME
+import org.siloserver.silo.network.apiv2.REMOTE_TUNE
 import org.siloserver.silo.network.apiv2.RemoteCommand
 import org.siloserver.silo.network.apiv2.RemoteDevice
 import org.siloserver.silo.network.apiv2.RemoteGroup
@@ -51,6 +52,8 @@ import org.siloserver.silo.network.apiv2.RemotePresence
 import org.siloserver.silo.network.apiv2.RemoteResponse
 import org.siloserver.silo.network.apiv2.RemoteSnapshot
 import org.siloserver.silo.network.apiv2.RemoteStart
+import org.siloserver.silo.network.apiv2.RemoteTuneControls
+import org.siloserver.silo.network.apiv2.RemoteTuning
 import org.siloserver.silo.watchtogether.RoomClockEstimator
 
 /** Values on the original media timeline, observed from the current native player. */
@@ -70,6 +73,8 @@ data class RemoteOutput(
     val buffering: Boolean = false,
     /** This player is replacing its episode with the next one, in place. */
     val advancing: Boolean = false,
+    /** DavyFlix: an AIOStreams release. Another screen may play another release of the same title. */
+    val virtual: Boolean = false,
 ) {
     val playing get() = eligible && !failed && presented && file != null && session != null
     fun presence(base: RemotePresence): RemotePresence {
@@ -96,7 +101,7 @@ internal suspend fun RemoteStart.presentOrExit(
     try {
         val frame = present() ?: return null
         if (frame.attempt != attempt || !frame.playing || frame.content != contentId ||
-            frame.file != fileId || !joining && frame.paused != paused
+            frame.file != fileId && !frame.virtual || !joining && frame.paused != paused
         ) return null
         accepted = true
         return frame
@@ -145,6 +150,10 @@ class RemotePlayer(
     val audio: () -> AudioOutput? = { null },
     /** The TV changes its display mode. It shows black meanwhile, and its sound can stop. */
     val displaySettles: () -> Boolean = { false },
+    /** DavyFlix: what a remote can change here, beside Play, Pause and Seek. Null while it cannot. */
+    val controls: () -> RemoteTuneControls? = { null },
+    /** DavyFlix: carries out what a remote changed. False when nothing of it was possible. */
+    val tune: (RemoteTuning) -> Boolean = { false },
 ) {
     fun setSpeed(value: Double?) { speeds?.invoke(value) }
 
@@ -610,6 +619,17 @@ class RemoteDevices(
 
     fun closePicker() { pickerOpen.value = false }
 
+    /** DavyFlix: changes the volume, speed, quality or tracks of [device] alone, here or on another screen. */
+    fun tune(device: RemoteDevice, tuning: RemoteTuning) {
+        val session = device.sessionId ?: return
+        if (device.id == mutable.value.roster?.selfId && output.value?.session == session) {
+            player?.tune?.invoke(tuning)
+            wake.value++
+            return
+        }
+        connection?.submit(RemoteOperation(UUID.randomUUID().toString(), REMOTE_TUNE, device.id, session, tuning = tuning))
+    }
+
     /** Points the picker at the playback on [source]. */
     fun control(source: RemoteDevice) { connection?.change { roster -> control(source, roster) } }
 
@@ -999,7 +1019,38 @@ class RemoteDevices(
             val report = reports.next(read(frame))
             // A stream can end before the length it promises. The others go by that length.
             val position = if (report.playing || frame.paused) report.position else maxOf(report.position, frame.duration)
-            return frame.copy(position = position, paused = !report.playing).presence(base).copy(sampledAtMs = report.serverMs)
+            return frame.copy(position = position, paused = !report.playing).presence(base)
+                .copy(sampledAtMs = report.serverMs, controls = controlsHere().also { toldControls = it; toldAtMs = SystemClock.elapsedRealtime() })
+        }
+
+        /** DavyFlix: the controls as last sent, so a change on this screen reaches the remotes at once. */
+        private var toldControls: RemoteTuneControls? = null
+        private var toldAtMs = 0L
+        private fun controlsHere(): RemoteTuneControls? = player?.controls?.invoke()?.clean()
+
+        /** DavyFlix: tunings this player took already. The server repeats one until it has the answer. */
+        private val tuned = linkedSetOf<String>()
+
+        /**
+         * DavyFlix: takes the changes for this player alone out of [snapshot] and carries them out at once.
+         * They stay out of the way of starts, stops and the clock of a group, which go one by one.
+         */
+        private fun takeTunings(snapshot: RemoteSnapshot): RemoteSnapshot {
+            val (tunings, others) = snapshot.commands.partition { it.action == REMOTE_TUNE }
+            if (tunings.isEmpty()) return snapshot
+            tunings.filter { tuned.add(it.id) }.forEach { command ->
+                val tuning = command.tuning
+                val owner = player?.takeIf { tuning != null && output.value?.session == command.sessionId }
+                val done = owner != null && tuning != null && owner.tune(tuning)
+                work.launch {
+                    val reply = api.remoteRespond(scope, RemoteResponse(command.id, if (done) "applied" else "failed"))
+                    if (!current() || refused(reply)) return@launch
+                    if (reply is ApiResult.Success) receive(reply.data) else if (reply !is ApiResult.Error) tuned.remove(command.id)
+                    wake.value++
+                }
+            }
+            while (tuned.size > 64) tuned.remove(tuned.first())
+            return snapshot.copy(commands = others)
         }
 
         /** What plays here, also while it has no picture for a moment. */
@@ -1116,6 +1167,10 @@ class RemoteDevices(
                 wasVisible = visible
                 if (settle() && mutable.value.roster?.commands?.isEmpty() == true && running?.isActive != true) realign(catchUpOnly = true)
                 if (owesReport()) tell()
+                // DavyFlix: somebody changed the volume, speed, quality or a track at this screen.
+                if (plays && SystemClock.elapsedRealtime() - toldAtMs >= CONTROLS_MS && playedHere()?.takeIf { it.session != leftBehind } != null &&
+                    controlsHere() != toldControls
+                ) wake.value++
             }
         }
 
@@ -1390,8 +1445,9 @@ class RemoteDevices(
             }
         }
 
-        private fun receive(snapshot: RemoteSnapshot): Boolean {
-            if (snapshot.selfId.isBlank()) return false
+        private fun receive(received: RemoteSnapshot): Boolean {
+            if (received.selfId.isBlank()) return false
+            val snapshot = takeTunings(received) // DavyFlix
             val before = mutable.value
             val last = before.roster
             if (last != null && (last.selfId != snapshot.selfId || last.revision > snapshot.revision ||
@@ -1628,7 +1684,7 @@ class RemoteDevices(
             // Autoplay got here first. Closing the player now would take away the episode the group is on.
             if (cmd.followsEpisode && (source.advancing || source.session != cmd.sessionId)) return null
             if (!source.playing && cmd.action != "stop" || owner !== player || source.session != cmd.sessionId ||
-                source.content != cmd.contentId || source.file.toString() != cmd.fileId
+                source.content != cmd.contentId || source.file.toString() != cmd.fileId && !source.virtual // DavyFlix
             ) return failed
             settle()
             // Out of sight nothing starts by itself. The screen says so, and the others go on without it.
@@ -2021,6 +2077,8 @@ class RemoteDevices(
         const val ALONE_SECONDS = 0.25
         const val MAX_TELLING = 3
         const val UNREACHED_MS = 2_000L
+        /** DavyFlix: at most this often for a volume somebody is sliding. */
+        const val CONTROLS_MS = 500L
         /** An answer this much slower than the best one says less about the server's clock. */
         const val SLOWER_MS = 5L
         const val SLOW_SAMPLE_MS = 5_000L

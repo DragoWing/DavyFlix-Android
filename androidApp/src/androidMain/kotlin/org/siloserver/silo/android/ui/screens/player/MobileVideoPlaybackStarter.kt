@@ -305,7 +305,11 @@ internal class MobileVideoPlaybackStarter(
             val configuredAudioLanguage = playerSettingsStore.audioLanguageFlow
                 .first().ifBlank { null }
             val room = request.room
-            if (request.remoteAttempt != null && watchDetail.versions.none { it.fileId == request.preferredFileId }) {
+            // DavyFlix: a title from another screen may start on another AIOStreams release.
+            val mayChangeRelease = eu.dragowing.davyflix.control.DavyFlixRemoteStart.mayChangeRelease(
+                request.remoteAttempt, request.preferredFileId, watchDetail.versions,
+            )
+            if (!mayChangeRelease && request.remoteAttempt != null && watchDetail.versions.none { it.fileId == request.preferredFileId }) {
                 return failure(
                     request.contentId,
                     MobilePlayerStartErrors.NO_VERSIONS,
@@ -337,7 +341,7 @@ internal class MobileVideoPlaybackStarter(
                         }
                     }
             }
-            val allowAlternateVersions = request.allowAlternateVersions()
+            val allowAlternateVersions = if (mayChangeRelease) true else request.allowAlternateVersions() // DavyFlix
             // The series subtitle choice as this file holds it, by signature.
             val seriesSubtitleSignature = watchDetail.effectiveSubtitleTrackSignature
                 ?.takeUnless { watchDetail.effectiveSubtitleMode.equals("off", ignoreCase = true) }
@@ -532,7 +536,7 @@ internal class MobileVideoPlaybackStarter(
                 ?: readyV3.plan.effectiveMediaFileId
                 ?: version.fileId
             if ((room != null && effectiveFileId != room.fileId) ||
-                (request.remoteAttempt != null && effectiveFileId != request.preferredFileId)
+                (!mayChangeRelease && request.remoteAttempt != null && effectiveFileId != request.preferredFileId)
             ) {
                 stopAllocatedButUnpublishedSession(allocatedButUnpublishedSessionId)
                 allocatedButUnpublishedSessionId = null

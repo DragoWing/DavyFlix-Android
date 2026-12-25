@@ -759,6 +759,9 @@ fun TvPlayerScreen(
         )
     }
     remoteEngine.Bind(videoBackend?.player, playWhenReadyReconciliationGate)
+    val tvTuning = eu.dragowing.davyflix.control.rememberTvPlayerTuning( // DavyFlix
+        viewModel, siloCastReceiver, devices, mediaController, playbackSpeed,
+    )
     val remoteOwner = remember(viewModel) {
         RemotePlayer(
             position = remoteEngine::position,
@@ -781,6 +784,8 @@ fun TvPlayerScreen(
             asksIfWatching = { viewModel.asksIfWatching },
             audio = { viewModel.audioOutput.value },
             displaySettles = DisplayModeSwitchGuard::isSettling,
+            controls = tvTuning::controls, // DavyFlix
+            tune = tvTuning::tune, // DavyFlix
         )
     }
     RemotePlayerBinding(devices, viewModel.uiState, remoteOwner) { sample ->
@@ -792,6 +797,9 @@ fun TvPlayerScreen(
             eligible = watchParty == null && sample.shuffle == null,
             buffering = sample.isBuffering,
             advancing = sample.isNextUpTransitioning && sample.error == null,
+            virtual = eu.dragowing.davyflix.control.DavyFlixRemoteStart.isVirtual( // DavyFlix
+                sample.fileVersions.firstOrNull { it.fileId == (sample.selectedFileId ?: sample.mediaFileId) },
+            ),
         )
     }
     // The viewer chose to leave with the TV's own remote: a phone controlling

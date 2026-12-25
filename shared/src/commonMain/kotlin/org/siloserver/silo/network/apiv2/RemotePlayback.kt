@@ -32,6 +32,8 @@ data class RemotePresence(
     val revision: Long = 0,
     @SerialName("wait_ms") val waitMs: Int = 0,
     val features: List<String>? = null,
+    /** DavyFlix: what a remote can change here. */
+    val controls: RemoteTuneControls? = null,
 )
 
 @Serializable
@@ -46,6 +48,8 @@ data class RemoteDevice(
     val paused: Boolean = false,
     @SerialName("group_id") val groupId: String? = null,
     val leader: Boolean = false,
+    /** DavyFlix: what a remote can change on this screen. */
+    val controls: RemoteTuneControls? = null,
 ) {
     /** A sync reports source time at the snapshot, up to one long poll before the tap. */
     fun jumpPosition(deltaSeconds: Int, elapsedMs: Long): Double {
@@ -80,6 +84,8 @@ data class RemoteOperation(
     @SerialName("audio_track_id") val audioTrackId: String? = null,
     @SerialName("subtitle_track_id") val subtitleTrackId: String? = null,
     @SerialName("subtitles_off") val subtitlesOff: Boolean? = null,
+    /** DavyFlix: the changes of a [REMOTE_TUNE]. */
+    val tuning: RemoteTuning? = null,
 )
 
 @Serializable
@@ -170,6 +176,8 @@ data class RemoteCommand(
     /** The device whose viewer asks for this, for as long as it stays signed in. Not its id in the roster. */
     @SerialName("requested_by") val requestedBy: String? = null,
     @SerialName("requested_by_name") val requestedByName: String? = null,
+    /** DavyFlix: what a [REMOTE_TUNE] changes. */
+    val tuning: RemoteTuning? = null,
 ) {
     fun remainingMs(nowMs: Long): Long = expiresAtMs?.let { (it - nowMs).coerceAtLeast(0) } ?: 0
 

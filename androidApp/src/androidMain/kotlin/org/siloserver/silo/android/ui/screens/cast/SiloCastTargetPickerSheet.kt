@@ -172,6 +172,11 @@ fun SiloCastTargetPickerSheet(
             SectionTitle(stringResource(CommonR.string.cast_picker_playingNow))
             SheetGroup(playing, { it.session }) { rooms ->
                 PlayingRow(rooms) {
+                    // DavyFlix: the remote through the server works for every screen, on any network.
+                    if (eu.dragowing.davyflix.control.DavyFlixRemote.open(devices, rooms.session)) {
+                        onDismiss()
+                        return@PlayingRow
+                    }
                     // A TV this phone cannot reach itself is still controlled through the server.
                     val tv = rooms.tvs.firstNotNullOfOrNull { displayedTargets.singleNamed(it.name, it.isRoku) }
                     if (tv != null && !controller.needsPairing(tv)) {
@@ -238,6 +243,18 @@ fun SiloCastTargetPickerSheet(
                 }
             }
         }
+        // DavyFlix: every other screen of this profile that is open, also TVs and browsers on another network.
+        eu.dragowing.davyflix.control.OpenScreens(
+            devices,
+            listed = displayedTargets.map { it.name } + phones.map { it.name },
+            onLaunch = launchRequest?.takeIf { it.playback.fileId != null && it.serverId == activeServerId }?.let { request ->
+                { device ->
+                    controller.launchOnPhone(devices, device, request.playback)
+                    onDismiss()
+                }
+            },
+            launching = launchRequest != null,
+        )
         // Play goes to a TV until the viewer lets go of it.
         if (launchRequest == null && state.hasActiveSession) {
             Text(
