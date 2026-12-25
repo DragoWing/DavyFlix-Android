@@ -55,7 +55,7 @@ internal fun SiloGlassSheet(title: String, onDismiss: () -> Unit, content: @Comp
             Column(
                 Modifier.fillMaxWidth().heightIn(max = maxHeight).clip(RoundedCornerShape(SheetCornerRadius))
                     // The glass samples the page without the scrim over it, so bright posters would wash out the text.
-                    .background(Color.Black.copy(alpha = 0.34f)),
+                    .background(GlassPanelScrim),
             ) {
                 Box(Modifier.fillMaxWidth().padding(16.dp)) {
                     Text(

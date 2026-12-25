@@ -516,8 +516,13 @@ en de kiezers `RoomsPickerSheet` (telefoon) en `TvRoomsPicker` (TV). De server l
   niets spelen, ook op een ander netwerk, en speelt er een titel op af. `DavyFlixRemoteHost` staat in `AppNavigation`.
 - Een AIOStreams-stream (`virtual://`) mag op het andere scherm met een andere release van dezelfde titel starten
   (`DavyFlixRemoteStart.kt`, gebruikt in `MobileVideoPlaybackStarter` en `TvVideoPlaybackStarter`); een gewoon bestand niet.
-- Niet overgenomen: het glas-uiterlijk van Silo (#1556, #1568, #1570). De schuiven gebruiken de `Slider` met `value`,
-  want onze Material-versie heeft `SliderState(trackRange)` niet.
+- Tik je op iets dat op een ander scherm speelt, dan opent altijd `DavyFlixRemote` (via de server), ook op je eigen wifi.
+- Glasstijl van Silo (#1556, #1568, #1570) op de telefoon: `SiloGlass.kt` maakt hem met onze Haze 1.6 (vervaging, kleuren en
+  lichtrand van Silo; de lichtbreking aan de randen vraagt Haze 2 met nieuwere Kotlin en Compose). Vanaf Android 13; daaronder
+  en over video het dichte donkere vlak. Zit op de vensters van DavyFlix Control (`SiloGlassSheet`), de vraag om hier af te
+  spelen (`RemotePlaybackPrompt`), de afspeelbalk, de tabbalk, menu's bij een aanraking (`TouchActionMenu`) en de knoppen van
+  `DavyFlixRemote`. `AppNavigation` levert de achtergrond (`LocalGlassBackdrop`, uit in de speler). Silo gebruikt op TV geen glas.
+- De schuiven gebruiken de `Slider` met `value`, want onze Material-versie heeft `SliderState(trackRange)` niet.
 - Alle plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`; zet ze na een sync terug.
 
 ## Live online- en bladerstatus

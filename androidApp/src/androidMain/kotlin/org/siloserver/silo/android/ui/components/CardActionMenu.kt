@@ -1,5 +1,9 @@
 package org.siloserver.silo.android.ui.components
 
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -135,6 +139,9 @@ internal fun TouchActionMenu(
     val position = TouchMenuPosition(press, bounds, margin)
     val maxWidth = with(density) { bounds.width.toDp().coerceAtMost(320.dp) }
     val maxHeight = with(density) { position.availableHeight.toDp() }
+    // DavyFlix: Silo's glass. A menu opened from a sheet or a dialog has another window behind it and stays dense.
+    val hostWindow = LocalView.current.rootView
+    val glass = LocalGlassBackdrop.current?.takeIf { it.window === hostWindow && supportsLiquidGlass }?.content
 
     Popup(
         popupPositionProvider = position,
@@ -148,16 +155,23 @@ internal fun TouchActionMenu(
                 .then(modifier)
                 .trackMenuPress(),
             shape = RoundedCornerShape(MenuDimens.cornerRadius),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = if (glass != null) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
             shadowElevation = 12.dp,
-            border = BorderStroke(MenuDimens.borderThickness, MaterialTheme.colorScheme.outlineVariant),
+            border = if (glass != null) null else BorderStroke(MenuDimens.borderThickness, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            Column(
-                modifier = Modifier.width(IntrinsicSize.Max)
-                    .verticalScroll(scrollState)
-                    .padding(vertical = 8.dp),
-                content = content,
-            )
+            Box(propagateMinConstraints = true) {
+                if (glass != null) {
+                    SiloGlassCapsule(glass, Modifier.matchParentSize(), cornerRadius = MenuDimens.cornerRadius)
+                    Box(Modifier.matchParentSize().background(GlassPanelScrim))
+                }
+                Column(
+                    modifier = Modifier.width(IntrinsicSize.Max)
+                        .verticalScroll(scrollState)
+                        .padding(vertical = 8.dp),
+                    content = content,
+                )
+            }
         }
     }
 }

@@ -1,5 +1,15 @@
 package eu.dragowing.davyflix.control
 
+import org.siloserver.silo.android.ui.components.TopBarGlassButton
+import org.siloserver.silo.android.ui.components.SiloGlassCapsule
+import org.siloserver.silo.android.ui.components.LocalGlassBackdrop
+import org.siloserver.silo.android.ui.components.GlassBackdrop
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.HazeState
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
 import android.app.Dialog
 import android.view.KeyEvent
 import androidx.compose.foundation.background
@@ -111,6 +121,9 @@ private val Quiet = Paper.copy(alpha = 0.62f)
 private val Problem = Color(0xFFFF6961)
 private val Chip = Color.White.copy(alpha = 0.10f)
 
+/** The artwork behind the remote, for the glass of its buttons. */
+private val LocalGlass = staticCompositionLocalOf<HazeState?> { null }
+
 /** How long a playback may be away, such as between two streams, before its remote closes. */
 private const val AWAY_MS = 6_000L
 
@@ -203,12 +216,24 @@ private fun RemotePage(devices: RemoteDevices, source: RemoteDevice, away: Boole
     val screens = state.roster?.devices.orEmpty()
         .filter { it.id == source.id || source.groupId != null && it.groupId == source.groupId }
         .sortedByDescending { it.id == source.id }.ifEmpty { listOf(source) }
-    DetailPageSurface(
-        backdropUrl = artwork.backdropUrl ?: artwork.posterUrl,
-        backdropThumbhash = if (artwork.backdropUrl != null) artwork.backdropThumbhash else artwork.posterThumbhash,
-        tint = Color(0xFF101115),
-    ) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).safeDrawingPadding()) {
+    // Its buttons show the artwork, and its menus the whole remote.
+    val glass = rememberHazeState()
+    val page = rememberHazeState()
+    val window = LocalView.current.rootView
+    Box(Modifier.fillMaxSize().hazeSource(page)) {
+        Box(Modifier.fillMaxSize().hazeSource(glass)) {
+            DetailPageSurface(
+                backdropUrl = artwork.backdropUrl ?: artwork.posterUrl,
+                backdropThumbhash = if (artwork.backdropUrl != null) artwork.backdropThumbhash else artwork.posterThumbhash,
+                tint = Color(0xFF101115),
+            ) { Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f))) }
+        }
+        CompositionLocalProvider(
+            LocalGlass provides glass,
+            LocalGlassBackdrop provides remember(page, window) { GlassBackdrop(page, window) },
+            LocalContentColor provides Paper,
+        ) {
+        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
             val wide = maxWidth >= 600.dp && maxWidth > maxHeight
             val poster: Dp = if (wide) minOf(maxHeight * 0.6f, 380.dp) else minOf(maxHeight * 0.34f, 340.dp)
             Column(Modifier.fillMaxSize()) {
@@ -239,14 +264,15 @@ private fun RemotePage(devices: RemoteDevices, source: RemoteDevice, away: Boole
                 }
             }
         }
+        }
     }
 }
 
 @Composable
 private fun TopBar(devices: RemoteDevices, source: RemoteDevice, screens: List<RemoteDevice>) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(DavyFlixRemote::close, Modifier.size(48.dp)) {
-            Icon(Icons.Filled.KeyboardArrowDown, stringResource(CommonR.string.cast_remote_minimize), Modifier.size(30.dp), tint = Paper)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        TopBarGlassButton(LocalGlass.current, DavyFlixRemote::close) {
+            Icon(Icons.Filled.KeyboardArrowDown, stringResource(CommonR.string.cast_remote_minimize), Modifier.size(28.dp), tint = Paper)
         }
         val where = if (screens.size > 2) "${source.name} +${screens.size - 1}" else screens.joinToString(" + ") { it.name }
         Text(
@@ -254,7 +280,7 @@ private fun TopBar(devices: RemoteDevices, source: RemoteDevice, screens: List<R
             color = Quiet, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelLarge,
         )
-        IconButton({ devices.openPicker(source.sessionId) }, Modifier.size(48.dp)) {
+        TopBarGlassButton(LocalGlass.current, { devices.openPicker(source.sessionId) }) {
             Icon(RoomsIcon, stringResource(CommonR.string.remote_devices_title), Modifier.size(24.dp), tint = Paper)
         }
     }
@@ -306,8 +332,10 @@ private fun Controls(devices: RemoteDevices, source: RemoteDevice, screens: List
         Transport(devices, source, paused = state.isPaused(source), enabled = !away)
         screens.forEach { screen -> key(screen.id) { Volume(devices, screen, named = screens.size > 1, enabled = !away) } }
         Choices(devices, source, grouped = screens.size > 1, enabled = !away)
+        Box {
+        SiloGlassCapsule(LocalGlass.current, Modifier.matchParentSize())
         Row(
-            Modifier.clip(CircleShape).background(Chip).clickable(enabled = !away, role = Role.Button) {
+            Modifier.clip(CircleShape).clickable(enabled = !away, role = Role.Button) {
                 devices.control(source)
                 devices.stopEverywhere()
                 DavyFlixRemote.close()
@@ -319,6 +347,7 @@ private fun Controls(devices: RemoteDevices, source: RemoteDevice, screens: List
                 stringResource(if (screens.size > 1) CommonR.string.remote_devices_stopAll else CommonR.string.cast_remote_stopPlayback),
                 color = Paper, style = MaterialTheme.typography.labelLarge,
             )
+        }
         }
         Spacer(Modifier.height(8.dp))
     }
@@ -526,8 +555,9 @@ private fun Choice(
     val (selected, want) = rememberWish(told)
     Box(modifier) {
         val current = entries.find { it.id == selected }?.label
+        SiloGlassCapsule(LocalGlass.current, Modifier.matchParentSize(), cornerRadius = 18.dp)
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Chip)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
                 .semantics { current?.let { stateDescription = it } }
                 .clickable(enabled = enabled, role = Role.Button) { open = true }
                 .heightIn(min = 72.dp).padding(vertical = 10.dp, horizontal = 6.dp),

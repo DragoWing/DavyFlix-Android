@@ -82,13 +82,16 @@ fun SiloDialog(
     message: String? = null,
     icon: ImageVector? = null,
     iconTint: Color = SiloForeground,
+    // DavyFlix: Silo's glass, over [LocalGlassBackdrop].
+    glass: Boolean = false,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val confirmation = content == null
     SiloDialogWindow(
         onDismissRequest = onDismissRequest,
         compact = confirmation,
-        press = if (confirmation) rememberMenuPress() else null,
+        // A glass dialog opens on its own, so the last tap is not where it belongs.
+        press = if (confirmation && !glass) rememberMenuPress() else null,
         verticalMargin = 24.dp,
     ) {
         val shape = RoundedCornerShape(28.dp)
@@ -101,14 +104,22 @@ fun SiloDialog(
             else -> iconTint
         }
         val initialFocus = remember { FocusRequester() }
+        val backdrop = LocalGlassBackdrop.current?.content.takeIf { glass && supportsLiquidGlass }
+        Box {
+        if (backdrop != null) SiloGlassCapsule(backdrop, Modifier.matchParentSize(), cornerRadius = 28.dp)
         Column(
             modifier = modifier
                 .then(if (confirmation) Modifier else Modifier.padding(horizontal = 22.dp, vertical = 24.dp))
                 .widthIn(max = 420.dp)
                 .fillMaxWidth()
                 .clip(shape)
-                .background(colors.surfaceContainerHigh)
-                .border(1.dp, colors.outlineVariant, shape)
+                .then(
+                    if (backdrop != null) {
+                        Modifier.background(GlassPanelScrim)
+                    } else {
+                        Modifier.background(colors.surfaceContainerHigh).border(1.dp, colors.outlineVariant, shape)
+                    },
+                )
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 22.dp, vertical = 24.dp),
             horizontalAlignment = alignment,
@@ -166,6 +177,7 @@ fun SiloDialog(
                     }
                 }
             }
+        }
         }
     }
 }

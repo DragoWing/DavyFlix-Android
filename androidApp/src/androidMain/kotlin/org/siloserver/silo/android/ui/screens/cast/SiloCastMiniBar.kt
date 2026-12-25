@@ -1,11 +1,17 @@
 package org.siloserver.silo.android.ui.screens.cast
 
+import org.siloserver.silo.android.ui.components.SiloGlassCapsule
+import org.siloserver.silo.android.ui.components.GlassPanelScrim
+import dev.chrisbanes.haze.HazeState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +36,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -67,7 +72,8 @@ private enum class MiniBarPlacement(val posterWidth: Dp, val verticalPadding: Dp
 /**
  * The tab bar hosts the remote above its tabs or [inline] beside the minimized
  * tab. Both placements use [sharedArtwork] so the poster survives the move.
- * Other screens set [drawsCard] and supply their own navigation bar insets.
+ * Other screens set [drawsCard] and supply their own navigation bar insets. The card
+ * is a capsule of glass over the content on [hazeState].
  */
 @Composable
 fun SiloCastMiniBar(
@@ -77,6 +83,7 @@ fun SiloCastMiniBar(
     inline: Boolean = false,
     sharedArtwork: SiloCastArtwork? = null,
     drawsCard: Boolean = true,
+    hazeState: HazeState? = null,
     devices: RemoteDevices = koinInject(),
 ) {
     val state by controller.state.collectAsState()
@@ -107,16 +114,13 @@ fun SiloCastMiniBar(
         exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
         modifier = modifier,
     ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            shadowElevation = 8.dp,
-            shape = RoundedCornerShape(14.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            content = content,
-        )
+        // DavyFlix: Silo's glass capsule.
+        Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).widthIn(max = 480.dp).fillMaxWidth()) {
+            SiloGlassCapsule(hazeState, Modifier.matchParentSize())
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                Box(Modifier.clip(CircleShape).background(GlassPanelScrim)) { content() }
+            }
+        }
     }
 }
 

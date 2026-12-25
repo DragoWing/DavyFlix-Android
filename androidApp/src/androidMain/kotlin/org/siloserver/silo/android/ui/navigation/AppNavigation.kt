@@ -1,8 +1,13 @@
 package org.siloserver.silo.android.ui.navigation
 
+import org.siloserver.silo.android.ui.screens.cast.RemotePlaybackPrompt
+import org.siloserver.silo.android.ui.components.LocalGlassBackdrop
+import org.siloserver.silo.android.ui.components.GlassBackdrop
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
+import androidx.compose.ui.platform.LocalView
 import org.siloserver.silo.common.remote.RemoteDevices
 import org.siloserver.silo.common.remote.whileRemoteAppVisible
-import org.siloserver.silo.common.remote.IncomingRemotePlayback
 import org.siloserver.silo.common.remote.RemotePlaybackStatus
 import android.widget.Toast
 import org.siloserver.silo.android.ui.metadata.*
@@ -857,7 +862,6 @@ fun AppNavigation(
     LaunchedEffect(remoteDevices, siloCastController) {
         remoteDevices.moves.collect(siloCastController::follow)
     }
-    IncomingRemotePlayback(remoteDevices)
 
     ProvideCardOverlays(store = overlayPrefsStore, sessionKey = overlaySessionKey) {
     ProvideCardPresentation(store = cardPresentationStore, sessionKey = overlaySessionKey) {
@@ -872,7 +876,12 @@ fun AppNavigation(
     // One hand-off shared by every media source. It also carries the browse
     // deck used by the horizontally paged detail sheet.
     val heroSourceHandoff = remember { HeroSourceHandoff() }
+    // DavyFlix: the pages, for Silo's glass in sheets, menus, dialogs and the remote bar. Never the video.
+    val pageGlass = rememberHazeState()
+    val window = LocalView.current.rootView
+    val overVideo = currentEntry?.destination?.route == Route.Player.ROUTE
     CompositionLocalProvider(
+        LocalGlassBackdrop provides remember(pageGlass, window) { GlassBackdrop(pageGlass, window) },
         LocalManagement provides metadata.management,
         LocalSharedTransitionScope provides this,
         LocalHeroSourceHandoff provides heroSourceHandoff,
@@ -899,7 +908,7 @@ fun AppNavigation(
         // Fill the bounded Surface so destinations get a bounded height. Without
         // this the host wraps to content, leaking unbounded height into screens
         // like the reader whose WebView paginates against the viewport height.
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().then(if (overVideo) Modifier else Modifier.hazeSource(pageGlass)),
         // A detail pull already animates the departing page. Keep the source
         // visible underneath it, and use the usual fades for other navigation.
         enterTransition = { fadeIn(tween(PageFadeDurationMs)) },
@@ -2436,6 +2445,8 @@ fun AppNavigation(
                     }
                 }
             }
+            // DavyFlix: nothing can sample the video, so menus over it stay opaque.
+            CompositionLocalProvider(LocalGlassBackdrop provides null) {
             PlayerScreen(
                 remotePlayback = remoteStart,
                 libraryId = backStackEntry.arguments?.getString("libraryId")?.toIntOrNull(),
@@ -2455,6 +2466,7 @@ fun AppNavigation(
                 navController = navController,
                 viewModel = playerViewModel,
             )
+            }
         }
 
         // ---- Personal data ----
@@ -2591,6 +2603,7 @@ fun AppNavigation(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding(),
+                hazeState = pageGlass, // DavyFlix
             )
         }
 
@@ -2633,6 +2646,7 @@ fun AppNavigation(
             Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 72.dp, start = 16.dp, end = 16.dp),
         )
 
+        RemotePlaybackPrompt(remoteDevices, overVideo = overVideo)
         eu.dragowing.davyflix.control.DavyFlixRemoteHost(remoteDevices) // DavyFlix: full-screen remote for another screen.
         // Above the player, which can close or open underneath it.
         org.siloserver.silo.android.ui.screens.cast.RoomsPickerHost(

@@ -556,6 +556,7 @@ fun MainScreen(
                     },
                     tabs = visibleTabs,
                     accessory = bottomNavAccessory,
+                    hazeState = hazeState, // DavyFlix
                 )
             }
         },
