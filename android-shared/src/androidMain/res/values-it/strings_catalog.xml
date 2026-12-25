@@ -4975,4 +4975,22 @@
     <string name="remote_devices_title">Dispositivi</string>
     <string name="remote_devices_unsupported">Impossibile riprodurre questa versione su %1$s. Prova un’altra versione.</string>
     <string name="web_profiles_allowances_allowedByCollection">Consentito tramite una raccolta</string>
+    <string name="remote_devices_accept">Accetta</string>
+    <string name="remote_devices_add">Aggiungi</string>
+    <string name="remote_devices_all">Riproduci su tutte le TV</string>
+    <string name="remote_devices_decline">Rifiuta</string>
+    <string name="remote_devices_failed">Impossibile modificare la riproduzione. Riprova.</string>
+    <string name="remote_devices_here">Riproduci qui</string>
+    <string name="remote_devices_invite">Riprodurre su questo dispositivo?</string>
+    <string name="remote_devices_joining">Accesso alla riproduzione…</string>
+    <string name="remote_devices_limit">Nessuno stream disponibile. Sposta invece la riproduzione.</string>
+    <string name="remote_devices_move">Sposta</string>
+    <string name="remote_devices_moving">Spostamento della riproduzione…</string>
+    <string name="remote_devices_name">Nome del gruppo</string>
+    <string name="remote_devices_only">Solo qui</string>
+    <string name="remote_devices_remove">Rimuovi</string>
+    <string name="remote_devices_save">Salva gruppo</string>
+    <string name="remote_devices_skipped">Impossibile avviare la riproduzione su %1$s.</string>
+    <string name="remote_devices_stopAll">Interrompi ovunque</string>
+    <string name="remote_devices_thisDevice">Questo dispositivo</string>
 </resources>

@@ -4743,4 +4743,22 @@
     <string name="remote_devices_title">Perangkat</string>
     <string name="remote_devices_unsupported">%1$s tidak dapat memutar versi ini. Coba versi lain.</string>
     <string name="web_profiles_allowances_allowedByCollection">Diizinkan melalui koleksi</string>
+    <string name="remote_devices_accept">Terima</string>
+    <string name="remote_devices_add">Tambahkan</string>
+    <string name="remote_devices_all">Putar di semua TV</string>
+    <string name="remote_devices_decline">Tolak</string>
+    <string name="remote_devices_failed">Tidak dapat mengubah pemutaran. Coba lagi.</string>
+    <string name="remote_devices_here">Putar di sini</string>
+    <string name="remote_devices_invite">Putar di perangkat ini?</string>
+    <string name="remote_devices_joining">Bergabung ke pemutaran…</string>
+    <string name="remote_devices_limit">Tidak ada stream yang tersedia. Pindahkan pemutaran saja.</string>
+    <string name="remote_devices_move">Pindahkan</string>
+    <string name="remote_devices_moving">Memindahkan pemutaran…</string>
+    <string name="remote_devices_name">Nama grup</string>
+    <string name="remote_devices_only">Hanya di sini</string>
+    <string name="remote_devices_remove">Hapus</string>
+    <string name="remote_devices_save">Simpan grup</string>
+    <string name="remote_devices_skipped">Tidak dapat memulai pemutaran di %1$s.</string>
+    <string name="remote_devices_stopAll">Hentikan di semua perangkat</string>
+    <string name="remote_devices_thisDevice">Perangkat ini</string>
 </resources>

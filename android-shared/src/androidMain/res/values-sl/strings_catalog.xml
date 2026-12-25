@@ -5091,4 +5091,22 @@
     <string name="remote_devices_title">Naprave</string>
     <string name="remote_devices_unsupported">Te različice ni mogoče predvajati na: %1$s. Izberite drugo različico.</string>
     <string name="web_profiles_allowances_allowedByCollection">Dovoljeno prek zbirke</string>
+    <string name="remote_devices_accept">Sprejmi</string>
+    <string name="remote_devices_add">Dodaj</string>
+    <string name="remote_devices_all">Predvajaj na vseh TV</string>
+    <string name="remote_devices_decline">Zavrni</string>
+    <string name="remote_devices_failed">Predvajanja ni bilo mogoče spremeniti. Poskusite znova.</string>
+    <string name="remote_devices_here">Predvajaj tukaj</string>
+    <string name="remote_devices_invite">Želite predvajati v tej napravi?</string>
+    <string name="remote_devices_joining">Pridruževanje predvajanju …</string>
+    <string name="remote_devices_limit">Ni razpoložljivih pretokov. Namesto tega premaknite predvajanje.</string>
+    <string name="remote_devices_move">Premakni</string>
+    <string name="remote_devices_moving">Premikanje predvajanja …</string>
+    <string name="remote_devices_name">Ime skupine</string>
+    <string name="remote_devices_only">Samo tukaj</string>
+    <string name="remote_devices_remove">Odstrani</string>
+    <string name="remote_devices_save">Shrani skupino</string>
+    <string name="remote_devices_skipped">Predvajanja ni bilo mogoče začeti na: %1$s.</string>
+    <string name="remote_devices_stopAll">Ustavi povsod</string>
+    <string name="remote_devices_thisDevice">Ta naprava</string>
 </resources>

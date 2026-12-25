@@ -4743,4 +4743,22 @@
     <string name="remote_devices_title">裝置</string>
     <string name="remote_devices_unsupported">%1$s 無法播放這個版本。請試試其他版本。</string>
     <string name="web_profiles_allowances_allowedByCollection">已透過合輯允許</string>
+    <string name="remote_devices_accept">接受</string>
+    <string name="remote_devices_add">新增</string>
+    <string name="remote_devices_all">在所有電視上播放</string>
+    <string name="remote_devices_decline">拒絕</string>
+    <string name="remote_devices_failed">無法變更播放。請再試一次。</string>
+    <string name="remote_devices_here">在這裡播放</string>
+    <string name="remote_devices_invite">要在這部裝置上播放嗎？</string>
+    <string name="remote_devices_joining">正在加入播放……</string>
+    <string name="remote_devices_limit">沒有可用的串流。請改為移轉播放。</string>
+    <string name="remote_devices_move">移轉</string>
+    <string name="remote_devices_moving">正在移轉播放……</string>
+    <string name="remote_devices_name">群組名稱</string>
+    <string name="remote_devices_only">僅在這裡</string>
+    <string name="remote_devices_remove">移除</string>
+    <string name="remote_devices_save">儲存群組</string>
+    <string name="remote_devices_skipped">無法在 %1$s 上開始播放。</string>
+    <string name="remote_devices_stopAll">全部停止</string>
+    <string name="remote_devices_thisDevice">這部裝置</string>
 </resources>

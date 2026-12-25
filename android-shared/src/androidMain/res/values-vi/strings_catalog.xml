@@ -4859,4 +4859,22 @@
     <string name="remote_devices_title">Thiết bị</string>
     <string name="remote_devices_unsupported">%1$s không thể phát phiên bản này. Thử phiên bản khác.</string>
     <string name="web_profiles_allowances_allowedByCollection">Đã được cho phép qua một bộ sưu tập</string>
+    <string name="remote_devices_accept">Chấp nhận</string>
+    <string name="remote_devices_add">Thêm</string>
+    <string name="remote_devices_all">Phát trên tất cả TV</string>
+    <string name="remote_devices_decline">Từ chối</string>
+    <string name="remote_devices_failed">Không thể thay đổi phát lại. Vui lòng thử lại.</string>
+    <string name="remote_devices_here">Phát tại đây</string>
+    <string name="remote_devices_invite">Phát trên thiết bị này?</string>
+    <string name="remote_devices_joining">Đang tham gia phát…</string>
+    <string name="remote_devices_limit">Không còn luồng khả dụng. Thay vào đó, chuyển phát lại.</string>
+    <string name="remote_devices_move">Chuyển</string>
+    <string name="remote_devices_moving">Đang chuyển phát lại…</string>
+    <string name="remote_devices_name">Tên nhóm</string>
+    <string name="remote_devices_only">Chỉ tại đây</string>
+    <string name="remote_devices_remove">Gỡ</string>
+    <string name="remote_devices_save">Lưu nhóm</string>
+    <string name="remote_devices_skipped">Không thể bắt đầu phát trên %1$s.</string>
+    <string name="remote_devices_stopAll">Dừng ở mọi nơi</string>
+    <string name="remote_devices_thisDevice">Thiết bị này</string>
 </resources>

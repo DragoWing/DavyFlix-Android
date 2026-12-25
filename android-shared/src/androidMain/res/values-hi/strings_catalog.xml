@@ -4859,4 +4859,22 @@
     <string name="remote_devices_title">डिवाइस</string>
     <string name="remote_devices_unsupported">%1$s पर यह वर्शन नहीं चल सकता। कोई दूसरा वर्शन आज़माएँ।</string>
     <string name="web_profiles_allowances_allowedByCollection">किसी कलेक्शन के ज़रिए अनुमति है</string>
+    <string name="remote_devices_accept">स्वीकार करें</string>
+    <string name="remote_devices_add">जोड़ें</string>
+    <string name="remote_devices_all">सभी टीवी पर चलाएँ</string>
+    <string name="remote_devices_decline">अस्वीकार करें</string>
+    <string name="remote_devices_failed">प्लेबैक बदला नहीं जा सका। फिर से कोशिश करें।</string>
+    <string name="remote_devices_here">यहाँ चलाएँ</string>
+    <string name="remote_devices_invite">इस डिवाइस पर चलाएँ?</string>
+    <string name="remote_devices_joining">प्लेबैक में शामिल हो रहा है…</string>
+    <string name="remote_devices_limit">कोई स्ट्रीम उपलब्ध नहीं है। इसकी जगह प्लेबैक को दूसरी स्क्रीन पर ले जाएँ।</string>
+    <string name="remote_devices_move">ले जाएँ</string>
+    <string name="remote_devices_moving">प्लेबैक दूसरी स्क्रीन पर जा रहा है…</string>
+    <string name="remote_devices_name">ग्रुप का नाम</string>
+    <string name="remote_devices_only">सिर्फ़ यहाँ</string>
+    <string name="remote_devices_remove">हटाएँ</string>
+    <string name="remote_devices_save">ग्रुप सेव करें</string>
+    <string name="remote_devices_skipped">%1$s पर प्लेबैक शुरू नहीं किया जा सका।</string>
+    <string name="remote_devices_stopAll">हर जगह रोकें</string>
+    <string name="remote_devices_thisDevice">यह डिवाइस</string>
 </resources>

@@ -5323,4 +5323,22 @@
     <string name="remote_devices_title">الأجهزة</string>
     <string name="remote_devices_unsupported">لا يمكن تشغيل هذا الإصدار على %1$s. جرّب إصدارًا آخر.</string>
     <string name="web_profiles_allowances_allowedByCollection">مسموح به عبر مجموعة</string>
+    <string name="remote_devices_accept">قبول</string>
+    <string name="remote_devices_add">إضافة</string>
+    <string name="remote_devices_all">التشغيل على كل أجهزة التلفزيون</string>
+    <string name="remote_devices_decline">رفض</string>
+    <string name="remote_devices_failed">تعذّر تغيير التشغيل. حاول مرة أخرى.</string>
+    <string name="remote_devices_here">التشغيل هنا</string>
+    <string name="remote_devices_invite">هل تريد التشغيل على هذا الجهاز؟</string>
+    <string name="remote_devices_joining">جارٍ الانضمام إلى التشغيل…</string>
+    <string name="remote_devices_limit">لا يتوفر بث. انقل التشغيل بدلًا من ذلك.</string>
+    <string name="remote_devices_move">نقل</string>
+    <string name="remote_devices_moving">جارٍ نقل التشغيل…</string>
+    <string name="remote_devices_name">اسم المجموعة</string>
+    <string name="remote_devices_only">هنا فقط</string>
+    <string name="remote_devices_remove">إزالة</string>
+    <string name="remote_devices_save">حفظ المجموعة</string>
+    <string name="remote_devices_skipped">تعذّر بدء التشغيل على %1$s.</string>
+    <string name="remote_devices_stopAll">الإيقاف في كل مكان</string>
+    <string name="remote_devices_thisDevice">هذا الجهاز</string>
 </resources>

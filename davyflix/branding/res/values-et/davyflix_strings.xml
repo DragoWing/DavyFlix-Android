@@ -5,19 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">DavyFlix menüüde ja nuppude keel selle profiili jaoks kõigis seadmetes. Heli, subtiitrite ja metaandmete keel on eraldi seadistused.</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">DavyFlix telereid ei leitud</string>
-    <string name="cast_picker_noneFoundHint">Siin kuvatakse selle võrgu telerid, kus DavyFlix on esiplaanil avatud.</string>
-    <string name="cast_picker_playOnSiloTv">Esita DavyFlix teleris</string>
+    <string name="cast_picker_noneFoundHint">Selle võrgu telerid kuvatakse siin, kui neis on DavyFlix avatud.</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">DavyFlix telerite otsimine…</string>
     <string name="cast_picker_updateTv">Värskendage selles teleris DavyFlix, et kasutada oma profiili</string>
     <string name="cast_remote_error_accountUnavailable">Aktiivne DavyFlix konto pole saadaval.</string>
-    <string name="cast_remote_error_notConnected">DavyFlix Cast pole ühendatud.</string>
-    <string name="cast_remote_error_updateBoth">Kaugjuhtimise kasutamiseks värskendage DavyFlix mõlemas seadmes.</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Controli ühendus ebaõnnestus.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Control pole ühendatud.</string>
+    <string name="cast_remote_error_unavailable">DavyFlix Control pole saadaval.</string>
+    <string name="cast_remote_error_updateBoth">DavyFlix Controli kasutamiseks värskendage DavyFlix mõlemas seadmes.</string>
+    <string name="cast_standby_active">DavyFlix Control on aktiivne</string>
     <string name="curation_endTranslation">DavyFlix ei leidnud tõlketööd. Kontrollige, kas üksuses on muudatusi.</string>
     <string name="curation_locksManagerFooter">Lukustatud väljad säilivad, kui DavyFlix värskendab metaandmeid teenusepakkujatelt.</string>
     <string name="curation_replaceMessage">Kas asendada vaste „%1$s“ vastega „%2$s“? DavyFlix uuendab vastet ja värskendab selle metaandmeid.</string>
     <string name="curation_resetAlertMessage">DavyFlix eemaldab väljade lukud, taastab teenusepakkujate metaandmed ja tühjendab väljad, millele teenusepakkujatel väärtust pole.</string>
     <string name="curation_stillRunning">DavyFlix töötleb veel üksust „%1$s“.</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">Aruanded sisaldavad DavyFlix rakenduse versiooni ja järku, Androidi versiooni, seadme mudelit, kokkujooksmise üksikasju ja diagnostikalogisid, mille te üle vaatate. Pseudonüümne installimandaat ei ole seotud teie isehostitud serveri ühegi kontoga. Kasutajanimi, e-post, profiil, serveri aadress ja esitusseansside ID-d jäetakse välja. Aruandeid ei saadeta kunagi automaatselt ja neid võidakse säilitada kuni %1$d päev.</item>
         <item quantity="other">Aruanded sisaldavad DavyFlix rakenduse versiooni ja järku, Androidi versiooni, seadme mudelit, kokkujooksmise üksikasju ja diagnostikalogisid, mille te üle vaatate. Pseudonüümne installimandaat ei ole seotud teie isehostitud serveri ühegi kontoga. Kasutajanimi, e-post, profiil, serveri aadress ja esitusseansside ID-d jäetakse välja. Aruandeid ei saadeta kunagi automaatselt ja neid võidakse säilitada kuni %1$d päeva.</item>
@@ -46,7 +49,8 @@
     <string name="profiles_addChoice_serverDetailTv">Ühendage see teler teise DavyFlix serveriga</string>
     <string name="profiles_error_passwordReset">Teie parool tuleb lähtestada. Määrake uus parool DavyFlix mobiilirakenduses või veebisaidil ja tulge siis tagasi.</string>
     <string name="profiles_rememberOffer_body">DavyFlix saab ekraani „Kes vaatab?“ vahele jätta ja selle profiili avada, kui rakendus selles teleris käivitub. Saate seda hiljem muuta jaotises Seaded &gt; Üldine &gt; Profiili valik.</string>
-    <string name="remote_battery_message">Lubage Silol töötada ilma akupiiranguteta, et kaugjuhtimine püsiks ühendatud ka pärast rakendusest lahkumist. Valige jaotises „Aku optimeerimine“ DavyFlix ja määrake selle väärtuseks „Pole optimeeritud“.</string>
+    <string name="remote_battery_message">Lubage Silol töötada ilma akupiiranguteta, et DavyFlix Control püsiks ühendatud ka pärast rakendusest lahkumist. Valige jaotises „Aku optimeerimine“ DavyFlix ja määrake selle väärtuseks „Pole optimeeritud“.</string>
+    <string name="remote_battery_title">Hoidke DavyFlix Control ühendatud</string>
     <string name="servers_remove_failedToast">DavyFlix ei saanud salvestatud serverit eemaldada. Proovige uuesti.</string>
     <string name="settings_about_openSourceFooter">DavyFlix litsents ning sellesse sisse ehitatud koodi litsentsid ja täpsed lähtekoodi versioonid.</string>
     <string name="settings_about_trademarkNotice">Need nimed ja logod kuuluvad nende omanikele. DavyFlix ei ole nendega seotud ega nende poolt heaks kiidetud.</string>
@@ -105,6 +109,7 @@
     <string name="sync_tvCodeUnavailable">Kood pole saadaval. Selle teleri leidmiseks avage DavyFlix telefonis, mis on samas Wi-Fi-võrgus.</string>
     <string name="sync_tvSetupHelp">Skannige see kood oma telefoniga või avage DavyFlix samas Wi-Fi-võrgus ja valige see teler.</string>
     <string name="sync_updateRequired">Salvestatud loendi selle versiooni avamiseks värskendage rakendust DavyFlix.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">Avage DavyFlix samas Wi‑Fi-võrgus olevas telefonis või tahvelarvutis. Nõustuge seadistuskaardiga ja DavyFlix toob serveri ja konto turvaliselt üle.</string>
     <string name="tvSignIn_error_networkEmailInUse">Teie e-posti aadressiga konto on juba olemas. Logige sellesse telefonis või veebis DavyFlix kaudu sisse, siduge sisselogimise seadetes teenus %1$s ja proovige seejärel uuesti.</string>
     <string name="tvSignIn_nearbyHint">Kas teie telefonis on DavyFlix? Selle teleri sisselogimiseks avage see samas Wi‑Fi-võrgus.</string>

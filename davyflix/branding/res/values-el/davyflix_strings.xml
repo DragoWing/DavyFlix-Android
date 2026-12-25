@@ -5,20 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">Η γλώσσα των μενού και των κουμπιών του DavyFlix για αυτό το προφίλ, σε όλες τις συσκευές. Οι γλώσσες ήχου, υποτίτλων και μεταδεδομένων είναι ξεχωριστές ρυθμίσεις.</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">Δεν βρέθηκαν τηλεοράσεις με DavyFlix</string>
-    <string name="cast_picker_noneFoundHint">Εδώ εμφανίζονται οι τηλεοράσεις αυτού του δικτύου που έχουν ανοιχτό το DavyFlix.</string>
-    <string name="cast_picker_playOnSiloTv">Αναπαραγωγή σε DavyFlix TV</string>
+    <string name="cast_picker_noneFoundHint">Οι τηλεοράσεις αυτού του δικτύου εμφανίζονται εδώ όσο το DavyFlix είναι ανοιχτό σε αυτές.</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">Αναζήτηση τηλεοράσεων με DavyFlix…</string>
     <string name="cast_picker_updateTv">Ενημερώστε το DavyFlix σε αυτήν την τηλεόραση για να χρησιμοποιήσετε το προφίλ σας</string>
     <string name="cast_remote_error_accountUnavailable">Ο ενεργός λογαριασμός DavyFlix δεν είναι διαθέσιμος.</string>
-    <string name="cast_remote_error_connectionFailed">Η σύνδεση DavyFlix Cast απέτυχε.</string>
-    <string name="cast_remote_error_notConnected">Το DavyFlix Cast δεν είναι συνδεδεμένο.</string>
-    <string name="cast_remote_error_updateBoth">Ενημερώστε το DavyFlix και στις δύο συσκευές για να χρησιμοποιήσετε τον τηλεχειρισμό.</string>
+    <string name="cast_remote_error_connectionFailed">Η σύνδεση του DavyFlix Control απέτυχε.</string>
+    <string name="cast_remote_error_notConnected">Το DavyFlix Control δεν είναι συνδεδεμένο.</string>
+    <string name="cast_remote_error_unavailable">Το DavyFlix Control δεν είναι διαθέσιμο.</string>
+    <string name="cast_remote_error_updateBoth">Ενημερώστε το DavyFlix και στις δύο συσκευές για να χρησιμοποιήσετε το DavyFlix Control.</string>
+    <string name="cast_standby_active">Το DavyFlix Control είναι ενεργό</string>
     <string name="curation_endTranslation">Το DavyFlix δεν βρήκε τη διεργασία μετάφρασης. Ελέγξτε αν υπάρχουν αλλαγές στο στοιχείο.</string>
     <string name="curation_locksManagerFooter">Τα κλειδωμένα πεδία διατηρούνται όταν το DavyFlix ανανεώνει τα μεταδεδομένα από τους παρόχους.</string>
     <string name="curation_replaceMessage">Αντικατάσταση του στοιχείου «%1$s» με το στοιχείο «%2$s»; Το DavyFlix θα ενημερώσει την αντιστοίχιση και θα ανανεώσει τα μεταδεδομένα του.</string>
     <string name="curation_resetAlertMessage">Το DavyFlix θα αφαιρέσει τα κλειδώματα πεδίων, θα επαναφέρει τα μεταδεδομένα του παρόχου και θα εκκαθαρίσει τα πεδία για τα οποία οι πάροχοι δεν έχουν τιμή.</string>
     <string name="curation_stillRunning">Το DavyFlix εξακολουθεί να επεξεργάζεται το στοιχείο «%1$s».</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">Οι αναφορές περιλαμβάνουν την έκδοση και το build της εφαρμογής DavyFlix, την έκδοση Android, το μοντέλο της συσκευής, λεπτομέρειες της κατάρρευσης και αρχεία καταγραφής διαγνωστικών που ελέγχετε. Ένα ψευδώνυμο διαπιστευτήριο εγκατάστασης δεν συνδέεται με λογαριασμό στον αυτοφιλοξενούμενο διακομιστή σας. Το όνομα χρήστη, το email, το προφίλ, η διεύθυνση του διακομιστή και τα αναγνωριστικά συνεδριών αναπαραγωγής παραλείπονται. Οι αναφορές δεν αποστέλλονται ποτέ αυτόματα και ενδέχεται να διατηρούνται έως %1$d ημέρα.</item>
         <item quantity="other">Οι αναφορές περιλαμβάνουν την έκδοση και το build της εφαρμογής DavyFlix, την έκδοση Android, το μοντέλο της συσκευής, λεπτομέρειες της κατάρρευσης και αρχεία καταγραφής διαγνωστικών που ελέγχετε. Ένα ψευδώνυμο διαπιστευτήριο εγκατάστασης δεν συνδέεται με λογαριασμό στον αυτοφιλοξενούμενο διακομιστή σας. Το όνομα χρήστη, το email, το προφίλ, η διεύθυνση του διακομιστή και τα αναγνωριστικά συνεδριών αναπαραγωγής παραλείπονται. Οι αναφορές δεν αποστέλλονται ποτέ αυτόματα και ενδέχεται να διατηρούνται έως %1$d ημέρες.</item>
@@ -48,7 +50,8 @@
     <string name="profiles_addChoice_serverDetailTv">Σύνδεση αυτής της τηλεόρασης σε άλλον διακομιστή DavyFlix</string>
     <string name="profiles_error_passwordReset">Πρέπει να γίνει επαναφορά του κωδικού πρόσβασής σας. Χρησιμοποιήστε την εφαρμογή DavyFlix για κινητά ή τον ιστότοπο για να ορίσετε νέο και, στη συνέχεια, επιστρέψτε.</string>
     <string name="profiles_rememberOffer_body">Το DavyFlix μπορεί να παραλείπει την οθόνη «Ποιος βλέπει;» και να ανοίγει αυτό το προφίλ κατά την εκκίνηση σε αυτή την τηλεόραση. Μπορείτε να το αλλάξετε αργότερα στις Ρυθμίσεις &gt; Γενικά &gt; Επιλογή προφίλ.</string>
-    <string name="remote_battery_message">Επιτρέψτε στο DavyFlix να εκτελείται χωρίς περιορισμούς μπαταρίας, ώστε ο τηλεχειρισμός να παραμένει συνδεδεμένος αφού βγείτε από την εφαρμογή. Στη «Βελτιστοποίηση μπαταρίας», επιλέξτε το DavyFlix και ορίστε το σε «Χωρίς βελτιστοποίηση».</string>
+    <string name="remote_battery_message">Επιτρέψτε στο DavyFlix να εκτελείται χωρίς περιορισμούς μπαταρίας, ώστε το DavyFlix Control να παραμένει συνδεδεμένο αφού βγείτε από την εφαρμογή. Στην ενότητα «Βελτιστοποίηση μπαταρίας», επιλέξτε το DavyFlix και ορίστε το σε «Χωρίς βελτιστοποίηση».</string>
+    <string name="remote_battery_title">Διατήρηση της σύνδεσης του DavyFlix Control</string>
     <string name="search_initial">Αναζήτηση στο DavyFlix</string>
     <string name="search_voiceMicPermissionTv">Επιτρέψτε την πρόσβαση στο μικρόφωνο για το DavyFlix στις Ρυθμίσεις, για να χρησιμοποιήσετε τη φωνητική αναζήτηση.</string>
     <string name="search_voicePrompt">Αναζήτηση στο DavyFlix</string>
@@ -117,6 +120,7 @@
     <string name="sync_tvCodeUnavailable">Ο κωδικός δεν είναι διαθέσιμος. Ανοίξτε το DavyFlix σε ένα τηλέφωνο στο ίδιο δίκτυο Wi-Fi για να βρείτε αυτή την τηλεόραση.</string>
     <string name="sync_tvSetupHelp">Σαρώστε αυτόν τον κωδικό με το τηλέφωνό σας ή ανοίξτε το DavyFlix στο ίδιο δίκτυο Wi-Fi και επιλέξτε αυτή την τηλεόραση.</string>
     <string name="sync_updateRequired">Ενημερώστε το DavyFlix για να ανοίξετε αυτήν την έκδοση της αποθηκευμένης λίστας.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">Ανοίξτε το DavyFlix σε ένα τηλέφωνο ή tablet στο ίδιο δίκτυο Wi‑Fi. Αποδεχτείτε την κάρτα ρύθμισης και το DavyFlix θα μεταφέρει με ασφάλεια τον διακομιστή και τον λογαριασμό.</string>
     <string name="tvSignIn_error_networkEmailInUse">Υπάρχει ήδη λογαριασμός με το email σας. Συνδεθείτε σε αυτόν με το DavyFlix στο τηλέφωνό σας ή στον ιστό, συνδέστε τον πάροχο %1$s στην ενότητα «Σύνδεση» των Ρυθμίσεων και, στη συνέχεια, δοκιμάστε ξανά.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Έχετε συνδεθεί στο DavyFlix στο τηλέφωνό σας; Ανοίξτε το στο ίδιο Wi‑Fi και μπορεί να συνδέσει αυτή την τηλεόραση για εσάς.</string>

@@ -5091,4 +5091,22 @@
     <string name="remote_devices_title">Пристрої</string>
     <string name="remote_devices_unsupported">Цю версію не можна відтворити на %1$s. Спробуйте іншу версію.</string>
     <string name="web_profiles_allowances_allowedByCollection">Дозволено через колекцію</string>
+    <string name="remote_devices_accept">Прийняти</string>
+    <string name="remote_devices_add">Додати</string>
+    <string name="remote_devices_all">Відтворити на всіх телевізорах</string>
+    <string name="remote_devices_decline">Відхилити</string>
+    <string name="remote_devices_failed">Не вдалося змінити відтворення. Спробуйте ще раз.</string>
+    <string name="remote_devices_here">Відтворити тут</string>
+    <string name="remote_devices_invite">Відтворити на цьому пристрої?</string>
+    <string name="remote_devices_joining">Приєднання до відтворення…</string>
+    <string name="remote_devices_limit">Немає доступних потоків. Натомість перенесіть відтворення.</string>
+    <string name="remote_devices_move">Перенести</string>
+    <string name="remote_devices_moving">Перенесення відтворення…</string>
+    <string name="remote_devices_name">Назва групи</string>
+    <string name="remote_devices_only">Лише тут</string>
+    <string name="remote_devices_remove">Вилучити</string>
+    <string name="remote_devices_save">Зберегти групу</string>
+    <string name="remote_devices_skipped">Не вдалося почати відтворення на %1$s.</string>
+    <string name="remote_devices_stopAll">Зупинити всюди</string>
+    <string name="remote_devices_thisDevice">Цей пристрій</string>
 </resources>

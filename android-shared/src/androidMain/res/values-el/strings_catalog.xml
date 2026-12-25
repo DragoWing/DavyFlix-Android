@@ -4859,4 +4859,22 @@
     <string name="remote_devices_title">Συσκευές</string>
     <string name="remote_devices_unsupported">Δεν είναι δυνατή η αναπαραγωγή αυτής της έκδοσης σε: %1$s. Δοκιμάστε άλλη έκδοση.</string>
     <string name="web_profiles_allowances_allowedByCollection">Επιτρέπεται μέσω συλλογής</string>
+    <string name="remote_devices_accept">Αποδοχή</string>
+    <string name="remote_devices_add">Προσθήκη</string>
+    <string name="remote_devices_all">Αναπαραγωγή σε όλες τις τηλεοράσεις</string>
+    <string name="remote_devices_decline">Απόρριψη</string>
+    <string name="remote_devices_failed">Δεν ήταν δυνατή η αλλαγή της αναπαραγωγής. Δοκιμάστε ξανά.</string>
+    <string name="remote_devices_here">Αναπαραγωγή εδώ</string>
+    <string name="remote_devices_invite">Αναπαραγωγή σε αυτή τη συσκευή;</string>
+    <string name="remote_devices_joining">Συμμετοχή στην αναπαραγωγή…</string>
+    <string name="remote_devices_limit">Δεν υπάρχουν διαθέσιμες ροές. Μεταφέρετε την αναπαραγωγή.</string>
+    <string name="remote_devices_move">Μεταφορά</string>
+    <string name="remote_devices_moving">Μεταφορά αναπαραγωγής…</string>
+    <string name="remote_devices_name">Όνομα ομάδας</string>
+    <string name="remote_devices_only">Μόνο εδώ</string>
+    <string name="remote_devices_remove">Αφαίρεση</string>
+    <string name="remote_devices_save">Αποθήκευση ομάδας</string>
+    <string name="remote_devices_skipped">Δεν ήταν δυνατή η έναρξη της αναπαραγωγής σε: %1$s.</string>
+    <string name="remote_devices_stopAll">Διακοπή παντού</string>
+    <string name="remote_devices_thisDevice">Αυτή η συσκευή</string>
 </resources>

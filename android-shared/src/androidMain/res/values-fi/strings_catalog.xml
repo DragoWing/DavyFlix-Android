@@ -4859,4 +4859,22 @@
     <string name="remote_devices_title">Laitteet</string>
     <string name="remote_devices_unsupported">Tätä versiota ei voi toistaa: %1$s. Kokeile toista versiota.</string>
     <string name="web_profiles_allowances_allowedByCollection">Sallittu kokoelman kautta</string>
+    <string name="remote_devices_accept">Hyväksy</string>
+    <string name="remote_devices_add">Lisää</string>
+    <string name="remote_devices_all">Toista kaikissa tv:issä</string>
+    <string name="remote_devices_decline">Hylkää</string>
+    <string name="remote_devices_failed">Toiston muuttaminen epäonnistui. Yritä uudelleen.</string>
+    <string name="remote_devices_here">Toista täällä</string>
+    <string name="remote_devices_invite">Toistetaanko tällä laitteella?</string>
+    <string name="remote_devices_joining">Liitytään toistoon…</string>
+    <string name="remote_devices_limit">Suoratoistoja ei ole vapaana. Siirrä toisto sen sijaan.</string>
+    <string name="remote_devices_move">Siirrä</string>
+    <string name="remote_devices_moving">Siirretään toistoa…</string>
+    <string name="remote_devices_name">Ryhmän nimi</string>
+    <string name="remote_devices_only">Vain täällä</string>
+    <string name="remote_devices_remove">Poista</string>
+    <string name="remote_devices_save">Tallenna ryhmä</string>
+    <string name="remote_devices_skipped">Toiston aloittaminen epäonnistui: %1$s.</string>
+    <string name="remote_devices_stopAll">Lopeta kaikkialla</string>
+    <string name="remote_devices_thisDevice">Tämä laite</string>
 </resources>

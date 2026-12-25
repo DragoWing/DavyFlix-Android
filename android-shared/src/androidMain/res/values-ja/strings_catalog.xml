@@ -4743,4 +4743,22 @@
     <string name="remote_devices_title">デバイス</string>
     <string name="remote_devices_unsupported">%1$sではこのバージョンを再生できません。別のバージョンをお試しください。</string>
     <string name="web_profiles_allowances_allowedByCollection">コレクションで許可済み</string>
+    <string name="remote_devices_accept">許可</string>
+    <string name="remote_devices_add">追加</string>
+    <string name="remote_devices_all">すべてのテレビで再生</string>
+    <string name="remote_devices_decline">拒否</string>
+    <string name="remote_devices_failed">再生を変更できませんでした。もう一度お試しください。</string>
+    <string name="remote_devices_here">ここで再生</string>
+    <string name="remote_devices_invite">このデバイスで再生しますか？</string>
+    <string name="remote_devices_joining">再生に参加中…</string>
+    <string name="remote_devices_limit">利用できるストリームがありません。代わりに再生を移動してください。</string>
+    <string name="remote_devices_move">移動</string>
+    <string name="remote_devices_moving">再生を移動中…</string>
+    <string name="remote_devices_name">グループ名</string>
+    <string name="remote_devices_only">ここだけで再生</string>
+    <string name="remote_devices_remove">外す</string>
+    <string name="remote_devices_save">グループを保存</string>
+    <string name="remote_devices_skipped">%1$sで再生を開始できませんでした。</string>
+    <string name="remote_devices_stopAll">すべてで停止</string>
+    <string name="remote_devices_thisDevice">このデバイス</string>
 </resources>

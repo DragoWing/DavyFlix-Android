@@ -5,20 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">Jezik menijev in gumbov aplikacije DavyFlix za ta profil v vseh napravah. Jeziki zvoka, podnapisov in metapodatkov so ločene nastavitve.</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">Ni najdenih televizorjev z aplikacijo DavyFlix</string>
     <string name="cast_picker_noneFoundHint">Tukaj so prikazani televizorji v tem omrežju, na katerih je odprta aplikacija DavyFlix.</string>
-    <string name="cast_picker_playOnSiloTv">Predvajaj na DavyFlix TV</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">Iskanje televizorjev z aplikacijo DavyFlix …</string>
     <string name="cast_picker_updateTv">Posodobite DavyFlix na tem televizorju, da boste lahko uporabili svoj profil</string>
     <string name="cast_remote_error_accountUnavailable">Aktivni račun DavyFlix ni na voljo.</string>
-    <string name="cast_remote_error_connectionFailed">Povezava DavyFlix Cast ni uspela.</string>
-    <string name="cast_remote_error_notConnected">Povezava DavyFlix Cast ni vzpostavljena.</string>
-    <string name="cast_remote_error_updateBoth">Za uporabo daljinskega upravljanja posodobite DavyFlix v obeh napravah.</string>
+    <string name="cast_remote_error_connectionFailed">Povezava DavyFlix Control ni uspela.</string>
+    <string name="cast_remote_error_notConnected">Povezava DavyFlix Control ni vzpostavljena.</string>
+    <string name="cast_remote_error_unavailable">DavyFlix Control ni na voljo.</string>
+    <string name="cast_remote_error_updateBoth">Za uporabo funkcije DavyFlix Control posodobite DavyFlix v obeh napravah.</string>
+    <string name="cast_standby_active">Funkcija DavyFlix Control je aktivna</string>
     <string name="curation_endTranslation">DavyFlix ni našel posla prevajanja. Preverite, ali se je element spremenil.</string>
     <string name="curation_locksManagerFooter">Zaklenjena polja se ohranijo, ko DavyFlix osveži metapodatke od ponudnikov.</string>
     <string name="curation_replaceMessage">Želite ujemanje „%1$s“ zamenjati z ujemanjem „%2$s“? DavyFlix bo posodobil ujemanje in osvežil metapodatke.</string>
     <string name="curation_resetAlertMessage">DavyFlix bo odstranil zaklepe polj, obnovil metapodatke ponudnika in počistil polja, za katera ponudniki nimajo vrednosti.</string>
     <string name="curation_stillRunning">DavyFlix še vedno obdeluje element „%1$s“.</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">Poročila vključujejo različico in številko gradnje aplikacije DavyFlix, različico Androida, model naprave, podrobnosti o zrušitvi in diagnostične dnevnike, ki jih pregledate. Psevdonimna poverilnica namestitve ni povezana z računom na strežniku, ki ga gostite sami. Uporabniško ime, e-pošta, profil, naslov strežnika in ID-ji sej predvajanja so izpuščeni. Poročila se nikoli ne pošljejo samodejno in se lahko hranijo največ %1$d dan.</item>
         <item quantity="two">Poročila vključujejo različico in številko gradnje aplikacije DavyFlix, različico Androida, model naprave, podrobnosti o zrušitvi in diagnostične dnevnike, ki jih pregledate. Psevdonimna poverilnica namestitve ni povezana z računom na strežniku, ki ga gostite sami. Uporabniško ime, e-pošta, profil, naslov strežnika in ID-ji sej predvajanja so izpuščeni. Poročila se nikoli ne pošljejo samodejno in se lahko hranijo največ %1$d dneva.</item>
@@ -52,7 +54,8 @@
     <string name="profiles_addChoice_serverDetailTv">Povežite ta televizor z drugim strežnikom DavyFlix</string>
     <string name="profiles_error_passwordReset">Vaše geslo je treba ponastaviti. Novo geslo nastavite v mobilni aplikaciji ali na spletnem mestu DavyFlix, nato se vrnite.</string>
     <string name="profiles_rememberOffer_body">DavyFlix lahko preskoči zaslon „Kdo gleda“ in ob zagonu na tem televizorju odpre ta profil. To lahko pozneje spremenite v razdelku Nastavitve &gt; Splošno &gt; Izbira profila.</string>
-    <string name="remote_battery_message">Aplikaciji DavyFlix dovolite delovanje brez omejitev baterije, da daljinsko upravljanje ostane povezano tudi, ko zapustite aplikacijo. V razdelku Optimizacija baterije izberite DavyFlix in jo nastavite na Ni optimizirano.</string>
+    <string name="remote_battery_message">Aplikaciji DavyFlix dovolite delovanje brez omejitev baterije, da povezava DavyFlix Control ostane vzpostavljena tudi, ko zapustite aplikacijo. V razdelku „Optimizacija baterije“ izberite DavyFlix in nastavite možnost „Ni optimizirano“.</string>
+    <string name="remote_battery_title">Ohranite povezavo DavyFlix Control</string>
     <string name="search_initial">Iskanje v aplikaciji DavyFlix</string>
     <string name="search_voiceMicPermissionTv">Za glasovno iskanje v Nastavitvah dovolite aplikaciji DavyFlix dostop do mikrofona.</string>
     <string name="search_voicePrompt">Iskanje v aplikaciji DavyFlix</string>
@@ -121,6 +124,7 @@
     <string name="sync_tvCodeUnavailable">Koda ni na voljo. Odprite aplikacijo DavyFlix v telefonu v istem omrežju Wi-Fi, da poiščete ta televizor.</string>
     <string name="sync_tvSetupHelp">To kodo skenirajte s telefonom ali odprite aplikacijo DavyFlix v istem omrežju Wi-Fi in izberite ta televizor.</string>
     <string name="sync_updateRequired">Posodobite DavyFlix, da odprete to različico shranjenega seznama.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">Odprite aplikacijo DavyFlix na telefonu ali tabličnem računalniku v istem omrežju Wi‑Fi. Sprejmite kartico za nastavljanje in aplikacija DavyFlix bo varno prenesla strežnik in račun.</string>
     <string name="tvSignIn_error_networkEmailInUse">Račun z vašim e-poštnim naslovom že obstaja. Prijavite se vanj z aplikacijo DavyFlix na telefonu ali v spletu, v nastavitvah prijave povežite ponudnika %1$s in poskusite znova.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Ste v aplikacijo DavyFlix prijavljeni na telefonu? Odprite jo v istem omrežju Wi‑Fi in namesto vas lahko prijavi ta televizor.</string>

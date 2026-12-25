@@ -5091,4 +5091,22 @@
     <string name="remote_devices_title">Устройства</string>
     <string name="remote_devices_unsupported">Эту версию нельзя воспроизвести здесь: %1$s. Выберите другую версию.</string>
     <string name="web_profiles_allowances_allowedByCollection">Разрешено через коллекцию</string>
+    <string name="remote_devices_accept">Принять</string>
+    <string name="remote_devices_add">Добавить</string>
+    <string name="remote_devices_all">Воспроизвести на всех телевизорах</string>
+    <string name="remote_devices_decline">Отклонить</string>
+    <string name="remote_devices_failed">Не удалось изменить воспроизведение. Повторите попытку.</string>
+    <string name="remote_devices_here">Смотреть здесь</string>
+    <string name="remote_devices_invite">Воспроизвести на этом устройстве?</string>
+    <string name="remote_devices_joining">Подключение к воспроизведению…</string>
+    <string name="remote_devices_limit">Нет доступных потоков. Перенесите воспроизведение.</string>
+    <string name="remote_devices_move">Перенести</string>
+    <string name="remote_devices_moving">Перенос воспроизведения…</string>
+    <string name="remote_devices_name">Название группы</string>
+    <string name="remote_devices_only">Только здесь</string>
+    <string name="remote_devices_remove">Убрать</string>
+    <string name="remote_devices_save">Сохранить группу</string>
+    <string name="remote_devices_skipped">Не удалось начать воспроизведение: %1$s.</string>
+    <string name="remote_devices_stopAll">Остановить везде</string>
+    <string name="remote_devices_thisDevice">Это устройство</string>
 </resources>

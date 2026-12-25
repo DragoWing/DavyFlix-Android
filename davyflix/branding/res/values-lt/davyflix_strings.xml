@@ -5,20 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">„DavyFlix“ meniu ir mygtukų kalba šiam profiliui visuose įrenginiuose. Garso, subtitrų ir metaduomenų kalbos nustatomos atskirai.</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">„DavyFlix“ televizorių nerasta</string>
     <string name="cast_picker_noneFoundHint">Čia rodomi šiame tinkle esantys televizoriai, kuriuose atidaryta „DavyFlix“.</string>
-    <string name="cast_picker_playOnSiloTv">Leisti „DavyFlix“ televizoriuje</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">Ieškoma „DavyFlix“ televizorių…</string>
     <string name="cast_picker_updateTv">Atnaujinkite „DavyFlix“ šiame televizoriuje, kad galėtumėte naudoti savo profilį</string>
     <string name="cast_remote_error_accountUnavailable">Aktyvi „DavyFlix“ paskyra nepasiekiama.</string>
-    <string name="cast_remote_error_connectionFailed">Nepavyko užmegzti „DavyFlix Cast“ ryšio.</string>
-    <string name="cast_remote_error_notConnected">„DavyFlix Cast“ ryšys neužmegztas.</string>
-    <string name="cast_remote_error_updateBoth">Atnaujinkite „DavyFlix“ abiejuose įrenginiuose, kad galėtumėte naudoti nuotolinį valdymą.</string>
+    <string name="cast_remote_error_connectionFailed">Nepavyko užmegzti „DavyFlix Control“ ryšio.</string>
+    <string name="cast_remote_error_notConnected">„DavyFlix Control“ neprijungtas.</string>
+    <string name="cast_remote_error_unavailable">„DavyFlix Control“ nepasiekiamas.</string>
+    <string name="cast_remote_error_updateBoth">Atnaujinkite „DavyFlix“ abiejuose įrenginiuose, kad galėtumėte naudoti „DavyFlix Control“.</string>
+    <string name="cast_standby_active">„DavyFlix Control“ aktyvus</string>
     <string name="curation_endTranslation">„DavyFlix“ nepavyko rasti vertimo darbo. Patikrinkite, ar elementas pasikeitė.</string>
     <string name="curation_locksManagerFooter">Užrakinti laukai nekeičiami, kai „DavyFlix“ atnaujina metaduomenis iš teikėjų.</string>
     <string name="curation_replaceMessage">Pakeisti atitiktį „%1$s“ į „%2$s“? „DavyFlix“ atnaujins atitiktį ir jos metaduomenis.</string>
     <string name="curation_resetAlertMessage">„DavyFlix“ pašalins laukų užraktus, atkurs teikėjų metaduomenis ir išvalys laukus, kuriems teikėjai neturi reikšmės.</string>
     <string name="curation_stillRunning">„DavyFlix“ vis dar apdoroja elementą „%1$s“.</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">Pranešimuose pateikiama „DavyFlix“ programos versija ir komponavimo numeris, „Android“ versija, įrenginio modelis, strigties informacija ir jūsų peržiūrėti diagnostikos žurnalai. Pseudoniminis diegimo kredencialas nesusietas su paskyra jūsų savarankiškai talpinamame serveryje. Naudotojo vardas, el. paštas, profilis, serverio adresas ir atkūrimo seansų ID nepateikiami. Pranešimai niekada nesiunčiami automatiškai ir gali būti saugomi iki %1$d dienos.</item>
         <item quantity="few">Pranešimuose pateikiama „DavyFlix“ programos versija ir komponavimo numeris, „Android“ versija, įrenginio modelis, strigties informacija ir jūsų peržiūrėti diagnostikos žurnalai. Pseudoniminis diegimo kredencialas nesusietas su paskyra jūsų savarankiškai talpinamame serveryje. Naudotojo vardas, el. paštas, profilis, serverio adresas ir atkūrimo seansų ID nepateikiami. Pranešimai niekada nesiunčiami automatiškai ir gali būti saugomi iki %1$d dienų.</item>
@@ -52,7 +54,8 @@
     <string name="profiles_addChoice_serverDetailTv">Prijungti šį televizorių prie kito „DavyFlix“ serverio</string>
     <string name="profiles_error_passwordReset">Reikia iš naujo nustatyti jūsų slaptažodį. Nustatykite naują „DavyFlix“ mobiliojoje programoje arba svetainėje ir grįžkite.</string>
     <string name="profiles_rememberOffer_body">„DavyFlix“ gali praleisti ekraną „Kas žiūri?“ ir atidaryti šį profilį, kai programa paleidžiama šiame televizoriuje. Tai vėliau galėsite pakeisti skiltyje „Nustatymai &gt; Bendra &gt; Profilio pasirinkimas“.</string>
-    <string name="remote_battery_message">Leiskite „DavyFlix“ veikti be akumuliatoriaus apribojimų, kad nuotolinis valdymas liktų prijungtas, kai išeinate iš programos. Skiltyje „Akumuliatoriaus optimizavimas“ pasirinkite „DavyFlix“ ir nustatykite „Neoptimizuota“.</string>
+    <string name="remote_battery_message">Leiskite „DavyFlix“ veikti be akumuliatoriaus apribojimų, kad „DavyFlix Control“ liktų prijungtas, kai išeinate iš programos. Skiltyje „Akumuliatoriaus optimizavimas“ pasirinkite „DavyFlix“ ir nustatykite „Neoptimizuota“.</string>
+    <string name="remote_battery_title">Išlaikyti „DavyFlix Control“ ryšį</string>
     <string name="search_initial">Paieška „DavyFlix“</string>
     <string name="search_voiceMicPermissionTv">Nustatymuose leiskite „DavyFlix“ pasiekti mikrofoną, kad galėtumėte naudoti paiešką balsu.</string>
     <string name="search_voicePrompt">Paieška „DavyFlix“</string>
@@ -121,6 +124,7 @@
     <string name="sync_tvCodeUnavailable">Kodas nepasiekiamas. Atidarykite „DavyFlix“ telefone, prijungtame prie to paties Wi-Fi tinklo, kad rastumėte šį televizorių.</string>
     <string name="sync_tvSetupHelp">Nuskaitykite šį kodą telefonu arba atidarykite „DavyFlix“ tame pačiame Wi-Fi tinkle ir pasirinkite šį televizorių.</string>
     <string name="sync_updateRequired">Atnaujinkite „DavyFlix“, kad atidarytumėte šią išsaugoto sąrašo versiją.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">Atidarykite „DavyFlix“ telefone arba planšetėje, esančiuose tame pačiame Wi‑Fi tinkle. Priimkite sąrankos kortelę ir „DavyFlix“ saugiai perkels serverį bei paskyrą.</string>
     <string name="tvSignIn_error_networkEmailInUse">Paskyra su jūsų el. pašto adresu jau yra. Prisijunkite prie jos per „DavyFlix“ telefone arba žiniatinklyje, prisijungimo nustatymuose susiekite „%1$s“ ir bandykite dar kartą.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Telefone prisijungėte prie „DavyFlix“? Atidarykite programą tame pačiame Wi‑Fi tinkle, ir ji gali prijungti šį televizorių už jus.</string>

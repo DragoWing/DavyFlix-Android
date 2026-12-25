@@ -4,20 +4,22 @@
      Do not edit; rerun the script after an upstream sync. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">DavyFlix-televisioita ei löytynyt</string>
-    <string name="cast_picker_noneFoundHint">Tämän verkon televisiot, joissa DavyFlix on auki, näkyvät tässä.</string>
-    <string name="cast_picker_playOnSiloTv">Toista DavyFlix-televisiossa</string>
+    <string name="cast_picker_noneFoundHint">Tämän verkon televisiot näkyvät tässä, kun DavyFlix on niissä auki.</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">Etsitään DavyFlix-televisioita…</string>
     <string name="cast_picker_updateTv">Päivitä DavyFlix tähän televisioon, jotta voit käyttää profiiliasi</string>
     <string name="cast_remote_error_accountUnavailable">Aktiivinen DavyFlix-tili ei ole käytettävissä.</string>
-    <string name="cast_remote_error_connectionFailed">DavyFlix Cast-yhteys epäonnistui.</string>
-    <string name="cast_remote_error_notConnected">DavyFlix Cast-yhteyttä ei ole muodostettu.</string>
-    <string name="cast_remote_error_updateBoth">Päivitä DavyFlix molempiin laitteisiin, jotta voit käyttää kauko-ohjausta.</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Control -yhteys epäonnistui.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Control -yhteyttä ei ole muodostettu.</string>
+    <string name="cast_remote_error_unavailable">DavyFlix Control ei ole käytettävissä.</string>
+    <string name="cast_remote_error_updateBoth">Päivitä DavyFlix molempiin laitteisiin, jotta voit käyttää DavyFlix Control -toimintoa.</string>
+    <string name="cast_standby_active">DavyFlix Control käytössä</string>
     <string name="curation_endTranslation">DavyFlix ei löytänyt käännöstyötä. Tarkista, onko kohde muuttunut.</string>
     <string name="curation_locksManagerFooter">Lukitut kentät säilyvät, kun DavyFlix päivittää metatiedot palveluista.</string>
     <string name="curation_replaceMessage">Korvataanko kohde ”%1$s” kohteella ”%2$s”? DavyFlix päivittää tunnistuksen ja sen metatiedot.</string>
     <string name="curation_resetAlertMessage">DavyFlix poistaa kenttien lukitukset, palauttaa palveluiden metatiedot ja tyhjentää kentät, joille palveluilla ei ole arvoa.</string>
     <string name="curation_stillRunning">DavyFlix käsittelee vielä kohdetta ”%1$s”.</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">Raportit sisältävät DavyFlix-sovelluksen version ja koontiversion, Android-version, laitemallin, kaatumistiedot ja tarkistamasi diagnostiikkalokit. Pseudonyymiä asennustunnistetta ei liitetä tiliin itse ylläpitämälläsi palvelimella. Käyttäjänimi, sähköpostiosoite, profiili, palvelimen osoite ja toistoistuntojen tunnisteet jätetään pois. Raportteja ei koskaan lähetetä automaattisesti, ja niitä voidaan säilyttää enintään %1$d päivän ajan.</item>
         <item quantity="other">Raportit sisältävät DavyFlix-sovelluksen version ja koontiversion, Android-version, laitemallin, kaatumistiedot ja tarkistamasi diagnostiikkalokit. Pseudonyymiä asennustunnistetta ei liitetä tiliin itse ylläpitämälläsi palvelimella. Käyttäjänimi, sähköpostiosoite, profiili, palvelimen osoite ja toistoistuntojen tunnisteet jätetään pois. Raportteja ei koskaan lähetetä automaattisesti, ja niitä voidaan säilyttää enintään %1$d päivän ajan.</item>
@@ -42,7 +44,8 @@
     <string name="player_subtitleSync_failureNoAudio">Tässä videossa ei ole ääntä, jota DavyFlix voi lukea.</string>
     <string name="profiles_addChoice_serverDetailTv">Yhdistä tämä tv toiseen DavyFlix-palvelimeen</string>
     <string name="profiles_rememberOffer_body">DavyFlix voi ohittaa Kuka katsoo -näkymän ja avata tämän profiilin, kun se käynnistyy tässä tv:ssä. Voit muuttaa tätä myöhemmin kohdassa Asetukset &gt; Yleiset &gt; Profiilin valinta.</string>
-    <string name="remote_battery_message">Salli Silon toimia ilman akkurajoituksia, jotta Kauko-ohjaus pysyy yhteydessä, kun poistut sovelluksesta. Valitse Akun optimointi -kohdassa DavyFlix ja aseta sen tilaksi Ei optimoitu.</string>
+    <string name="remote_battery_message">Salli Silon toimia ilman akkurajoituksia, jotta DavyFlix Control pysyy yhteydessä, kun poistut sovelluksesta. Valitse Akun optimointi -kohdassa DavyFlix ja aseta sen tilaksi Ei optimoitu.</string>
+    <string name="remote_battery_title">Pidä DavyFlix Control yhdistettynä</string>
     <string name="servers_remove_failedToast">DavyFlix ei voinut poistaa tallennettua palvelinta. Yritä uudelleen.</string>
     <string name="settings_about_trademarkNotice">Nämä nimet ja logot kuuluvat omistajilleen. DavyFlix ei ole sidoksissa niihin eikä niiden hyväksymä.</string>
     <string name="settings_blurb_diagnostics">Tarkista diagnostiikkatiedot ja lähetä ne tälle DavyFlix-palvelimelle.</string>
@@ -94,6 +97,7 @@
     <string name="sync_tvCodeUnavailable">Koodi ei ole käytettävissä. Löydä tämä tv avaamalla DavyFlix puhelimella, joka on samassa Wi-Fi-verkossa.</string>
     <string name="sync_tvSetupHelp">Skannaa tämä koodi puhelimellasi tai avaa DavyFlix samassa Wi-Fi-verkossa ja valitse tämä tv.</string>
     <string name="sync_updateRequired">Päivitä DavyFlix, niin voit avata tämän version tallennetusta luettelosta.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">Avaa DavyFlix puhelimessa tai tabletissa, joka on samassa Wi‑Fi-verkossa. Hyväksy määrityskortti, niin DavyFlix siirtää palvelimen ja tilin turvallisesti.</string>
     <string name="tvSignIn_nearbyHint">Onko puhelimessasi DavyFlix? Avaa se samassa Wi‑Fi-verkossa, niin tämä tv kirjautuu sisään.</string>
     <string name="tvSignIn_server_phoneCard">Avaa DavyFlix puhelimessa tai tabletissa samassa Wi‑Fi-verkossa ja napauta Määritä. Se viimeistelee tämän puolestasi.</string>

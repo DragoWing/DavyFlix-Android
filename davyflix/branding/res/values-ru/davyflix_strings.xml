@@ -5,20 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">Язык меню и кнопок DavyFlix для этого профиля на всех устройствах. Языки аудио, субтитров и метаданных задаются в отдельных настройках.</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">Телевизоры с DavyFlix не найдены</string>
-    <string name="cast_picker_noneFoundHint">Здесь появятся телевизоры в этой сети, на которых открыт DavyFlix.</string>
-    <string name="cast_picker_playOnSiloTv">Воспроизвести на DavyFlix TV</string>
+    <string name="cast_picker_noneFoundHint">Здесь появляются телевизоры в этой сети, на которых открыт DavyFlix.</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">Поиск телевизоров с DavyFlix…</string>
     <string name="cast_picker_updateTv">Обновите DavyFlix на этом телевизоре, чтобы использовать свой профиль</string>
     <string name="cast_remote_error_accountUnavailable">Активный аккаунт DavyFlix недоступен.</string>
-    <string name="cast_remote_error_connectionFailed">Не удалось подключиться через DavyFlix Cast.</string>
-    <string name="cast_remote_error_notConnected">Нет подключения DavyFlix Cast.</string>
-    <string name="cast_remote_error_updateBoth">Обновите DavyFlix на обоих устройствах, чтобы использовать пульт управления.</string>
+    <string name="cast_remote_error_connectionFailed">Не удалось установить подключение DavyFlix Control.</string>
+    <string name="cast_remote_error_notConnected">Нет подключения DavyFlix Control.</string>
+    <string name="cast_remote_error_unavailable">Функция DavyFlix Control недоступна.</string>
+    <string name="cast_remote_error_updateBoth">Обновите DavyFlix на обоих устройствах, чтобы использовать DavyFlix Control.</string>
+    <string name="cast_standby_active">Функция DavyFlix Control активна</string>
     <string name="curation_endTranslation">DavyFlix не удалось найти задание перевода. Проверьте, изменился ли элемент.</string>
     <string name="curation_locksManagerFooter">Заблокированные поля сохраняются, когда DavyFlix обновляет метаданные от провайдеров.</string>
     <string name="curation_replaceMessage">Заменить «%1$s» на «%2$s»? DavyFlix обновит сопоставление и метаданные.</string>
     <string name="curation_resetAlertMessage">DavyFlix снимет блокировки полей, восстановит метаданные провайдеров и очистит поля, для которых у провайдеров нет значений.</string>
     <string name="curation_stillRunning">DavyFlix всё ещё обрабатывает элемент «%1$s».</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">Отчёты содержат версию и сборку приложения DavyFlix, версию Android, модель устройства, сведения о сбое и проверенные вами диагностические логи. Псевдонимные учётные данные установки не связаны с аккаунтом на вашем собственном сервере. Имя пользователя, адрес электронной почты, профиль, адрес сервера и идентификаторы сеансов воспроизведения не включаются. Отчёты никогда не отправляются автоматически и могут храниться до %1$d дня.</item>
         <item quantity="few">Отчёты содержат версию и сборку приложения DavyFlix, версию Android, модель устройства, сведения о сбое и проверенные вами диагностические логи. Псевдонимные учётные данные установки не связаны с аккаунтом на вашем собственном сервере. Имя пользователя, адрес электронной почты, профиль, адрес сервера и идентификаторы сеансов воспроизведения не включаются. Отчёты никогда не отправляются автоматически и могут храниться до %1$d дней.</item>
@@ -52,7 +54,8 @@
     <string name="profiles_addChoice_serverDetailTv">Подключить этот телевизор к другому серверу DavyFlix</string>
     <string name="profiles_error_passwordReset">Ваш пароль нужно сбросить. Задайте новый в мобильном приложении DavyFlix или на сайте, затем вернитесь сюда.</string>
     <string name="profiles_rememberOffer_body">DavyFlix может пропускать экран «Кто смотрит?» и открывать этот профиль при запуске на этом телевизоре. Изменить это можно позже в разделе «Настройки» &gt; «Основные» &gt; «Выбор профиля».</string>
-    <string name="remote_battery_message">Разрешите DavyFlix работать без ограничений батареи, чтобы удалённое управление не прерывалось после выхода из приложения. В разделе «Оптимизация батареи» выберите DavyFlix и установите «Не оптимизировать».</string>
+    <string name="remote_battery_message">Разрешите DavyFlix работать без ограничений батареи, чтобы подключение DavyFlix Control не прерывалось после выхода из приложения. В разделе «Оптимизация батареи» выберите DavyFlix и установите «Не оптимизировать».</string>
+    <string name="remote_battery_title">Сохранять подключение DavyFlix Control</string>
     <string name="search_initial">Поиск в DavyFlix</string>
     <string name="search_voiceMicPermissionTv">Чтобы пользоваться голосовым поиском, разрешите DavyFlix доступ к микрофону в приложении «Настройки».</string>
     <string name="search_voicePrompt">Поиск в DavyFlix</string>
@@ -121,6 +124,7 @@
     <string name="sync_tvCodeUnavailable">Код недоступен. Откройте DavyFlix на телефоне в той же сети Wi-Fi, чтобы найти этот телевизор.</string>
     <string name="sync_tvSetupHelp">Отсканируйте этот код телефоном или откройте DavyFlix в той же сети Wi-Fi и выберите этот телевизор.</string>
     <string name="sync_updateRequired">Обновите DavyFlix, чтобы открыть эту версию сохранённого списка.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">Откройте DavyFlix на телефоне или планшете в той же сети Wi‑Fi. Примите карточку настройки, и DavyFlix безопасно перенесёт сервер и аккаунт.</string>
     <string name="tvSignIn_error_networkEmailInUse">Аккаунт с вашим адресом эл. почты уже существует. Войдите в него в DavyFlix на телефоне или в веб-версии, подключите %1$s в настройках входа и повторите попытку.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Вы вошли в DavyFlix на телефоне? Откройте приложение в той же сети Wi‑Fi, и оно выполнит вход на этом телевизоре.</string>

@@ -4859,4 +4859,22 @@
     <string name="remote_devices_title">Cihazlar</string>
     <string name="remote_devices_unsupported">Bu sürüm oynatılamıyor: %1$s. Başka bir sürüm deneyin.</string>
     <string name="web_profiles_allowances_allowedByCollection">Bir koleksiyon aracılığıyla izin verildi</string>
+    <string name="remote_devices_accept">Kabul et</string>
+    <string name="remote_devices_add">Ekle</string>
+    <string name="remote_devices_all">Tüm TV’lerde oynat</string>
+    <string name="remote_devices_decline">Reddet</string>
+    <string name="remote_devices_failed">Oynatma değiştirilemedi. Tekrar deneyin.</string>
+    <string name="remote_devices_here">Burada oynat</string>
+    <string name="remote_devices_invite">Bu cihazda oynatılsın mı?</string>
+    <string name="remote_devices_joining">Oynatmaya katılınıyor…</string>
+    <string name="remote_devices_limit">Kullanılabilir akış yok. Bunun yerine oynatmayı taşıyın.</string>
+    <string name="remote_devices_move">Taşı</string>
+    <string name="remote_devices_moving">Oynatma taşınıyor…</string>
+    <string name="remote_devices_name">Grup adı</string>
+    <string name="remote_devices_only">Yalnızca burada</string>
+    <string name="remote_devices_remove">Kaldır</string>
+    <string name="remote_devices_save">Grubu kaydet</string>
+    <string name="remote_devices_skipped">Oynatma başlatılamadı: %1$s</string>
+    <string name="remote_devices_stopAll">Her yerde durdur</string>
+    <string name="remote_devices_thisDevice">Bu cihaz</string>
 </resources>

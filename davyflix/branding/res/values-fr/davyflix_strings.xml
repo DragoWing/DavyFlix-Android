@@ -5,20 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">La langue des menus et boutons de DavyFlix pour ce profil, sur tous les appareils. Les langues de l’audio, des sous-titres et des métadonnées sont des paramètres distincts.</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">Aucune TV DavyFlix trouvée</string>
-    <string name="cast_picker_noneFoundHint">Les TV de ce réseau sur lesquelles DavyFlix est ouvert apparaissent ici.</string>
-    <string name="cast_picker_playOnSiloTv">Lire sur DavyFlix TV</string>
+    <string name="cast_picker_noneFoundHint">Les TV de ce réseau apparaissent ici lorsque DavyFlix y est ouvert.</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">Recherche de TV DavyFlix…</string>
     <string name="cast_picker_updateTv">Mettez à jour DavyFlix sur cette TV pour utiliser votre profil</string>
     <string name="cast_remote_error_accountUnavailable">Le compte DavyFlix actif n’est pas disponible.</string>
-    <string name="cast_remote_error_connectionFailed">Échec de la connexion DavyFlix Cast.</string>
-    <string name="cast_remote_error_notConnected">DavyFlix Cast n’est pas connecté.</string>
-    <string name="cast_remote_error_updateBoth">Mettez à jour DavyFlix sur les deux appareils pour utiliser la télécommande.</string>
+    <string name="cast_remote_error_connectionFailed">Échec de la connexion DavyFlix Control.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Control n’est pas connecté.</string>
+    <string name="cast_remote_error_unavailable">DavyFlix Control n’est pas disponible.</string>
+    <string name="cast_remote_error_updateBoth">Mettez à jour DavyFlix sur les deux appareils pour utiliser DavyFlix Control.</string>
+    <string name="cast_standby_active">DavyFlix Control actif</string>
     <string name="curation_endTranslation">DavyFlix ne trouve pas le travail de traduction. Vérifiez si l’élément a changé.</string>
     <string name="curation_locksManagerFooter">Les champs verrouillés sont conservés lorsque DavyFlix actualise les métadonnées depuis les fournisseurs.</string>
     <string name="curation_replaceMessage">Remplacer « %1$s » par « %2$s » ? DavyFlix mettra à jour la correspondance et actualisera ses métadonnées.</string>
     <string name="curation_resetAlertMessage">DavyFlix retirera les verrous de champ, restaurera les métadonnées du fournisseur et effacera les champs pour lesquels les fournisseurs n’ont aucune valeur.</string>
     <string name="curation_stillRunning">DavyFlix travaille encore sur « %1$s ».</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">Les rapports incluent la version et le build de l’application DavyFlix, la version d’Android, le modèle de l’appareil, les détails du plantage et les journaux de diagnostic que vous examinez. Un identifiant d’installation pseudonyme n’est lié à aucun compte de votre serveur auto-hébergé. Le nom d’utilisateur, l’adresse e-mail, le profil, l’adresse du serveur et les identifiants de session de lecture sont omis. Les rapports ne sont jamais envoyés automatiquement et peuvent être conservés jusqu’à %1$d jour.</item>
         <item quantity="many">Les rapports incluent la version et le build de l’application DavyFlix, la version d’Android, le modèle de l’appareil, les détails du plantage et les journaux de diagnostic que vous examinez. Un identifiant d’installation pseudonyme n’est lié à aucun compte de votre serveur auto-hébergé. Le nom d’utilisateur, l’adresse e-mail, le profil, l’adresse du serveur et les identifiants de session de lecture sont omis. Les rapports ne sont jamais envoyés automatiquement et peuvent être conservés jusqu’à %1$d de jours.</item>
@@ -50,7 +52,8 @@
     <string name="profiles_addChoice_serverDetailTv">Connecter cette TV à un autre serveur DavyFlix</string>
     <string name="profiles_error_passwordReset">Votre mot de passe doit être réinitialisé. Utilisez l’app mobile ou le site web DavyFlix pour en définir un nouveau, puis revenez.</string>
     <string name="profiles_rememberOffer_body">DavyFlix peut passer l’écran « Qui regarde ? » et ouvrir ce profil au démarrage sur cette TV. Vous pourrez modifier ce choix plus tard dans Paramètres &gt; Général &gt; Sélection du profil.</string>
-    <string name="remote_battery_message">Autorisez DavyFlix à fonctionner sans restrictions de batterie pour que la télécommande reste connectée lorsque vous quittez l’app. Dans Optimisation de la batterie, choisissez DavyFlix et sélectionnez Non optimisée.</string>
+    <string name="remote_battery_message">Autorisez DavyFlix à fonctionner sans restrictions de batterie pour que DavyFlix Control reste connecté lorsque vous quittez l’app. Dans Optimisation de la batterie, choisissez DavyFlix et sélectionnez Non optimisée.</string>
+    <string name="remote_battery_title">Garder DavyFlix Control connecté</string>
     <string name="search_initial">Rechercher dans DavyFlix</string>
     <string name="search_voiceMicPermissionTv">Autorisez l’accès au micro pour DavyFlix dans les Paramètres pour utiliser la recherche vocale.</string>
     <string name="search_voicePrompt">Rechercher dans DavyFlix</string>
@@ -118,6 +121,7 @@
     <string name="sync_tvCodeUnavailable">Le code est indisponible. Ouvrez DavyFlix sur un téléphone connecté au même Wi-Fi pour trouver cette TV.</string>
     <string name="sync_tvSetupHelp">Scannez ce code avec votre téléphone, ou ouvrez DavyFlix sur le même Wi-Fi et choisissez cette TV.</string>
     <string name="sync_updateRequired">Mettez à jour DavyFlix pour ouvrir cette version de la liste enregistrée.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">Ouvrez DavyFlix sur un téléphone ou une tablette connecté au même Wi‑Fi. Acceptez la carte de configuration et DavyFlix transférera le serveur et le compte en toute sécurité.</string>
     <string name="tvSignIn_error_networkEmailInUse">Un compte avec votre adresse e-mail existe déjà. Connectez-vous-y avec DavyFlix sur votre téléphone ou sur le web, associez %1$s dans les paramètres de connexion, puis réessayez.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Votre téléphone est connecté à DavyFlix ? Ouvrez DavyFlix sur le même Wi‑Fi et il pourra connecter cette TV pour vous.</string>

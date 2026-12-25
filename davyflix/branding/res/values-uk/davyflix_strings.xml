@@ -5,20 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">Мова меню й кнопок DavyFlix для цього профілю на всіх пристроях. Мови аудіо, субтитрів і метаданих – окремі налаштування.</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">Телевізорів DavyFlix не знайдено</string>
     <string name="cast_picker_noneFoundHint">Тут з’являються телевізори в цій мережі, на яких відкрито DavyFlix.</string>
-    <string name="cast_picker_playOnSiloTv">Відтворити на телевізорі DavyFlix</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">Пошук телевізорів DavyFlix…</string>
     <string name="cast_picker_updateTv">Оновіть DavyFlix на цьому телевізорі, щоб використовувати свій профіль</string>
     <string name="cast_remote_error_accountUnavailable">Активний обліковий запис DavyFlix недоступний.</string>
-    <string name="cast_remote_error_connectionFailed">Не вдалося встановити з’єднання DavyFlix Cast.</string>
-    <string name="cast_remote_error_notConnected">DavyFlix Cast не під’єднано.</string>
-    <string name="cast_remote_error_updateBoth">Оновіть DavyFlix на обох пристроях, щоб використовувати дистанційне керування.</string>
+    <string name="cast_remote_error_connectionFailed">Не вдалося встановити з’єднання DavyFlix Control.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Control не під’єднано.</string>
+    <string name="cast_remote_error_unavailable">Функція DavyFlix Control недоступна.</string>
+    <string name="cast_remote_error_updateBoth">Оновіть DavyFlix на обох пристроях, щоб використовувати DavyFlix Control.</string>
+    <string name="cast_standby_active">DavyFlix Control увімкнено</string>
     <string name="curation_endTranslation">DavyFlix не вдалося знайти операцію перекладу. Перевірте, чи змінився елемент.</string>
     <string name="curation_locksManagerFooter">Заблоковані поля зберігаються, коли DavyFlix оновлює метадані від постачальників.</string>
     <string name="curation_replaceMessage">Замінити «%1$s» на «%2$s»? DavyFlix оновить збіг і його метадані.</string>
     <string name="curation_resetAlertMessage">DavyFlix вилучить блокування полів, відновить метадані постачальників і очистить поля, для яких постачальники не мають значень.</string>
     <string name="curation_stillRunning">DavyFlix ще обробляє «%1$s».</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">Звіти містять версію й збірку застосунку DavyFlix, версію Android, модель пристрою, відомості про збій і діагностичні логи, які ви переглядаєте. Псевдонімні облікові дані встановлення не пов’язані з обліковим записом на вашому власному сервері. Ім’я користувача, електронна пошта, профіль, адреса сервера та ідентифікатори сеансів відтворення не додаються. Звіти ніколи не надсилаються автоматично й можуть зберігатися до %1$d дня.</item>
         <item quantity="few">Звіти містять версію й збірку застосунку DavyFlix, версію Android, модель пристрою, відомості про збій і діагностичні логи, які ви переглядаєте. Псевдонімні облікові дані встановлення не пов’язані з обліковим записом на вашому власному сервері. Ім’я користувача, електронна пошта, профіль, адреса сервера та ідентифікатори сеансів відтворення не додаються. Звіти ніколи не надсилаються автоматично й можуть зберігатися до %1$d днів.</item>
@@ -52,7 +54,8 @@
     <string name="profiles_addChoice_serverDetailTv">Під’єднати цей телевізор до іншого сервера DavyFlix</string>
     <string name="profiles_error_passwordReset">Потрібно скинути ваш пароль. Установіть новий у мобільному застосунку DavyFlix або на вебсайті, а потім поверніться.</string>
     <string name="profiles_rememberOffer_body">DavyFlix може пропускати екран «Хто дивиться?» і відкривати цей профіль під час запуску на цьому телевізорі. Це можна змінити пізніше в розділі Налаштування &gt; Загальні &gt; Вибір профілю.</string>
-    <string name="remote_battery_message">Дозвольте DavyFlix працювати без обмежень батареї, щоб дистанційне керування залишалося під’єднаним після виходу із застосунку. У розділі «Оптимізація батареї» виберіть DavyFlix і встановіть «Не оптимізовано».</string>
+    <string name="remote_battery_message">Дозвольте DavyFlix працювати без обмежень батареї, щоб з’єднання DavyFlix Control не розривалося після виходу із застосунку. У розділі «Оптимізація батареї» виберіть DavyFlix і встановіть «Не оптимізовано».</string>
+    <string name="remote_battery_title">Не розривати з’єднання DavyFlix Control</string>
     <string name="search_initial">Пошук у DavyFlix</string>
     <string name="search_voiceMicPermissionTv">Щоб користуватися голосовим пошуком, дозвольте DavyFlix доступ до мікрофона в налаштуваннях.</string>
     <string name="search_voicePrompt">Пошук у DavyFlix</string>
@@ -121,6 +124,7 @@
     <string name="sync_tvCodeUnavailable">Код недоступний. Щоб знайти цей телевізор, відкрийте DavyFlix на телефоні в тій самій мережі Wi-Fi.</string>
     <string name="sync_tvSetupHelp">Відскануйте цей код телефоном або відкрийте DavyFlix в тій самій мережі Wi-Fi і виберіть цей телевізор.</string>
     <string name="sync_updateRequired">Оновіть DavyFlix, щоб відкрити цю версію збереженого списку.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">Відкрийте DavyFlix на телефоні або планшеті в тій самій мережі Wi‑Fi. Прийміть картку налаштування, і DavyFlix безпечно перенесе сервер та обліковий запис.</string>
     <string name="tvSignIn_error_networkEmailInUse">Обліковий запис із вашою адресою електронної пошти вже існує. Увійдіть у нього в DavyFlix на телефоні або у вебі, під’єднайте %1$s у налаштуваннях «Вхід», а потім спробуйте ще раз.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Ви ввійшли в DavyFlix на телефоні? Відкрийте застосунок у тій самій мережі Wi‑Fi, і він зможе виконати вхід на цьому телевізорі за вас.</string>

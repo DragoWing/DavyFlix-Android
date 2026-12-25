@@ -5,20 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">इस प्रोफ़ाइल के लिए, हर डिवाइस पर, DavyFlix के मेन्यू और बटन की भाषा। ऑडियो, सबटाइटल और मेटाडेटा की भाषाएँ अलग सेटिंग हैं।</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">कोई DavyFlix टीवी नहीं मिला</string>
     <string name="cast_picker_noneFoundHint">इस नेटवर्क पर जिन टीवी पर DavyFlix खुला है, वे यहाँ दिखते हैं।</string>
-    <string name="cast_picker_playOnSiloTv">DavyFlix टीवी पर चलाएँ</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">DavyFlix टीवी खोजे जा रहे हैं…</string>
     <string name="cast_picker_updateTv">अपनी प्रोफ़ाइल इस्तेमाल करने के लिए इस टीवी पर DavyFlix अपडेट करें</string>
     <string name="cast_remote_error_accountUnavailable">चालू DavyFlix खाता उपलब्ध नहीं है।</string>
-    <string name="cast_remote_error_connectionFailed">DavyFlix Cast से कनेक्ट नहीं हो सका।</string>
-    <string name="cast_remote_error_notConnected">DavyFlix Cast कनेक्ट नहीं है।</string>
-    <string name="cast_remote_error_updateBoth">रिमोट कंट्रोल इस्तेमाल करने के लिए दोनों डिवाइसों पर DavyFlix अपडेट करें।</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Control कनेक्ट नहीं हो सका।</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Control कनेक्ट नहीं है।</string>
+    <string name="cast_remote_error_unavailable">DavyFlix Control उपलब्ध नहीं है।</string>
+    <string name="cast_remote_error_updateBoth">DavyFlix Control इस्तेमाल करने के लिए दोनों डिवाइसों पर DavyFlix अपडेट करें।</string>
+    <string name="cast_standby_active">DavyFlix Control चालू है</string>
     <string name="curation_endTranslation">DavyFlix को अनुवाद की जॉब नहीं मिली। देखें कि आइटम में कोई बदलाव हुआ है या नहीं।</string>
     <string name="curation_locksManagerFooter">DavyFlix जब प्रोवाइडरों से मेटाडेटा रीफ़्रेश करता है, तब लॉक किए गए फ़ील्ड नहीं बदलते।</string>
     <string name="curation_replaceMessage">“%1$s” की जगह “%2$s” रखें? DavyFlix मैच अपडेट करेगा और उसका मेटाडेटा रीफ़्रेश करेगा।</string>
     <string name="curation_resetAlertMessage">DavyFlix फ़ील्ड लॉक हटा देगा, प्रोवाइडर का मेटाडेटा रीस्टोर करेगा और उन फ़ील्डों को साफ़ कर देगा जिनके लिए प्रोवाइडर के पास कोई वैल्यू नहीं है।</string>
     <string name="curation_stillRunning">DavyFlix अभी भी “%1$s” पर काम कर रहा है।</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">रिपोर्ट में DavyFlix ऐप का वर्शन और बिल्ड, Android वर्शन, डिवाइस मॉडल, क्रैश की जानकारी और आपके द्वारा देखे गए डायग्नोस्टिक लॉग शामिल होते हैं। छद्मनाम वाला इंस्टॉलेशन क्रेडेंशियल आपके सेल्फ़-होस्टेड सर्वर के किसी खाते से जुड़ा नहीं होता। उपयोगकर्ता नाम, ईमेल, प्रोफ़ाइल, सर्वर पता और प्लेबैक सेशन ID शामिल नहीं किए जाते। रिपोर्टें कभी अपने-आप नहीं भेजी जातीं और इन्हें %1$d दिन तक रखा जा सकता है।</item>
         <item quantity="other">रिपोर्ट में DavyFlix ऐप का वर्शन और बिल्ड, Android वर्शन, डिवाइस मॉडल, क्रैश की जानकारी और आपके द्वारा देखे गए डायग्नोस्टिक लॉग शामिल होते हैं। छद्मनाम वाला इंस्टॉलेशन क्रेडेंशियल आपके सेल्फ़-होस्टेड सर्वर के किसी खाते से जुड़ा नहीं होता। उपयोगकर्ता नाम, ईमेल, प्रोफ़ाइल, सर्वर पता और प्लेबैक सेशन ID शामिल नहीं किए जाते। रिपोर्टें कभी अपने-आप नहीं भेजी जातीं और इन्हें %1$d दिन तक रखा जा सकता है।</item>
@@ -48,7 +50,8 @@
     <string name="profiles_addChoice_serverDetailTv">इस टीवी को किसी दूसरे DavyFlix सर्वर से कनेक्ट करें</string>
     <string name="profiles_error_passwordReset">आपका पासवर्ड रीसेट करना होगा। नया पासवर्ड सेट करने के लिए DavyFlix मोबाइल ऐप या वेबसाइट इस्तेमाल करें, फिर वापस आएँ।</string>
     <string name="profiles_rememberOffer_body">इस टीवी पर शुरू होने पर DavyFlix “कौन देख रहा है?” स्क्रीन छोड़कर सीधे यह प्रोफ़ाइल खोल सकता है। इसे बाद में सेटिंग &gt; सामान्य &gt; प्रोफ़ाइल चयन में बदला जा सकता है।</string>
-    <string name="remote_battery_message">DavyFlix को बैटरी की पाबंदियों के बिना चलने की अनुमति दें, ताकि ऐप से बाहर जाने के बाद भी रिमोट कंट्रोल कनेक्ट रहे। बैटरी ऑप्टिमाइज़ेशन में DavyFlix चुनें और उसे “ऑप्टिमाइज़ नहीं किया गया” पर सेट करें।</string>
+    <string name="remote_battery_message">DavyFlix को बैटरी की पाबंदियों के बिना चलने की अनुमति दें, ताकि ऐप से बाहर जाने के बाद भी DavyFlix Control कनेक्ट रहे। बैटरी ऑप्टिमाइज़ेशन में DavyFlix चुनें और उसे “ऑप्टिमाइज़ नहीं किया गया” पर सेट करें।</string>
+    <string name="remote_battery_title">DavyFlix Control कनेक्ट रखें</string>
     <string name="search_initial">DavyFlix में खोजें</string>
     <string name="search_voiceMicPermissionTv">वॉइस सर्च इस्तेमाल करने के लिए सेटिंग में DavyFlix को माइक्रोफ़ोन की अनुमति दें।</string>
     <string name="search_voicePrompt">DavyFlix में खोजें</string>
@@ -117,6 +120,7 @@
     <string name="sync_tvCodeUnavailable">कोड उपलब्ध नहीं है। यह टीवी ढूँढने के लिए उसी Wi-Fi से जुड़े किसी फ़ोन पर DavyFlix खोलें।</string>
     <string name="sync_tvSetupHelp">अपने फ़ोन से यह कोड स्कैन करें, या उसी Wi-Fi पर DavyFlix खोलें और यह टीवी चुनें।</string>
     <string name="sync_updateRequired">सेव की गई सूची का यह वर्शन खोलने के लिए DavyFlix अपडेट करें।</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">उसी Wi‑Fi से जुड़े फ़ोन या टैबलेट पर DavyFlix खोलें। सेटअप कार्ड स्वीकार करें, और DavyFlix सर्वर और खाते को सुरक्षित रूप से यहाँ ले आएगा।</string>
     <string name="tvSignIn_error_networkEmailInUse">आपके ईमेल वाला खाता पहले से मौजूद है। अपने फ़ोन या वेब पर DavyFlix में उस खाते से साइन इन करें, साइन इन सेटिंग में %1$s कनेक्ट करें और फिर दोबारा कोशिश करें।</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">क्या आपके फ़ोन पर DavyFlix में साइन इन है? उसे इसी Wi‑Fi पर खोलें, वह आपके लिए इस टीवी में साइन इन कर सकता है।</string>

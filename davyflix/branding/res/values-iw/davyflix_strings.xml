@@ -5,20 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">השפה של התפריטים והכפתורים ב-DavyFlix בפרופיל הזה, בכל המכשירים. שפות האודיו, הכתוביות והמטא-נתונים הן הגדרות נפרדות.</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">לא נמצאו טלוויזיות עם DavyFlix</string>
-    <string name="cast_picker_noneFoundHint">טלוויזיות ברשת הזו שבהן DavyFlix פתוח יופיעו כאן.</string>
-    <string name="cast_picker_playOnSiloTv">הפעלה ב-DavyFlix TV</string>
+    <string name="cast_picker_noneFoundHint">טלוויזיות ברשת הזו יופיעו כאן כש-DavyFlix פתוח בהן.</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">מתבצע חיפוש טלוויזיות עם DavyFlix…</string>
     <string name="cast_picker_updateTv">יש לעדכן את DavyFlix בטלוויזיה הזו כדי להשתמש בפרופיל שלך</string>
     <string name="cast_remote_error_accountUnavailable">חשבון ה-DavyFlix הפעיל לא זמין.</string>
-    <string name="cast_remote_error_connectionFailed">החיבור ל-DavyFlix Cast נכשל.</string>
-    <string name="cast_remote_error_notConnected">אין חיבור ל-DavyFlix Cast.</string>
-    <string name="cast_remote_error_updateBoth">יש לעדכן את DavyFlix בשני המכשירים כדי להשתמש בשלט הרחוק.</string>
+    <string name="cast_remote_error_connectionFailed">החיבור ל-DavyFlix Control נכשל.</string>
+    <string name="cast_remote_error_notConnected">אין חיבור ל-DavyFlix Control.</string>
+    <string name="cast_remote_error_unavailable">התכונה DavyFlix Control לא זמינה.</string>
+    <string name="cast_remote_error_updateBoth">יש לעדכן את DavyFlix בשני המכשירים כדי להשתמש ב-DavyFlix Control.</string>
+    <string name="cast_standby_active">התכונה DavyFlix Control פעילה</string>
     <string name="curation_endTranslation">עבודת התרגום לא נמצאה ב-DavyFlix. יש לבדוק אם חלו שינויים בפריט.</string>
     <string name="curation_locksManagerFooter">שדות נעולים נשמרים כש-DavyFlix מרענן מטא-נתונים מהספקים.</string>
     <string name="curation_replaceMessage">להחליף את ”%1$s” בהתאמה ”%2$s”? DavyFlix יעדכן את ההתאמה וירענן את המטא-נתונים של הפריט.</string>
     <string name="curation_resetAlertMessage">בפעולה הזו DavyFlix יסיר את נעילות השדות, ישחזר את המטא-נתונים מהספקים וינקה שדות שאין להם ערך אצל הספקים.</string>
     <string name="curation_stillRunning">הפריט ”%1$s” עדיין בעיבוד ב-DavyFlix.</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">הדוחות כוללים את הגרסה וה-build של אפליקציית DavyFlix, את גרסת Android, את דגם המכשיר, את פרטי הקריסה ויומני אבחון שבדקת. פרטי זיהוי ההתקנה הפסבדונימיים לא מקושרים לחשבון בשרת שלך באירוח עצמי. שם המשתמש, האימייל, הפרופיל, כתובת השרת ומזהי סשן ההפעלה לא נכללים. הדוחות אף פעם לא נשלחים אוטומטית ועשויים להישמר עד יום אחד.</item>
         <item quantity="two">הדוחות כוללים את הגרסה וה-build של אפליקציית DavyFlix, את גרסת Android, את דגם המכשיר, את פרטי הקריסה ויומני אבחון שבדקת. פרטי זיהוי ההתקנה הפסבדונימיים לא מקושרים לחשבון בשרת שלך באירוח עצמי. שם המשתמש, האימייל, הפרופיל, כתובת השרת ומזהי סשן ההפעלה לא נכללים. הדוחות אף פעם לא נשלחים אוטומטית ועשויים להישמר עד יומיים.</item>
@@ -50,7 +52,8 @@
     <string name="profiles_addChoice_serverDetailTv">חיבור הטלוויזיה הזו לשרת DavyFlix אחר</string>
     <string name="profiles_error_passwordReset">יש לאפס את הסיסמה שלך. אפשר להגדיר סיסמה חדשה באפליקציית DavyFlix לנייד או באתר של DavyFlix, ואז לחזור לכאן.</string>
     <string name="profiles_rememberOffer_body">כש-DavyFlix מופעל בטלוויזיה הזו, הוא יכול לדלג על המסך ”מי צופה?” ולפתוח את הפרופיל הזה. אפשר לשנות את זה בהמשך בהגדרות ← כללי ← בחירת פרופיל.</string>
-    <string name="remote_battery_message">יש לאפשר ל-DavyFlix לפעול ללא הגבלות סוללה כדי שהשלט הרחוק יישאר מחובר גם אחרי היציאה מהאפליקציה. בהגדרה ”אופטימיזציה של הסוללה” יש לבחור ב-DavyFlix ולהגדיר ”ללא אופטימיזציה”.</string>
+    <string name="remote_battery_message">יש לאפשר ל-DavyFlix לפעול ללא הגבלות סוללה כדי ש-DavyFlix Control יישאר מחובר גם אחרי היציאה מהאפליקציה. בהגדרה ”אופטימיזציה של הסוללה” יש לבחור ב-DavyFlix ולהגדיר ”ללא אופטימיזציה”.</string>
+    <string name="remote_battery_title">שמירה על החיבור של DavyFlix Control</string>
     <string name="search_initial">חיפוש ב-DavyFlix</string>
     <string name="search_voiceMicPermissionTv">כדי להשתמש בחיפוש קולי, יש לאפשר ל-DavyFlix גישה למיקרופון בהגדרות.</string>
     <string name="search_voicePrompt">חיפוש ב-DavyFlix</string>
@@ -118,6 +121,7 @@
     <string name="sync_tvCodeUnavailable">הקוד לא זמין. כדי למצוא את הטלוויזיה הזו, יש לפתוח את DavyFlix בטלפון שמחובר לאותה רשת Wi-Fi.</string>
     <string name="sync_tvSetupHelp">יש לסרוק את הקוד הזה עם הטלפון שלך, או לפתוח את DavyFlix באותה רשת Wi-Fi ולבחור את הטלוויזיה הזו.</string>
     <string name="sync_updateRequired">יש לעדכן את DavyFlix כדי לפתוח את הגרסה הזו של הרשימה השמורה.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">יש לפתוח את DavyFlix בטלפון או בטאבלט שמחוברים לאותה רשת Wi‑Fi. אחרי אישור כרטיס ההגדרה, DavyFlix יעביר באופן מאובטח את השרת והחשבון.</string>
     <string name="tvSignIn_error_networkEmailInUse">כבר קיים חשבון עם כתובת האימייל שלך. יש להתחבר אליו עם DavyFlix בטלפון או באינטרנט, לקשר את %1$s בהגדרות ההתחברות, ואז לנסות שוב.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">התחברת ל-DavyFlix בטלפון? אפשר לפתוח את האפליקציה באותה רשת Wi‑Fi, והיא תחבר את הטלוויזיה הזו בשבילך.</string>

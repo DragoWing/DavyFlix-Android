@@ -5091,4 +5091,22 @@
     <string name="remote_devices_title">Zařízení</string>
     <string name="remote_devices_unsupported">Tuto verzi nelze přehrát na zařízení %1$s. Zkuste jinou verzi.</string>
     <string name="web_profiles_allowances_allowedByCollection">Povoleno prostřednictvím kolekce</string>
+    <string name="remote_devices_accept">Přijmout</string>
+    <string name="remote_devices_add">Přidat</string>
+    <string name="remote_devices_all">Přehrát na všech televizích</string>
+    <string name="remote_devices_decline">Odmítnout</string>
+    <string name="remote_devices_failed">Přehrávání se nepodařilo změnit. Zkuste to znovu.</string>
+    <string name="remote_devices_here">Přehrát zde</string>
+    <string name="remote_devices_invite">Přehrát na tomto zařízení?</string>
+    <string name="remote_devices_joining">Připojování k přehrávání…</string>
+    <string name="remote_devices_limit">Nejsou k dispozici žádné streamy. Přesuňte místo toho přehrávání.</string>
+    <string name="remote_devices_move">Přesunout</string>
+    <string name="remote_devices_moving">Přesouvání přehrávání…</string>
+    <string name="remote_devices_name">Název skupiny</string>
+    <string name="remote_devices_only">Pouze zde</string>
+    <string name="remote_devices_remove">Odebrat</string>
+    <string name="remote_devices_save">Uložit skupinu</string>
+    <string name="remote_devices_skipped">Přehrávání se nepodařilo spustit na zařízení %1$s.</string>
+    <string name="remote_devices_stopAll">Zastavit všude</string>
+    <string name="remote_devices_thisDevice">Toto zařízení</string>
 </resources>

@@ -5,20 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">Bu profilde DavyFlix’nun menü ve düğmelerinin dili; tüm cihazlarda geçerlidir. Ses, altyazı ve meta veri dilleri ayrı ayarlardır.</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">DavyFlix TV bulunamadı</string>
-    <string name="cast_picker_noneFoundHint">Bu ağda DavyFlix’nun açık olduğu TV’ler burada görünür.</string>
-    <string name="cast_picker_playOnSiloTv">DavyFlix TV’de oynat</string>
+    <string name="cast_picker_noneFoundHint">Bu ağdaki TV’ler, üzerlerinde DavyFlix açıkken burada görünür.</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">DavyFlix TV’ler aranıyor…</string>
     <string name="cast_picker_updateTv">Profilinizi kullanmak için bu TV’de DavyFlix’yu güncelleyin</string>
     <string name="cast_remote_error_accountUnavailable">Etkin DavyFlix hesabı kullanılamıyor.</string>
-    <string name="cast_remote_error_connectionFailed">DavyFlix Cast bağlantısı başarısız oldu.</string>
-    <string name="cast_remote_error_notConnected">DavyFlix Cast bağlı değil.</string>
-    <string name="cast_remote_error_updateBoth">Uzaktan kumandayı kullanmak için her iki cihazda da DavyFlix’yu güncelleyin.</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Control bağlantısı kurulamadı.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Control bağlı değil.</string>
+    <string name="cast_remote_error_unavailable">DavyFlix Control kullanılamıyor.</string>
+    <string name="cast_remote_error_updateBoth">DavyFlix Control’ü kullanmak için her iki cihazda da DavyFlix’yu güncelleyin.</string>
+    <string name="cast_standby_active">DavyFlix Control etkin</string>
     <string name="curation_endTranslation">DavyFlix çeviri işini bulamadı. Öğede değişiklik olup olmadığını kontrol edin.</string>
     <string name="curation_locksManagerFooter">DavyFlix, sağlayıcılardan meta verileri yenilediğinde kilitli alanlar korunur.</string>
     <string name="curation_replaceMessage">“%1$s” içeriği “%2$s” ile değiştirilsin mi? DavyFlix eşleşmeyi güncelleyip meta verilerini yenileyecek.</string>
     <string name="curation_resetAlertMessage">DavyFlix alan kilitlerini kaldıracak, sağlayıcı meta verilerini geri yükleyecek ve sağlayıcıların değer sunmadığı alanları temizleyecek.</string>
     <string name="curation_stillRunning">DavyFlix hâlâ “%1$s” içeriği üzerinde çalışıyor.</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">Raporlar DavyFlix uygulama sürümünü ve derlemesini, Android sürümünü, cihaz modelini, kilitlenme ayrıntılarını ve incelediğiniz tanılama günlüklerini içerir. Takma adlı bir kurulum kimlik bilgisi kullanılır ve bu bilgi, kendi barındırdığınız sunucudaki bir hesapla ilişkilendirilmez. Kullanıcı adı, e-posta, profil, sunucu adresi ve oynatma oturumu kimlikleri dahil edilmez. Raporlar hiçbir zaman otomatik olarak gönderilmez ve en fazla %1$d gün saklanabilir.</item>
         <item quantity="other">Raporlar DavyFlix uygulama sürümünü ve derlemesini, Android sürümünü, cihaz modelini, kilitlenme ayrıntılarını ve incelediğiniz tanılama günlüklerini içerir. Takma adlı bir kurulum kimlik bilgisi kullanılır ve bu bilgi, kendi barındırdığınız sunucudaki bir hesapla ilişkilendirilmez. Kullanıcı adı, e-posta, profil, sunucu adresi ve oynatma oturumu kimlikleri dahil edilmez. Raporlar hiçbir zaman otomatik olarak gönderilmez ve en fazla %1$d gün saklanabilir.</item>
@@ -48,7 +50,8 @@
     <string name="profiles_addChoice_serverDetailTv">Bu TV’yi başka bir DavyFlix sunucusuna bağlayın</string>
     <string name="profiles_error_passwordReset">Parolanızın sıfırlanması gerekiyor. Yeni bir parola belirlemek için DavyFlix mobil uygulamasını veya web sitesini kullanın, ardından geri dönün.</string>
     <string name="profiles_rememberOffer_body">DavyFlix, bu TV’de açıldığında “Kim izliyor?” ekranını atlayıp bu profili açabilir. Bunu daha sonra Ayarlar &gt; Genel &gt; Profil seçimi altından değiştirebilirsiniz.</string>
-    <string name="remote_battery_message">Uygulamadan çıktıktan sonra Uzaktan Kumanda’nın bağlı kalabilmesi için DavyFlix’nun pil kısıtlaması olmadan çalışmasına izin verin. Pil optimizasyonu’nda DavyFlix’yu seçin ve Optimize edilmemiş olarak ayarlayın.</string>
+    <string name="remote_battery_message">Uygulamadan ayrıldıktan sonra DavyFlix Control’ün bağlı kalabilmesi için DavyFlix’nun pil kısıtlaması olmadan çalışmasına izin verin. “Pil optimizasyonu” ekranında DavyFlix’yu seçin ve “Optimize edilmemiş” olarak ayarlayın.</string>
+    <string name="remote_battery_title">DavyFlix Control bağlı kalsın</string>
     <string name="search_initial">DavyFlix’da ara</string>
     <string name="search_voiceMicPermissionTv">Sesli aramayı kullanmak için Ayarlar’dan DavyFlix’nun mikrofona erişmesine izin verin.</string>
     <string name="search_voicePrompt">DavyFlix’da ara</string>
@@ -117,6 +120,7 @@
     <string name="sync_tvCodeUnavailable">Kod kullanılamıyor. Bu TV’yi bulmak için aynı Wi-Fi ağındaki bir telefonda DavyFlix’yu açın.</string>
     <string name="sync_tvSetupHelp">Bu kodu telefonunuzla tarayın veya aynı Wi-Fi ağında DavyFlix’yu açıp bu TV’yi seçin.</string>
     <string name="sync_updateRequired">Kayıtlı listenin bu sürümünü açmak için DavyFlix’yu güncelleyin.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">Aynı Wi‑Fi ağındaki bir telefonda veya tablette DavyFlix’yu açın. Kurulum kartını kabul edin; DavyFlix sunucuyu ve hesabı güvenli şekilde aktarır.</string>
     <string name="tvSignIn_error_networkEmailInUse">E-posta adresinizle bir hesap zaten var. Telefonunuzdaki DavyFlix’dan veya web’den bu hesapta oturum açın, Oturum açma ayarlarında %1$s hesabını bağlayın, sonra tekrar deneyin.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Telefonunuzda DavyFlix’da oturum açtınız mı? Uygulamayı aynı Wi‑Fi ağında açın, bu TV’de sizin yerinize oturum açabilir.</string>

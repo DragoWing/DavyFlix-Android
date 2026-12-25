@@ -4,20 +4,22 @@
      Do not edit; rerun the script after an upstream sync. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">Inga tv-apparater med DavyFlix hittades</string>
-    <string name="cast_picker_noneFoundHint">Tv-apparater i det här nätverket som har DavyFlix öppet visas här.</string>
-    <string name="cast_picker_playOnSiloTv">Spela upp på DavyFlix TV</string>
+    <string name="cast_picker_noneFoundHint">Tv-apparater i det här nätverket visas här när DavyFlix är öppet på dem.</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">Söker efter tv-apparater med DavyFlix…</string>
     <string name="cast_picker_updateTv">Uppdatera DavyFlix på den här tv:n för att använda din profil</string>
     <string name="cast_remote_error_accountUnavailable">Det aktiva DavyFlix-kontot är inte tillgängligt.</string>
-    <string name="cast_remote_error_connectionFailed">DavyFlix Cast-anslutningen misslyckades.</string>
-    <string name="cast_remote_error_notConnected">DavyFlix Cast är inte anslutet.</string>
-    <string name="cast_remote_error_updateBoth">Uppdatera DavyFlix på båda enheterna för att använda fjärrstyrning.</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Control-anslutningen misslyckades.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Control har ingen anslutning.</string>
+    <string name="cast_remote_error_unavailable">DavyFlix Control går inte att använda.</string>
+    <string name="cast_remote_error_updateBoth">Uppdatera DavyFlix på båda enheterna för att använda DavyFlix Control.</string>
+    <string name="cast_standby_active">DavyFlix Control används</string>
     <string name="curation_endTranslation">DavyFlix kunde inte hitta översättningsjobbet. Kontrollera om objektet har ändrats.</string>
     <string name="curation_locksManagerFooter">Låsta fält behålls när DavyFlix uppdaterar metadata från leverantörer.</string>
     <string name="curation_replaceMessage">Vill du ersätta ”%1$s” med ”%2$s”? DavyFlix uppdaterar matchningen och dess metadata.</string>
     <string name="curation_resetAlertMessage">DavyFlix tar bort fältlås, återställer metadata från leverantörerna och rensar fält som leverantörerna saknar värde för.</string>
     <string name="curation_stillRunning">DavyFlix arbetar fortfarande med ”%1$s”.</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">Rapporterna innehåller DavyFlix-appens version och build, Android-version, enhetsmodell, kraschdetaljer och diagnostikloggar som du granskar. En pseudonym installationsnyckel kopplas inte till något konto på din egen server. Användarnamn, e-postadress, profil, serveradress och ID:n för uppspelningssessioner utelämnas. Rapporter skickas aldrig automatiskt och kan sparas i upp till %1$d dag.</item>
         <item quantity="other">Rapporterna innehåller DavyFlix-appens version och build, Android-version, enhetsmodell, kraschdetaljer och diagnostikloggar som du granskar. En pseudonym installationsnyckel kopplas inte till något konto på din egen server. Användarnamn, e-postadress, profil, serveradress och ID:n för uppspelningssessioner utelämnas. Rapporter skickas aldrig automatiskt och kan sparas i upp till %1$d dagar.</item>
@@ -46,7 +48,8 @@
     <string name="player_subtitleSync_failureNoAudio">Den här videon har inget ljud som DavyFlix kan läsa.</string>
     <string name="profiles_addChoice_serverDetailTv">Anslut den här tv:n till en annan DavyFlix-server</string>
     <string name="profiles_rememberOffer_body">DavyFlix kan hoppa över ”Vem tittar?” och öppna den här profilen när appen startar på den här tv:n. Du kan ändra detta senare under Inställningar &gt; Allmänt &gt; Profilval.</string>
-    <string name="remote_battery_message">Låt DavyFlix köras utan batteribegränsningar så att fjärrstyrningen kan hålla anslutningen när du lämnar appen. Välj DavyFlix under ”Batterioptimering” och ställ in den på ”Inte optimerad”.</string>
+    <string name="remote_battery_message">Låt DavyFlix köras utan batteribegränsningar så att DavyFlix Control kan hålla anslutningen när du lämnar appen. Välj DavyFlix under ”Batterioptimering” och ställ in den på ”Inte optimerad”.</string>
+    <string name="remote_battery_title">Behåll DavyFlix Control-anslutningen</string>
     <string name="search_initial">Sök i DavyFlix</string>
     <string name="search_voiceMicPermissionTv">Ge DavyFlix åtkomst till mikrofonen i Inställningar för att använda röstsökning.</string>
     <string name="search_voicePrompt">Sök i DavyFlix</string>
@@ -110,6 +113,7 @@
     <string name="sync_tvCodeUnavailable">Koden är inte tillgänglig. Öppna DavyFlix på en telefon i samma Wi-Fi-nätverk för att hitta den här tv:n.</string>
     <string name="sync_tvSetupHelp">Skanna den här koden med din telefon, eller öppna DavyFlix i samma Wi-Fi-nätverk och välj den här tv:n.</string>
     <string name="sync_updateRequired">Uppdatera DavyFlix för att öppna den här versionen av den sparade listan.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">Öppna DavyFlix på en telefon eller surfplatta i samma Wi‑Fi-nätverk. Godkänn konfigurationskortet så för DavyFlix säkert över servern och kontot.</string>
     <string name="tvSignIn_error_networkEmailInUse">Det finns redan ett konto med din e-postadress. Logga in på det med DavyFlix på telefonen eller på webben, koppla %1$s i inställningarna för inloggning och försök sedan igen.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Inloggad i DavyFlix på telefonen? Öppna appen på samma Wi‑Fi så kan den logga in den här tv:n åt dig.</string>

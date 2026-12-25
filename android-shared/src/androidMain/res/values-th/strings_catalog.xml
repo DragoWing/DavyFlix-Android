@@ -4743,4 +4743,22 @@
     <string name="remote_devices_title">อุปกรณ์</string>
     <string name="remote_devices_unsupported">%1$s เล่นเวอร์ชันนี้ไม่ได้ โปรดลองเวอร์ชันอื่น</string>
     <string name="web_profiles_allowances_allowedByCollection">อนุญาตผ่านคอลเลกชันแล้ว</string>
+    <string name="remote_devices_accept">ยอมรับ</string>
+    <string name="remote_devices_add">เพิ่ม</string>
+    <string name="remote_devices_all">เล่นบนทีวีทุกเครื่อง</string>
+    <string name="remote_devices_decline">ปฏิเสธ</string>
+    <string name="remote_devices_failed">เปลี่ยนการเล่นไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="remote_devices_here">เล่นที่นี่</string>
+    <string name="remote_devices_invite">เล่นบนอุปกรณ์นี้ไหม</string>
+    <string name="remote_devices_joining">กำลังเข้าร่วมการเล่น…</string>
+    <string name="remote_devices_limit">ไม่มีสตรีมที่ใช้ได้ โปรดย้ายการเล่นแทน</string>
+    <string name="remote_devices_move">ย้าย</string>
+    <string name="remote_devices_moving">กำลังย้ายการเล่น…</string>
+    <string name="remote_devices_name">ชื่อกลุ่ม</string>
+    <string name="remote_devices_only">ที่นี่เท่านั้น</string>
+    <string name="remote_devices_remove">นำออก</string>
+    <string name="remote_devices_save">บันทึกกลุ่ม</string>
+    <string name="remote_devices_skipped">เริ่มเล่นบน %1$s ไม่ได้</string>
+    <string name="remote_devices_stopAll">หยุดทุกเครื่อง</string>
+    <string name="remote_devices_thisDevice">อุปกรณ์นี้</string>
 </resources>

@@ -4859,4 +4859,22 @@
     <string name="remote_devices_title">Apparaten</string>
     <string name="remote_devices_unsupported">%1$s kan deze versie niet afspelen. Probeer een andere versie.</string>
     <string name="web_profiles_allowances_allowedByCollection">Toegestaan via een collectie</string>
+    <string name="remote_devices_accept">Accepteren</string>
+    <string name="remote_devices_add">Toevoegen</string>
+    <string name="remote_devices_all">Afspelen op alle tv’s</string>
+    <string name="remote_devices_decline">Weigeren</string>
+    <string name="remote_devices_failed">Kan het afspelen niet wijzigen. Probeer het opnieuw.</string>
+    <string name="remote_devices_here">Hier afspelen</string>
+    <string name="remote_devices_invite">Afspelen op dit apparaat?</string>
+    <string name="remote_devices_joining">Aansluiten bij het afspelen…</string>
+    <string name="remote_devices_limit">Geen streams beschikbaar. Verplaats in plaats daarvan het afspelen.</string>
+    <string name="remote_devices_move">Verplaatsen</string>
+    <string name="remote_devices_moving">Afspelen verplaatsen…</string>
+    <string name="remote_devices_name">Groepsnaam</string>
+    <string name="remote_devices_only">Alleen hier</string>
+    <string name="remote_devices_remove">Verwijderen</string>
+    <string name="remote_devices_save">Groep opslaan</string>
+    <string name="remote_devices_skipped">Kan het afspelen op %1$s niet starten.</string>
+    <string name="remote_devices_stopAll">Overal stoppen</string>
+    <string name="remote_devices_thisDevice">Dit apparaat</string>
 </resources>

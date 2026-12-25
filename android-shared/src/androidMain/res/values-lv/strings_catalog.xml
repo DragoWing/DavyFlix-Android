@@ -4975,4 +4975,22 @@
     <string name="remote_devices_title">Ierīces</string>
     <string name="remote_devices_unsupported">Šo versiju nevar atskaņot: %1$s. Izmēģiniet citu versiju.</string>
     <string name="web_profiles_allowances_allowedByCollection">Atļauts ar kolekcijas starpniecību</string>
+    <string name="remote_devices_accept">Pieņemt</string>
+    <string name="remote_devices_add">Pievienot</string>
+    <string name="remote_devices_all">Atskaņot visos televizoros</string>
+    <string name="remote_devices_decline">Noraidīt</string>
+    <string name="remote_devices_failed">Neizdevās mainīt atskaņošanu. Mēģiniet vēlreiz.</string>
+    <string name="remote_devices_here">Atskaņot šeit</string>
+    <string name="remote_devices_invite">Vai atskaņot šajā ierīcē?</string>
+    <string name="remote_devices_joining">Notiek pievienošanās atskaņošanai…</string>
+    <string name="remote_devices_limit">Nav pieejamu straumju. Tā vietā pārvietojiet atskaņošanu.</string>
+    <string name="remote_devices_move">Pārvietot</string>
+    <string name="remote_devices_moving">Notiek atskaņošanas pārvietošana…</string>
+    <string name="remote_devices_name">Grupas nosaukums</string>
+    <string name="remote_devices_only">Tikai šeit</string>
+    <string name="remote_devices_remove">Noņemt</string>
+    <string name="remote_devices_save">Saglabāt grupu</string>
+    <string name="remote_devices_skipped">Neizdevās sākt atskaņošanu: %1$s.</string>
+    <string name="remote_devices_stopAll">Apturēt visur</string>
+    <string name="remote_devices_thisDevice">Šī ierīce</string>
 </resources>

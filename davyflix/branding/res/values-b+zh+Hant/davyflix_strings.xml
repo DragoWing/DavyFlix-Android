@@ -5,20 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">這個個人檔案在所有裝置上的 DavyFlix 選單和按鈕語言。音訊、字幕和中繼資料的語言是個別的設定項目。</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">找不到 DavyFlix 電視</string>
-    <string name="cast_picker_noneFoundHint">此網路上正在前景執行 DavyFlix 的電視會顯示在這裡。</string>
-    <string name="cast_picker_playOnSiloTv">在 DavyFlix 電視上播放</string>
+    <string name="cast_picker_noneFoundHint">這個網路上的電視開啟 DavyFlix 時，會顯示在這裡。</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">正在搜尋 DavyFlix 電視……</string>
     <string name="cast_picker_updateTv">請更新這台電視上的 DavyFlix 以使用你的個人檔案</string>
     <string name="cast_remote_error_accountUnavailable">目前的 DavyFlix 帳號無法使用。</string>
-    <string name="cast_remote_error_connectionFailed">DavyFlix Cast 連線失敗。</string>
-    <string name="cast_remote_error_notConnected">DavyFlix Cast 未連線。</string>
-    <string name="cast_remote_error_updateBoth">請在兩部裝置上更新 DavyFlix 以使用遙控功能。</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Control 連線失敗。</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Control 未連線。</string>
+    <string name="cast_remote_error_unavailable">DavyFlix Control 無法使用。</string>
+    <string name="cast_remote_error_updateBoth">請在兩部裝置上更新 DavyFlix，才能使用 DavyFlix Control。</string>
+    <string name="cast_standby_active">DavyFlix Control 使用中</string>
     <string name="curation_endTranslation">DavyFlix 找不到翻譯作業。請檢查項目是否有變更。</string>
     <string name="curation_locksManagerFooter">DavyFlix 從提供者重新整理中繼資料時，會保留已鎖定的欄位。</string>
     <string name="curation_replaceMessage">要將「%1$s」取代為「%2$s」嗎？DavyFlix 將更新配對並重新整理其中繼資料。</string>
     <string name="curation_resetAlertMessage">DavyFlix 會移除欄位鎖定、還原提供者的中繼資料，並清除提供者沒有提供值的欄位。</string>
     <string name="curation_stillRunning">DavyFlix 仍在處理「%1$s」。</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="other">報告包含 DavyFlix App 版本與組建編號、Android 版本、裝置型號、當機詳細資料，以及你檢閱過的診斷記錄。假名化的安裝憑證不會連結至你自架伺服器上的帳號。報告不含使用者名稱、電子郵件、個人檔案、伺服器位址和播放工作階段 ID。報告絕不會自動傳送，最多可能保留 %1$d 天。</item>
     </plurals>
@@ -46,7 +48,8 @@
     <string name="profiles_addChoice_serverDetailTv">將這台電視連線至其他 DavyFlix 伺服器</string>
     <string name="profiles_error_passwordReset">你的密碼需要重設。請使用 DavyFlix 行動 App 或網站設定新密碼，然後再回來。</string>
     <string name="profiles_rememberOffer_body">DavyFlix 在這台電視上啟動時，可以略過「誰在觀看」並直接開啟這個個人檔案。你之後可以在「設定 &gt; 一般 &gt; 個人檔案選擇」中變更。</string>
-    <string name="remote_battery_message">允許 DavyFlix 在不受電池限制的情況下執行，讓遙控功能在你離開 App 後仍能保持連線。在「電池最佳化」中選擇 DavyFlix，並設為「未最佳化」。</string>
+    <string name="remote_battery_message">允許 DavyFlix 在不受電池限制的情況下執行，讓 DavyFlix Control 在你離開 App 後仍保持連線。請在「電池最佳化」中選擇 DavyFlix，並設為「未最佳化」。</string>
+    <string name="remote_battery_title">讓 DavyFlix Control 保持連線</string>
     <string name="search_initial">搜尋 DavyFlix</string>
     <string name="search_voiceMicPermissionTv">請在「設定」中允許 DavyFlix 存取麥克風，即可使用語音搜尋。</string>
     <string name="search_voicePrompt">搜尋 DavyFlix</string>
@@ -115,6 +118,7 @@
     <string name="sync_tvCodeUnavailable">無法取得代碼。請在連上同一個 Wi-Fi 的手機上開啟 DavyFlix 來尋找這台電視。</string>
     <string name="sync_tvSetupHelp">使用手機掃描此代碼，或在同一個 Wi-Fi 上開啟 DavyFlix 並選擇這台電視。</string>
     <string name="sync_updateRequired">請更新 DavyFlix 以開啟此版本的已儲存清單。</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">在連上同一個 Wi‑Fi 的手機或平板電腦上開啟 DavyFlix。接受設定卡片後，DavyFlix 會安全地帶入伺服器和帳號。</string>
     <string name="tvSignIn_error_networkEmailInUse">已有帳號使用你的電子郵件。請在手機或網頁上使用 DavyFlix 登入該帳號，在登入設定中連結 %1$s，然後再試一次。</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">已在手機上登入 DavyFlix？在同一個 Wi‑Fi 下開啟 App，就能幫這台電視登入。</string>

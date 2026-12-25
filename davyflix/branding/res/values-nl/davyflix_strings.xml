@@ -5,20 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">De taal van DavyFlix’s menu’s en knoppen voor dit profiel, op elk apparaat. Audio-, ondertitel- en metadatatalen zijn aparte instellingen.</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">Geen DavyFlix-tv’s gevonden</string>
-    <string name="cast_picker_noneFoundHint">Tv’s op dit netwerk waarop DavyFlix geopend is, verschijnen hier.</string>
-    <string name="cast_picker_playOnSiloTv">Afspelen op DavyFlix TV</string>
+    <string name="cast_picker_noneFoundHint">Tv’s in dit netwerk verschijnen hier zolang DavyFlix erop geopend is.</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">Zoeken naar DavyFlix-tv’s…</string>
     <string name="cast_picker_updateTv">Werk DavyFlix op deze tv bij om je profiel te gebruiken</string>
     <string name="cast_remote_error_accountUnavailable">Het actieve DavyFlix-account is niet beschikbaar.</string>
-    <string name="cast_remote_error_connectionFailed">DavyFlix Cast-verbinding is mislukt.</string>
-    <string name="cast_remote_error_notConnected">DavyFlix Cast is niet verbonden.</string>
-    <string name="cast_remote_error_updateBoth">Werk DavyFlix op beide apparaten bij om de afstandsbediening te gebruiken.</string>
+    <string name="cast_remote_error_connectionFailed">DavyFlix Control-verbinding is mislukt.</string>
+    <string name="cast_remote_error_notConnected">DavyFlix Control is niet verbonden.</string>
+    <string name="cast_remote_error_unavailable">DavyFlix Control is niet beschikbaar.</string>
+    <string name="cast_remote_error_updateBoth">Werk DavyFlix op beide apparaten bij om DavyFlix Control te gebruiken.</string>
+    <string name="cast_standby_active">DavyFlix Control actief</string>
     <string name="curation_endTranslation">DavyFlix kan de vertaaljob niet vinden. Controleer het item op wijzigingen.</string>
     <string name="curation_locksManagerFooter">Vergrendelde velden blijven behouden wanneer DavyFlix metadata van providers vernieuwt.</string>
     <string name="curation_replaceMessage">“%1$s” vervangen door “%2$s”? DavyFlix werkt de match bij en vernieuwt de metadata.</string>
     <string name="curation_resetAlertMessage">DavyFlix verwijdert veldvergrendelingen, herstelt de metadata van de providers en wist velden waarvoor de providers geen waarde hebben.</string>
     <string name="curation_stillRunning">DavyFlix is nog bezig met “%1$s”.</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">Rapporten bevatten de versie en build van de DavyFlix-app, de Android-versie, het apparaatmodel, crashgegevens en diagnostische logs die je controleert. Een pseudonieme installatiereferentie is niet gekoppeld aan een account op je zelfgehoste server. Gebruikersnaam, e-mailadres, profiel, serveradres en afspeelsessie-ID’s worden weggelaten. Rapporten worden nooit automatisch verzonden en kunnen maximaal %1$d dag worden bewaard.</item>
         <item quantity="other">Rapporten bevatten de versie en build van de DavyFlix-app, de Android-versie, het apparaatmodel, crashgegevens en diagnostische logs die je controleert. Een pseudonieme installatiereferentie is niet gekoppeld aan een account op je zelfgehoste server. Gebruikersnaam, e-mailadres, profiel, serveradres en afspeelsessie-ID’s worden weggelaten. Rapporten worden nooit automatisch verzonden en kunnen maximaal %1$d dagen worden bewaard.</item>
@@ -48,7 +50,8 @@
     <string name="profiles_addChoice_serverDetailTv">Verbind deze tv met een andere DavyFlix-server</string>
     <string name="profiles_error_passwordReset">Je wachtwoord moet opnieuw worden ingesteld. Stel een nieuw wachtwoord in via de mobiele DavyFlix-app of de website en kom dan terug.</string>
     <string name="profiles_rememberOffer_body">DavyFlix kan “Wie kijkt er?” overslaan en dit profiel openen wanneer de app op deze tv start. Je kunt dit later wijzigen in Instellingen &gt; Algemeen &gt; Profielselectie.</string>
-    <string name="remote_battery_message">Laat DavyFlix werken zonder batterijbeperkingen, zodat de afstandsbediening verbonden blijft nadat je de app verlaat. Kies bij Batterijoptimalisatie DavyFlix en stel het in op Niet geoptimaliseerd.</string>
+    <string name="remote_battery_message">Laat DavyFlix werken zonder batterijbeperkingen, zodat DavyFlix Control verbonden blijft nadat je de app verlaat. Kies bij Batterijoptimalisatie DavyFlix en stel het in op Niet geoptimaliseerd.</string>
+    <string name="remote_battery_title">DavyFlix Control verbonden houden</string>
     <string name="search_initial">Zoeken in DavyFlix</string>
     <string name="search_voiceMicPermissionTv">Geef DavyFlix in Instellingen toegang tot de microfoon om spraakzoeken te gebruiken.</string>
     <string name="search_voicePrompt">Zoeken in DavyFlix</string>
@@ -118,6 +121,7 @@
     <string name="sync_tvCodeUnavailable">De code is niet beschikbaar. Open DavyFlix op een telefoon op hetzelfde Wi-Fi-netwerk om deze tv te vinden.</string>
     <string name="sync_tvSetupHelp">Scan deze code met je telefoon, of open DavyFlix op hetzelfde Wi-Fi-netwerk en kies deze tv.</string>
     <string name="sync_updateRequired">Werk DavyFlix bij om deze versie van de opgeslagen lijst te openen.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">Open DavyFlix op een telefoon of tablet op hetzelfde wifi-netwerk. Accepteer de installatiekaart en DavyFlix zet de server en het account veilig over.</string>
     <string name="tvSignIn_error_networkEmailInUse">Er bestaat al een account met je e-mailadres. Log daarop in met DavyFlix op je telefoon of op het web, koppel %1$s in de inloginstellingen en probeer het daarna opnieuw.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Ingelogd bij DavyFlix op je telefoon? Open de app op hetzelfde wifi-netwerk en hij kan deze tv voor je inloggen.</string>

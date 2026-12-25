@@ -4975,4 +4975,22 @@
     <string name="remote_devices_title">Uređaji</string>
     <string name="remote_devices_unsupported">Ova verzija ne može se reproducirati na: %1$s. Pokušajte s drugom verzijom.</string>
     <string name="web_profiles_allowances_allowedByCollection">Dopušteno putem kolekcije</string>
+    <string name="remote_devices_accept">Prihvati</string>
+    <string name="remote_devices_add">Dodaj</string>
+    <string name="remote_devices_all">Reproduciraj na svim TV-ima</string>
+    <string name="remote_devices_decline">Odbij</string>
+    <string name="remote_devices_failed">Promjena reprodukcije nije uspjela. Pokušajte ponovno.</string>
+    <string name="remote_devices_here">Reproduciraj ovdje</string>
+    <string name="remote_devices_invite">Reproducirati na ovom uređaju?</string>
+    <string name="remote_devices_joining">Pridruživanje reprodukciji…</string>
+    <string name="remote_devices_limit">Nema dostupnih streamova. Umjesto toga premjestite reprodukciju.</string>
+    <string name="remote_devices_move">Premjesti</string>
+    <string name="remote_devices_moving">Premještanje reprodukcije…</string>
+    <string name="remote_devices_name">Naziv grupe</string>
+    <string name="remote_devices_only">Samo ovdje</string>
+    <string name="remote_devices_remove">Ukloni</string>
+    <string name="remote_devices_save">Spremi grupu</string>
+    <string name="remote_devices_skipped">Pokretanje reprodukcije nije uspjelo: %1$s.</string>
+    <string name="remote_devices_stopAll">Zaustavi svugdje</string>
+    <string name="remote_devices_thisDevice">Ovaj uređaj</string>
 </resources>

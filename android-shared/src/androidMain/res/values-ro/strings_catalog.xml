@@ -4975,4 +4975,22 @@
     <string name="remote_devices_title">Dispozitive</string>
     <string name="remote_devices_unsupported">Această versiune nu poate fi redată pe: %1$s. Încercați altă versiune.</string>
     <string name="web_profiles_allowances_allowedByCollection">Permis printr-o colecție</string>
+    <string name="remote_devices_accept">Acceptați</string>
+    <string name="remote_devices_add">Adăugați</string>
+    <string name="remote_devices_all">Redați pe toate televizoarele</string>
+    <string name="remote_devices_decline">Refuzați</string>
+    <string name="remote_devices_failed">Nu s-a putut schimba redarea. Încercați din nou.</string>
+    <string name="remote_devices_here">Redați aici</string>
+    <string name="remote_devices_invite">Redați pe acest dispozitiv?</string>
+    <string name="remote_devices_joining">Se alătură redării…</string>
+    <string name="remote_devices_limit">Nu mai sunt streamuri disponibile. Mutați redarea.</string>
+    <string name="remote_devices_move">Mutați</string>
+    <string name="remote_devices_moving">Se mută redarea…</string>
+    <string name="remote_devices_name">Numele grupului</string>
+    <string name="remote_devices_only">Doar aici</string>
+    <string name="remote_devices_remove">Eliminați</string>
+    <string name="remote_devices_save">Salvați grupul</string>
+    <string name="remote_devices_skipped">Nu s-a putut porni redarea pe: %1$s.</string>
+    <string name="remote_devices_stopAll">Opriți peste tot</string>
+    <string name="remote_devices_thisDevice">Acest dispozitiv</string>
 </resources>

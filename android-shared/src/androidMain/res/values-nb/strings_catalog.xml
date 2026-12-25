@@ -4859,4 +4859,22 @@
     <string name="remote_devices_title">Enheter</string>
     <string name="remote_devices_unsupported">%1$s kan ikke spille av denne versjonen. Prøv en annen versjon.</string>
     <string name="web_profiles_allowances_allowedByCollection">Tillatt via en samling</string>
+    <string name="remote_devices_accept">Godta</string>
+    <string name="remote_devices_add">Legg til</string>
+    <string name="remote_devices_all">Spill av på alle TV-er</string>
+    <string name="remote_devices_decline">Avslå</string>
+    <string name="remote_devices_failed">Kunne ikke endre avspillingen. Prøv igjen.</string>
+    <string name="remote_devices_here">Spill av her</string>
+    <string name="remote_devices_invite">Vil du spille av på denne enheten?</string>
+    <string name="remote_devices_joining">Blir med i avspillingen …</string>
+    <string name="remote_devices_limit">Ingen strømmer er tilgjengelige. Flytt avspillingen i stedet.</string>
+    <string name="remote_devices_move">Flytt</string>
+    <string name="remote_devices_moving">Flytter avspillingen …</string>
+    <string name="remote_devices_name">Gruppenavn</string>
+    <string name="remote_devices_only">Bare her</string>
+    <string name="remote_devices_remove">Fjern</string>
+    <string name="remote_devices_save">Lagre gruppen</string>
+    <string name="remote_devices_skipped">Kunne ikke starte avspillingen på %1$s.</string>
+    <string name="remote_devices_stopAll">Stopp overalt</string>
+    <string name="remote_devices_thisDevice">Denne enheten</string>
 </resources>

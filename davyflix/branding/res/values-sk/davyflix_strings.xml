@@ -5,20 +5,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
     <string name="android_settings_appLanguageFooter">Jazyk ponúk a tlačidiel aplikácie DavyFlix pre tento profil vo všetkých zariadeniach. Jazyky zvuku, titulkov a metadát sa nastavujú samostatne.</string>
     <string name="app_name">DavyFlix</string>
-    <string name="cast_picker_noneFound">Nenašli sa žiadne televízory s aplikáciou DavyFlix</string>
-    <string name="cast_picker_noneFoundHint">Tu sa zobrazia televízory v tejto sieti, na ktorých je otvorená aplikácia DavyFlix.</string>
-    <string name="cast_picker_playOnSiloTv">Prehrať na televízore s aplikáciou DavyFlix</string>
+    <string name="cast_picker_noneFoundHint">Televízory v tejto sieti sa tu zobrazia, kým je na nich otvorená aplikácia DavyFlix.</string>
+    <string name="cast_picker_remoteControl">DavyFlix Control</string>
     <string name="cast_picker_searching">Hľadajú sa televízory s aplikáciou DavyFlix…</string>
     <string name="cast_picker_updateTv">Aktualizujte aplikáciu DavyFlix na tomto televízore, aby ste mohli použiť svoj profil</string>
     <string name="cast_remote_error_accountUnavailable">Aktívny účet DavyFlix nie je dostupný.</string>
-    <string name="cast_remote_error_connectionFailed">Pripojenie DavyFlix Cast zlyhalo.</string>
-    <string name="cast_remote_error_notConnected">Spojenie DavyFlix Cast nie je aktívne.</string>
-    <string name="cast_remote_error_updateBoth">Aktualizujte aplikáciu DavyFlix na oboch zariadeniach, aby ste mohli používať diaľkové ovládanie.</string>
+    <string name="cast_remote_error_connectionFailed">Pripojenie funkcie DavyFlix Control zlyhalo.</string>
+    <string name="cast_remote_error_notConnected">Funkcia DavyFlix Control nie je pripojená.</string>
+    <string name="cast_remote_error_unavailable">Funkcia DavyFlix Control nie je dostupná.</string>
+    <string name="cast_remote_error_updateBoth">Aktualizujte aplikáciu DavyFlix na oboch zariadeniach, aby ste mohli používať funkciu DavyFlix Control.</string>
+    <string name="cast_standby_active">Funkcia DavyFlix Control je aktívna</string>
     <string name="curation_endTranslation">DavyFlix nenašlo úlohu prekladu. Skontrolujte zmeny v položke.</string>
     <string name="curation_locksManagerFooter">Uzamknuté polia sa zachovajú, keď DavyFlix obnovuje metadáta od poskytovateľov.</string>
     <string name="curation_replaceMessage">Nahradiť „%1$s“ položkou „%2$s“? DavyFlix aktualizuje zhodu a obnoví metadáta položky.</string>
     <string name="curation_resetAlertMessage">DavyFlix odstráni zámky polí, obnoví metadáta od poskytovateľov a vymaže polia, pre ktoré poskytovatelia nemajú hodnotu.</string>
     <string name="curation_stillRunning">DavyFlix stále spracúva položku „%1$s“.</string>
+    <string name="detail_remoteControl">DavyFlix Control</string>
     <plurals name="diagnostics_capture_hostedFooter">
         <item quantity="one">Hlásenia obsahujú verziu a zostavu aplikácie DavyFlix, verziu systému Android, model zariadenia, podrobnosti o zlyhaní a diagnostické denníky, ktoré si prezriete. Pseudonymné poverenie inštalácie nie je prepojené s účtom na vašom vlastnom serveri. Používateľské meno, e-mail, profil, adresa servera a ID relácií prehrávania sa vynechávajú. Hlásenia sa nikdy neodosielajú automaticky a môžu sa uchovávať najviac %1$d deň.</item>
         <item quantity="few">Hlásenia obsahujú verziu a zostavu aplikácie DavyFlix, verziu systému Android, model zariadenia, podrobnosti o zlyhaní a diagnostické denníky, ktoré si prezriete. Pseudonymné poverenie inštalácie nie je prepojené s účtom na vašom vlastnom serveri. Používateľské meno, e-mail, profil, adresa servera a ID relácií prehrávania sa vynechávajú. Hlásenia sa nikdy neodosielajú automaticky a môžu sa uchovávať najviac %1$d dni.</item>
@@ -52,7 +54,8 @@
     <string name="profiles_addChoice_serverDetailTv">Pripojte tento televízor k inému serveru DavyFlix</string>
     <string name="profiles_error_passwordReset">Vaše heslo je potrebné obnoviť. Nastavte si nové v mobilnej aplikácii DavyFlix alebo na webe DavyFlix a potom sa vráťte.</string>
     <string name="profiles_rememberOffer_body">DavyFlix môže preskočiť obrazovku Kto sa pozerá a pri spustení na tomto televízore otvoriť tento profil. Neskôr to môžete zmeniť v časti Nastavenia &gt; Všeobecné &gt; Výber profilu.</string>
-    <string name="remote_battery_message">Povoľte aplikácii DavyFlix bežať bez obmedzení batérie, aby Diaľkové ovládanie zostalo pripojené aj po opustení aplikácie. V časti Optimalizácia batérie vyberte DavyFlix a nastavte možnosť Neoptimalizované.</string>
+    <string name="remote_battery_message">Povoľte aplikácii DavyFlix bežať bez obmedzení batérie, aby funkcia DavyFlix Control zostala pripojená aj po opustení aplikácie. V časti Optimalizácia batérie vyberte DavyFlix a nastavte možnosť Neoptimalizované.</string>
+    <string name="remote_battery_title">Nechať funkciu DavyFlix Control pripojenú</string>
     <string name="search_initial">Hľadať v aplikácii DavyFlix</string>
     <string name="search_voiceMicPermissionTv">Ak chcete používať hlasové vyhľadávanie, povoľte v Nastaveniach aplikácii DavyFlix prístup k mikrofónu.</string>
     <string name="search_voicePrompt">Hľadať v aplikácii DavyFlix</string>
@@ -121,6 +124,7 @@
     <string name="sync_tvCodeUnavailable">Kód nie je dostupný. Ak chcete nájsť tento televízor, otvorte aplikáciu DavyFlix na telefóne v rovnakej sieti Wi-Fi.</string>
     <string name="sync_tvSetupHelp">Naskenujte tento kód telefónom alebo otvorte aplikáciu DavyFlix v rovnakej sieti Wi-Fi a vyberte tento televízor.</string>
     <string name="sync_updateRequired">Ak chcete otvoriť túto verziu uloženého zoznamu, aktualizujte aplikáciu DavyFlix.</string>
+    <string name="topBar_remote_title">DavyFlix Control</string>
     <string name="tvSetup_phoneDetail">Otvorte aplikáciu DavyFlix na telefóne alebo tablete v tej istej sieti Wi‑Fi. Prijmite kartu nastavenia a DavyFlix bezpečne prenesie server a účet.</string>
     <string name="tvSignIn_error_networkEmailInUse">Účet s vaším e-mailom už existuje. Prihláste sa doň v aplikácii DavyFlix v telefóne alebo na webe, v nastaveniach prihlásenia pripojte službu %1$s a potom to skúste znova.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Máte v telefóne aplikáciu DavyFlix s prihláseným účtom? Otvorte ju v rovnakej sieti Wi‑Fi a prihlási tento televízor za vás.</string>

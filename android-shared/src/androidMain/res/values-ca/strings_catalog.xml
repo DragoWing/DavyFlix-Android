@@ -4975,4 +4975,22 @@
     <string name="remote_devices_title">Dispositius</string>
     <string name="remote_devices_unsupported">No es pot reproduir aquesta versió a %1$s. Prova una altra versió.</string>
     <string name="web_profiles_allowances_allowedByCollection">Permès a través d’una col·lecció</string>
+    <string name="remote_devices_accept">Accepta</string>
+    <string name="remote_devices_add">Afegeix</string>
+    <string name="remote_devices_all">Reprodueix a totes les TV</string>
+    <string name="remote_devices_decline">Rebutja</string>
+    <string name="remote_devices_failed">No s’ha pogut canviar la reproducció. Torna-ho a provar.</string>
+    <string name="remote_devices_here">Reprodueix aquí</string>
+    <string name="remote_devices_invite">Vols reproduir en aquest dispositiu?</string>
+    <string name="remote_devices_joining">S’està unint a la reproducció…</string>
+    <string name="remote_devices_limit">No hi ha cap transmissió disponible. Mou la reproducció.</string>
+    <string name="remote_devices_move">Mou</string>
+    <string name="remote_devices_moving">S’està movent la reproducció…</string>
+    <string name="remote_devices_name">Nom del grup</string>
+    <string name="remote_devices_only">Només aquí</string>
+    <string name="remote_devices_remove">Treu</string>
+    <string name="remote_devices_save">Desa el grup</string>
+    <string name="remote_devices_skipped">No s’ha pogut iniciar la reproducció a %1$s.</string>
+    <string name="remote_devices_stopAll">Atura a tot arreu</string>
+    <string name="remote_devices_thisDevice">Aquest dispositiu</string>
 </resources>

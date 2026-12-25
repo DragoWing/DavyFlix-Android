@@ -5091,4 +5091,22 @@
     <string name="remote_devices_title">Urządzenia</string>
     <string name="remote_devices_unsupported">Nie można odtworzyć tej wersji na: %1$s. Wybierz inną wersję.</string>
     <string name="web_profiles_allowances_allowedByCollection">Dozwolone przez kolekcję</string>
+    <string name="remote_devices_accept">Akceptuj</string>
+    <string name="remote_devices_add">Dodaj</string>
+    <string name="remote_devices_all">Odtwarzaj na wszystkich telewizorach</string>
+    <string name="remote_devices_decline">Odrzuć</string>
+    <string name="remote_devices_failed">Nie udało się zmienić odtwarzania. Spróbuj ponownie.</string>
+    <string name="remote_devices_here">Odtwarzaj tutaj</string>
+    <string name="remote_devices_invite">Odtworzyć na tym urządzeniu?</string>
+    <string name="remote_devices_joining">Dołączanie do odtwarzania…</string>
+    <string name="remote_devices_limit">Brak dostępnych strumieni. Zamiast tego przenieś odtwarzanie.</string>
+    <string name="remote_devices_move">Przenieś</string>
+    <string name="remote_devices_moving">Przenoszenie odtwarzania…</string>
+    <string name="remote_devices_name">Nazwa grupy</string>
+    <string name="remote_devices_only">Tylko tutaj</string>
+    <string name="remote_devices_remove">Usuń</string>
+    <string name="remote_devices_save">Zapisz grupę</string>
+    <string name="remote_devices_skipped">Nie udało się rozpocząć odtwarzania na: %1$s.</string>
+    <string name="remote_devices_stopAll">Zatrzymaj wszędzie</string>
+    <string name="remote_devices_thisDevice">To urządzenie</string>
 </resources>

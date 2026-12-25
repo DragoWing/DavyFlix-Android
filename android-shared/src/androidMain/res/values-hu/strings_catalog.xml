@@ -4859,4 +4859,22 @@
     <string name="remote_devices_title">Eszközök</string>
     <string name="remote_devices_unsupported">Ez a verzió nem játszható le itt: %1$s. Próbáljon ki egy másik verziót.</string>
     <string name="web_profiles_allowances_allowedByCollection">Gyűjteményen keresztül engedélyezve</string>
+    <string name="remote_devices_accept">Elfogadás</string>
+    <string name="remote_devices_add">Hozzáadás</string>
+    <string name="remote_devices_all">Lejátszás az összes TV-n</string>
+    <string name="remote_devices_decline">Elutasítás</string>
+    <string name="remote_devices_failed">Nem sikerült módosítani a lejátszást. Próbálja újra.</string>
+    <string name="remote_devices_here">Lejátszás itt</string>
+    <string name="remote_devices_invite">Lejátssza ezen az eszközön?</string>
+    <string name="remote_devices_joining">Csatlakozás a lejátszáshoz…</string>
+    <string name="remote_devices_limit">Nincs elérhető stream. Helyezze át inkább a lejátszást.</string>
+    <string name="remote_devices_move">Áthelyezés</string>
+    <string name="remote_devices_moving">Lejátszás áthelyezése…</string>
+    <string name="remote_devices_name">Csoport neve</string>
+    <string name="remote_devices_only">Csak itt</string>
+    <string name="remote_devices_remove">Eltávolítás</string>
+    <string name="remote_devices_save">Csoport mentése</string>
+    <string name="remote_devices_skipped">Nem sikerült elindítani a lejátszást: %1$s.</string>
+    <string name="remote_devices_stopAll">Leállítás mindenhol</string>
+    <string name="remote_devices_thisDevice">Ez az eszköz</string>
 </resources>

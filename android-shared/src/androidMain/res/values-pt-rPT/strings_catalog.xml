@@ -4975,4 +4975,22 @@
     <string name="remote_devices_title">Dispositivos</string>
     <string name="remote_devices_unsupported">Não é possível reproduzir esta versão em %1$s. Experimente outra versão.</string>
     <string name="web_profiles_allowances_allowedByCollection">Permitido através de uma coleção</string>
+    <string name="remote_devices_accept">Aceitar</string>
+    <string name="remote_devices_add">Adicionar</string>
+    <string name="remote_devices_all">Reproduzir em todas as TVs</string>
+    <string name="remote_devices_decline">Recusar</string>
+    <string name="remote_devices_failed">Não foi possível alterar a reprodução. Tente novamente.</string>
+    <string name="remote_devices_here">Reproduzir aqui</string>
+    <string name="remote_devices_invite">Reproduzir neste dispositivo?</string>
+    <string name="remote_devices_joining">A juntar-se à reprodução…</string>
+    <string name="remote_devices_limit">Não há transmissões disponíveis. Em vez disso, mova a reprodução.</string>
+    <string name="remote_devices_move">Mover</string>
+    <string name="remote_devices_moving">A mover a reprodução…</string>
+    <string name="remote_devices_name">Nome do grupo</string>
+    <string name="remote_devices_only">Só aqui</string>
+    <string name="remote_devices_remove">Remover</string>
+    <string name="remote_devices_save">Guardar grupo</string>
+    <string name="remote_devices_skipped">Não foi possível iniciar a reprodução em %1$s.</string>
+    <string name="remote_devices_stopAll">Parar em todo o lado</string>
+    <string name="remote_devices_thisDevice">Este dispositivo</string>
 </resources>

@@ -4975,4 +4975,22 @@
     <string name="remote_devices_title">מכשירים</string>
     <string name="remote_devices_unsupported">לא ניתן להפעיל את הגרסה הזו ב-%1$s. אפשר לנסות גרסה אחרת.</string>
     <string name="web_profiles_allowances_allowedByCollection">הותר דרך אוסף</string>
+    <string name="remote_devices_accept">אישור</string>
+    <string name="remote_devices_add">הוספה</string>
+    <string name="remote_devices_all">הפעלה בכל הטלוויזיות</string>
+    <string name="remote_devices_decline">דחייה</string>
+    <string name="remote_devices_failed">לא ניתן היה לשנות את ההפעלה. אפשר לנסות שוב.</string>
+    <string name="remote_devices_here">הפעלה כאן</string>
+    <string name="remote_devices_invite">להפעיל במכשיר הזה?</string>
+    <string name="remote_devices_joining">מתבצעת הצטרפות להפעלה…</string>
+    <string name="remote_devices_limit">אין הזרמות זמינות. אפשר להעביר את ההפעלה במקום זאת.</string>
+    <string name="remote_devices_move">העברה</string>
+    <string name="remote_devices_moving">מתבצעת העברת ההפעלה…</string>
+    <string name="remote_devices_name">שם הקבוצה</string>
+    <string name="remote_devices_only">רק כאן</string>
+    <string name="remote_devices_remove">הסרה</string>
+    <string name="remote_devices_save">שמירת הקבוצה</string>
+    <string name="remote_devices_skipped">לא ניתן היה להתחיל את ההפעלה ב-%1$s.</string>
+    <string name="remote_devices_stopAll">עצירה בכל המכשירים</string>
+    <string name="remote_devices_thisDevice">המכשיר הזה</string>
 </resources>

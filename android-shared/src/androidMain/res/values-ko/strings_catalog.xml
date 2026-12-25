@@ -4743,4 +4743,22 @@
     <string name="remote_devices_title">기기</string>
     <string name="remote_devices_unsupported">%1$s에서 이 버전을 재생할 수 없어요. 다른 버전으로 시도해 주세요.</string>
     <string name="web_profiles_allowances_allowedByCollection">컬렉션을 통해 허용됨</string>
+    <string name="remote_devices_accept">수락</string>
+    <string name="remote_devices_add">추가</string>
+    <string name="remote_devices_all">모든 TV에서 재생</string>
+    <string name="remote_devices_decline">거절</string>
+    <string name="remote_devices_failed">재생을 변경할 수 없어요. 다시 시도해 주세요.</string>
+    <string name="remote_devices_here">여기에서 재생</string>
+    <string name="remote_devices_invite">이 기기에서 재생할까요?</string>
+    <string name="remote_devices_joining">재생에 참여하는 중…</string>
+    <string name="remote_devices_limit">사용할 수 있는 스트림이 없어요. 대신 재생을 이동하세요.</string>
+    <string name="remote_devices_move">이동</string>
+    <string name="remote_devices_moving">재생을 이동하는 중…</string>
+    <string name="remote_devices_name">그룹 이름</string>
+    <string name="remote_devices_only">여기에서만</string>
+    <string name="remote_devices_remove">제거</string>
+    <string name="remote_devices_save">그룹 저장</string>
+    <string name="remote_devices_skipped">%1$s에서 재생을 시작할 수 없어요.</string>
+    <string name="remote_devices_stopAll">모든 곳에서 중지</string>
+    <string name="remote_devices_thisDevice">이 기기</string>
 </resources>
