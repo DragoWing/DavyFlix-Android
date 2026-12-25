@@ -4,7 +4,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
@@ -84,7 +86,10 @@ fun SiloTvTheme(
     val colorScheme = androidx.compose.runtime.remember(davyFlixTheme) { siloTvDarkColorScheme() }
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = SiloTvTypography,
+        typography = when (LocalLayoutDirection.current) {
+            LayoutDirection.Ltr -> SiloTvTypography
+            LayoutDirection.Rtl -> SiloTvMirroredTypography
+        },
         shapes = SiloTvShapes,
     ) {
         CompositionLocalProvider(

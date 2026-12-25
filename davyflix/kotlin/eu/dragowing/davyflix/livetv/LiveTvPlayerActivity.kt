@@ -95,6 +95,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.core.context.GlobalContext
+import org.siloserver.silo.common.player.ActivePlayerHolder
 import org.siloserver.silo.common.player.SubtitleManager
 import org.siloserver.silo.common.settings.PlayerSettingsStore
 import org.siloserver.silo.model.settings.SubtitleAppearance
@@ -388,6 +389,8 @@ open class LiveTvPlayerActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        // On the phone a film can go on in its small window beside the app: one sound at a time.
+        GlobalContext.getOrNull()?.get<ActivePlayerHolder>()?.player?.value?.pause()
         if (wasStopped) {
             wasStopped = false
             bindPlayer()

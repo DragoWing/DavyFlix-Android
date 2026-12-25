@@ -628,6 +628,7 @@ data class PlaybackSourceDescriptorV3(
     /** The source file's bitrate; 0 when the server did not report it. */
     @SerialName("bitrate_kbps") val bitrateKbps: Int = 0,
     @SerialName("dynamic_range") val dynamicRange: String? = null,
+    @SerialName("dolby_vision_profile") val dolbyVisionProfile: Int? = null,
     @SerialName("audio_codec") val audioCodec: String? = null,
     @SerialName("letterbox_top_fraction") val letterboxTopFraction: Double = 0.0,
     @SerialName("letterbox_bottom_fraction") val letterboxBottomFraction: Double = 0.0,
@@ -796,9 +797,10 @@ data class PlaybackSubtitleInventoryItemV3(
     val unplayable: Boolean = false,
     val url: String? = null,
     /**
-     * Not read on Android yet. A font bundle is media (Silo rule 4): whoever
-     * reads this fetches it as the player fetches [url], so on a Direct-only
-     * device only over Silo Direct or the Local route its stream is on (rule 5).
+     * The fonts attached to the video, for drawing this ASS track from [url].
+     * A font bundle is media (Silo rule 4), so the player fetches it as it
+     * fetches [url]: on a Direct-only device only over Silo Direct or the
+     * Local route its stream is on (rule 5).
      */
     @SerialName("font_bundle_url") val fontBundleUrl: String? = null,
     /**

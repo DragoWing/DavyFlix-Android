@@ -248,6 +248,7 @@ fun TvServerSetupScreen(
                     // A found server may be connecting; leaving now would let
                     // its result land behind manual entry.
                     onEnterAddress = { if (!state.isLoading) enteringAddress = true },
+                    onCancelConnect = viewModel::cancelConnect,
                 )
                 SetupPage.Address -> AddressEntry(
                     state = state,
@@ -258,8 +259,9 @@ fun TvServerSetupScreen(
                     onPortChanged = viewModel::onPortChanged,
                     onToggleAdvancedOptions = viewModel::onToggleAdvancedOptions,
                     onConnect = viewModel::onConnectClick,
-                    // Leaving mid-probe would let a late connect pull the app on.
-                    onBack = { if (!state.isLoading) enteringAddress = false },
+                    // Leaving mid-probe would let a late connect pull the app on,
+                    // so Back stops it first and stays on this page.
+                    onBack = { if (state.isLoading) viewModel.cancelConnect() else enteringAddress = false },
                 )
             }
         }
@@ -303,7 +305,10 @@ private fun PhoneFirst(
     found: List<DiscoveredServer>,
     onPickFound: (DiscoveredServer) -> Unit,
     onEnterAddress: () -> Unit,
+    onCancelConnect: () -> Unit,
 ) {
+    // Back stops a found server's connect; otherwise it is the system's.
+    BackHandler(enabled = state.isLoading, onBack = onCancelConnect)
     val enterAddressFocus = remember { FocusRequester() }
     var enterAddressFocused by remember { mutableStateOf(false) }
     ClaimInitialFocus(enterAddressFocus, { enterAddressFocused }, "serverSetup.phone")
@@ -415,9 +420,10 @@ private fun AddressEntry(
                     isLoading = state.isLoading,
                 )
                 TvMarqueeButton(
-                    text = stringResource(CommonR.string.common_back),
+                    text = stringResource(if (state.isLoading) CommonR.string.common_cancel else CommonR.string.common_back),
                     onClick = onBack,
                     kind = TvMarqueeButtonKind.Plain,
+                    enabled = !state.isSaving,
                 )
             }
             if (found.isNotEmpty()) {

@@ -254,6 +254,8 @@ internal data class FileVersionReadV2(
     @SerialName("presentation_part_total") val presentationPartTotal: Int? = null,
     // DavyFlix: the server marks versions in the profile's preferred audio language; Auto picks among them.
     @SerialName("davyflix_audio_language_match") val davyflixAudioLanguageMatch: Boolean = false,
+    @SerialName("multi_episode_start") val multiEpisodeStart: Int = 0,
+    @SerialName("multi_episode_end") val multiEpisodeEnd: Int = 0
 ) {
     fun toDomain() = FileVersion(
         fileId = checkedIntId(fileId),
@@ -280,6 +282,8 @@ internal data class FileVersionReadV2(
         presentationPartIndex = presentationPartIndex,
         presentationPartTotal = presentationPartTotal,
         davyflixAudioLanguageMatch = davyflixAudioLanguageMatch,
+        multiEpisodeStart = multiEpisodeStart,
+        multiEpisodeEnd = multiEpisodeEnd,
     )
 }
 

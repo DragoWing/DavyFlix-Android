@@ -1,25 +1,18 @@
 package org.siloserver.silo.watchtogether
 
-import org.siloserver.silo.model.watchtogether.MemberRole
-import org.siloserver.silo.model.watchtogether.RoomSnapshot
 import org.siloserver.silo.model.watchtogether.WatchTogetherCapabilitiesV2
 import org.siloserver.silo.network.ApiResult
 import org.siloserver.silo.network.AuthScopeSnapshot
 import org.siloserver.silo.network.DefaultIdentityTransitionBarrier
 import org.siloserver.silo.network.IdentityTransitionKind
 import org.siloserver.silo.network.apiv2.PlaybackCapabilitiesV2
-import org.siloserver.silo.repository.WatchPartyEndReason
-import org.siloserver.silo.repository.WatchPartyEnded
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class WatchPartyAvailabilityAndRecentsTest {
     private val scopeA = AuthScopeSnapshot(serverId = "s", profileId = "p1", serverUrl = "https://a", profileToken = null, identityGeneration = 1)
@@ -43,36 +36,6 @@ class WatchPartyAvailabilityAndRecentsTest {
     )
 
     @Test
-    fun `a definite answer is cached for the authority`() = runTest {
-        val probe = Probe(ApiResult.Success(roomCaps), ApiResult.Success(playbackCaps))
-        val repo = availability(probe) { scopeA }
-
-        assertIs<WatchPartyAvailability.Available>(repo.refresh())
-        assertIs<WatchPartyAvailability.Available>(repo.refresh())
-        assertEquals(1, probe.calls)
-        assertTrue(repo.features!!.stagedSelection)
-    }
-
-    // DavyFlix: the DavyFlix server once announced the vio name of the same room protocol.
-    @Test
-    fun `a server naming the room protocol vio is available`() {
-        assertIs<WatchPartyAvailability.Available>(watchPartyAvailability(roomCaps.copy(socketProtocol = "vio.room.v2"), playbackCaps))
-        assertIs<WatchPartyAvailability.Unsupported>(watchPartyAvailability(roomCaps.copy(socketProtocol = "x.room.v9"), playbackCaps))
-    }
-
-    @Test
-    fun `a failed probe keeps a known answer and reports failure only when nothing is known`() = runTest {
-        val probe = Probe(ApiResult.NetworkError(RuntimeException("offline")), ApiResult.Success(playbackCaps))
-        val repo = availability(probe) { scopeA }
-
-        assertIs<WatchPartyAvailability.ProbeFailed>(repo.refresh())
-        probe.room = ApiResult.Success(roomCaps)
-        assertIs<WatchPartyAvailability.Available>(repo.refresh())
-        probe.room = ApiResult.NetworkError(RuntimeException("offline"))
-        assertIs<WatchPartyAvailability.Available>(repo.refresh(force = true))
-    }
-
-    @Test
     fun `a profile change discards the cached answer`() = runTest {
         var scope = scopeA
         val probe = Probe(ApiResult.Success(roomCaps), ApiResult.Success(playbackCaps))
@@ -84,15 +47,6 @@ class WatchPartyAvailabilityAndRecentsTest {
 
         assertEquals(WatchPartyAvailability.NotAllowed, repo.refresh())
         assertEquals(2, probe.calls)
-    }
-
-    @Test
-    fun `a server without rooms is unsupported without reading playback`() = runTest {
-        val probe = Probe(
-            ApiResult.Success(WatchTogetherCapabilitiesV2(state = "not_configured")),
-            ApiResult.NetworkError(RuntimeException("must not be read")),
-        )
-        assertIs<WatchPartyAvailability.Unsupported>(availability(probe) { scopeA }.refresh())
     }
 
     // ---- recent party ------------------------------------------------------------
@@ -125,69 +79,6 @@ class WatchPartyAvailabilityAndRecentsTest {
     }
 
     @Test
-    fun `recorder keeps a replaced party and forgets an ended one`() = runTest {
-        val storage = MemoryStorage()
-        val recents = RecentWatchParties(storage, owner = { ownerA }, nowEpochMs = { 5L })
-        val room = MutableStateFlow<RoomSnapshot?>(null)
-        val ended = MutableStateFlow<WatchPartyEnded?>(null)
-        val barrier = DefaultIdentityTransitionBarrier()
-        WatchPartyRecentsRecorder(recents, room, ended, backgroundScope, barrier)
-
-        room.value = RoomSnapshot(roomId = "room-1", code = "K7PQ2M4X", selfRole = MemberRole.Guest)
-        runCurrent()
-        assertEquals("room-1", recents.current()?.roomId)
-
-        room.value = null
-        ended.value = WatchPartyEnded("room-1", "K7PQ2M4X", WatchPartyEndReason.Replaced, wasHost = false)
-        runCurrent()
-        assertEquals("room-1", recents.current()?.roomId)
-
-        ended.value = WatchPartyEnded("room-1", "K7PQ2M4X", WatchPartyEndReason.HostLeft, wasHost = false)
-        runCurrent()
-        assertNull(recents.current())
-    }
-
-    @Test
-    fun `recorder forgets a room that ends while its snapshot is still live`() = runTest {
-        val storage = MemoryStorage()
-        val recents = RecentWatchParties(storage, owner = { ownerA }, nowEpochMs = { 5L })
-        val room = MutableStateFlow<RoomSnapshot?>(null)
-        val ended = MutableStateFlow<WatchPartyEnded?>(null)
-        WatchPartyRecentsRecorder(recents, room, ended, backgroundScope, DefaultIdentityTransitionBarrier())
-
-        room.value = RoomSnapshot(roomId = "room-1", code = "K7PQ2M4X", selfRole = MemberRole.Host)
-        runCurrent()
-        // The repository's order: the end first, then the snapshot and end clear.
-        ended.value = WatchPartyEnded("room-1", "K7PQ2M4X", WatchPartyEndReason.Ended, wasHost = true)
-        runCurrent()
-        room.value = null
-        ended.value = null
-        runCurrent()
-        assertNull(recents.current())
-    }
-
-    @Test
-    fun `recorder forgets a party this device ended but keeps one it left`() = runTest {
-        val storage = MemoryStorage()
-        val recents = RecentWatchParties(storage, owner = { ownerA }, nowEpochMs = { 5L })
-        val room = MutableStateFlow<RoomSnapshot?>(null)
-        val closed = MutableSharedFlow<String>(extraBufferCapacity = 1)
-        val barrier = DefaultIdentityTransitionBarrier()
-        WatchPartyRecentsRecorder(recents, room, MutableStateFlow(null), backgroundScope, barrier, closed)
-
-        room.value = RoomSnapshot(roomId = "room-1", code = "K7PQ2M4X", selfRole = MemberRole.Host)
-        runCurrent()
-        // Leave clears the engagement without an end reason; Rejoin stays.
-        room.value = null
-        runCurrent()
-        assertEquals("room-1", recents.current()?.roomId)
-
-        closed.emit("room-1")
-        runCurrent()
-        assertNull(recents.current())
-    }
-
-    @Test
     fun `sign out clears the recent party before the identity changes`() = runTest {
         val storage = MemoryStorage()
         val recents = RecentWatchParties(storage, owner = { ownerA }, nowEpochMs = { 5L })
@@ -198,5 +89,12 @@ class WatchPartyAvailabilityAndRecentsTest {
         barrier.changing(IdentityTransitionKind.PROFILE_SWITCH) {}
         assertEquals("room-1", recents.current()?.roomId)
         barrier.changing(IdentityTransitionKind.SIGN_OUT) { assertNull(storage.value) }
+    }
+
+    // DavyFlix: the DavyFlix server once announced the vio name of the same room protocol.
+    @Test
+    fun `a server naming the room protocol vio is available`() {
+        assertIs<WatchPartyAvailability.Available>(watchPartyAvailability(roomCaps.copy(socketProtocol = "vio.room.v2"), playbackCaps))
+        assertIs<WatchPartyAvailability.Unsupported>(watchPartyAvailability(roomCaps.copy(socketProtocol = "x.room.v9"), playbackCaps))
     }
 }

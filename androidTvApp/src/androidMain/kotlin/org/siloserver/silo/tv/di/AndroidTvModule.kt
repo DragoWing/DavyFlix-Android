@@ -207,6 +207,7 @@ val androidTvModule = module {
         SubtitleManager(
             libassBridge = get(),
             presentation = AndroidSubtitlePresentation.Television,
+            subtitleOffsetHolder = get(),
         )
     }
     single { AudioTrackManager() }
@@ -283,6 +284,7 @@ val androidTvModule = module {
             capabilityDetector = get(),
             bookmarksStore = get(),
             userItemStatePort = get(),
+            personalDataRepository = get(),
             outboxSyncScheduler = get(),
             finalPlaybackPositionWriter = get(),
             serverRegistry = get(),
@@ -474,9 +476,22 @@ val androidTvModule = module {
     // Auth ViewModels
     viewModel {
         val tokens = get<org.siloserver.silo.network.TokenManager>()
-        TvServerSetupViewModel(get(), get(), hasSession = { !tokens.getAccessToken().isNullOrBlank() })
+        TvServerSetupViewModel(
+            get(),
+            get(),
+            hasSession = { !tokens.getAccessToken().isNullOrBlank() },
+            secureOrigin = org.siloserver.silo.common.network.SecureOriginResolver()::secureOrigin,
+        )
     }
     viewModel { org.siloserver.silo.tv.ui.screens.auth.TvSetupViewModel(get()) }
+    single { org.siloserver.silo.repository.SavedServerValidator(get(), get(), get()) }
+    viewModel { params ->
+        val registry = get<org.siloserver.silo.network.ServerRegistry>()
+        org.siloserver.silo.common.recovery.ServerRecoveryViewModel(
+            params.get(), registry.entries, registry.activeServerId,
+            get<org.siloserver.silo.repository.SavedServerValidator>()::check,
+        )
+    }
     viewModel { org.siloserver.silo.tv.ui.screens.auth.TvSignupViewModel(get()) }
     viewModel { params ->
         TvLoginViewModel(
@@ -590,7 +605,7 @@ val androidTvModule = module {
         )
     }
     viewModel { org.siloserver.silo.tv.ui.screens.home.TvUpcomingViewModel(get()) }
-    viewModel { RecommendationsViewModel(get(), catalogLanguage = get()) }
+    viewModel { RecommendationsViewModel(get(), catalogLanguage = get(), mediaActions = get()) }
     // The Requests page loads its view models when it composes.
     viewModel { params ->
         RequestsViewModel(get(), loadOnInit = params.getOrNull<Boolean>() ?: true)
@@ -604,6 +619,9 @@ val androidTvModule = module {
             repository = get(),
             timezoneId = java.util.TimeZone.getDefault().id,
             todayProvider = { java.time.LocalDate.now().toString() },
+            filterStore = org.siloserver.silo.tv.ui.screens.calendar.TvCalendarFilterStore(
+                org.siloserver.silo.common.calendar.CalendarPrefsStore(androidContext()),
+            ),
         )
     }
     viewModel { org.siloserver.silo.tv.ui.screens.browse.TvBrowseViewModel(get()) }
@@ -625,6 +643,7 @@ val androidTvModule = module {
     }
     // Box set id, then its library id.
     viewModel { params -> org.siloserver.silo.viewmodel.BoxSetViewModel(get(), params[0], params[1]) }
+    viewModel { params -> org.siloserver.silo.viewmodel.ProfileAllowancesViewModel(get(), params.get()) }
     viewModel { params ->
         TvLibraryDetailViewModel(
             sectionRepository = get(),
@@ -676,6 +695,7 @@ val androidTvModule = module {
             capabilityDetector = get(),
             seriesTrackChoiceWriter = get(),
             awaitPlaybackSettled = playbackLifecycle::awaitPendingStop,
+            ratings = get(),
         )
     }
     // Watch Party: the shared hub, lobby (keyed per room; roomId is the
@@ -749,6 +769,7 @@ val androidTvModule = module {
             trickplayManifests = get(),
             identityTransitions = get(),
             serverRegistry = get(),
+            secondarySubtitleLoader = get<org.siloserver.silo.common.player.SiloPlayerFactory>().secondarySubtitleLoader,
         )
     }
 
@@ -772,6 +793,9 @@ val androidTvModule = module {
             collectionId = params.get(),
             initialTitle = params.get(),
         )
+    }
+    viewModel { params ->
+        org.siloserver.silo.viewmodel.CollectionPlacementViewModel(params.get(), get(), get(), get(), get())
     }
 
     // Settings.

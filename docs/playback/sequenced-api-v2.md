@@ -54,6 +54,18 @@ expires any session the lost request did open. Retained requests recorded under
 an origin, account or installation this server no longer reports can never be
 acted on again, so the next start drops them as well.
 
+A 404 that names the session means the server no longer has it, after a restart
+or an expiry. The progress report, a failure recovery or a seek can each learn
+that first, and all replace the session the same way. The old attempt leaves the
+journal without a stop, and nothing sends one later. The server can still hold
+that attempt, and only its own expiry leaves a newer saved position alone: a stop
+would put the old position over what the new session stored. The new session
+starts at once with the same file, confirmed tracks and pause state, at the newest
+seek or where playback was, with the device's capabilities detected again. This
+happens once until something plays, so sessions that vanish before playing end in
+an error. The client writes no position of its own for the lost session, because
+the server saved one with every report it accepted. A 410 leaves playback instead.
+
 Route events are journaled before they are sent and leave the journal when the
 server accepts them, or refuses one with HTTP 429. One whose send fails on the
 network stays, as does the phone's `plan_summary` for the playing plan, which
@@ -152,9 +164,9 @@ to another origin, session, path or changed subtitle query.
 The actual subtitle data source uses those captured headers only for issued
 references. Auxiliary redirects and automatic connection-failure retries are
 disabled. Existing signed `/stream/subtitles/{token}/...` references and API
-executor references with opaque `st` remain separate URL families. Android has
-no runtime font-bundle loader in this path; DTO inventory does not establish
-`/fonts` consumption or justify creating one. The URL-only Cast receiver cannot
+executor references with opaque `st` remain separate URL families. Font bundles
+never use this path: the server issues `font_bundle_url` on its own address, and
+[the player loads it from there](README.md#hls-subtitle-renditions). The URL-only Cast receiver cannot
 supply the proxy header contract; Cast starts do not ask for header-authenticated
 media, and Cast preparation refuses proxy v3 routes before its existing
 query-signing step rather than appending an access token.

@@ -88,7 +88,7 @@ object TvDutchAiSubtitles {
         // The server picks the source (embedded first); the app's plan is the fallback.
         val request = if (plan.kind == "translate") DutchAiSubtitles.serverPickPlan() else plan
         fallback = plan.takeIf { request !== plan }
-        viewModel.submitAiTranslate(request.kind, request.sourceIndex, request.sourceLanguage, request.targetLanguage)
+        viewModel.submitAiTranslate(request.kind, request.sourceIndex, request.sourceLanguage, request.targetLanguage, davyflixPlaysOn = true)
         return ai.completedNonce
     }
 
@@ -100,7 +100,7 @@ object TvDutchAiSubtitles {
         val plan = fallback ?: return false
         fallback = null
         viewModel.clearAiTranslateError()
-        viewModel.submitAiTranslate(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage)
+        viewModel.submitAiTranslate(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage, davyflixPlaysOn = true)
         return true
     }
 }
@@ -241,7 +241,7 @@ fun TvDutchAutoSubtitles(
             if (current != null && current.phase !is AiJobPhase.Submitting && current.phase !is AiJobPhase.Running) {
                 if (current.phase is AiJobPhase.Failed) viewModel.clearAiTranslateError()
                 TvDutchAiSubtitles.fallback = null
-                viewModel.submitAiTranslate(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage)
+                viewModel.submitAiTranslate(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage, davyflixPlaysOn = true)
                 onAutoAi(current.completedNonce)
             }
         },

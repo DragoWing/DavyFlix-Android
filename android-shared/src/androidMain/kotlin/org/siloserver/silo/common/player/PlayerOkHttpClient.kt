@@ -96,8 +96,10 @@ internal fun buildPlayerOkHttpClient(
             chain.proceed(safeRequest)
         }
         .protocols(listOf(Protocol.HTTP_2, Protocol.HTTP_1_1))
-        .connectionPool(ConnectionPool(maxIdleConnections = 5, keepAliveDuration = 5, timeUnit = TimeUnit.MINUTES))
-        .dispatcher(Dispatcher())
+        .socketFactory(PromptSockets)
+        // FilmParts reads a film's index with several short requests at once. OkHttp's default is five.
+        .connectionPool(ConnectionPool(maxIdleConnections = 12, keepAliveDuration = 5, timeUnit = TimeUnit.MINUTES))
+        .dispatcher(Dispatcher().apply { maxRequestsPerHost = 16 })
         .localRoute(media = true) { SiloDirect.isDirectOnly }
         .siloUserAgent()
         .build()
@@ -263,6 +265,15 @@ private const val PREWARM_REPEAT_WINDOW_NANOS = 30_000_000_000L
 /** Bounds each probe end to end, so a dead origin never holds a thread for the full read timeout. */
 private const val PREWARM_CALL_TIMEOUT_SECONDS = 10L
 
+/**
+ * An MP4 file takes four: one for its start, which is dropped, one for its pictures, and one for each
+ * of two long tables in its index. The fifth is ready for a skip.
+ */
+private const val PREWARM_RANGE_CONNECTIONS = 5
+
+/** A short answer that any server gives without a sign-in. */
+internal const val MEDIA_PROBE_PATH = "/api/v2/system/info"
+
 /** When each origin (`scheme://host:port`) was last warmed, by [System.nanoTime]. */
 private val prewarmedOrigins = ConcurrentHashMap<String, Long>()
 
@@ -271,6 +282,10 @@ private val prewarmedOrigins = ConcurrentHashMap<String, Long>()
  * [originUrl] so Media3's first stream/manifest GET and MKV Cues-at-EOF range
  * seek avoid paying cold TCP/TLS handshake RTTs.
  *
+ * A remote original file is read by [parallelRangeClient], and OkHttp only
+ * reuses a connection between clients that offer the same protocols. Such an
+ * origin therefore also gets [PREWARM_RANGE_CONNECTIONS] HTTP/1.1 connections.
+ *
  * Skips an origin warmed within [PREWARM_REPEAT_WINDOW_NANOS]. The pool's own
  * idle count covers every origin, so it cannot say whether this one is warm.
  */
@@ -278,7 +293,7 @@ suspend fun prewarmMediaConnections(
     client: OkHttpClient,
     originUrl: String,
     count: Int = 2,
-    path: String = "/api/v2/system/info",
+    path: String = MEDIA_PROBE_PATH,
     useHead: Boolean = false,
 ) {
     // A live Silo Direct gateway's origin is this device's own loopback:
@@ -300,13 +315,16 @@ suspend fun prewarmMediaConnections(
     val warmed = AtomicBoolean(false)
     try {
         withContext(Dispatchers.IO) {
+            val rangeClient = http11Only(client)
+            val rangeProbes = if (base.isRemoteMedia()) PREWARM_RANGE_CONNECTIONS else 0
+            val transports = List(count) { client } + List(rangeProbes) { rangeClient }
             coroutineScope {
-                List(count) {
+                transports.map { transport ->
                     async {
                         try {
                             val reqBuilder = Request.Builder().url(probeUrl)
                             if (useHead) reqBuilder.head() else reqBuilder.get()
-                            if (executeProbe(client.newCall(reqBuilder.build()), drainBody = !useHead)) warmed.set(true)
+                            if (executeProbe(transport.newCall(reqBuilder.build()), drainBody = !useHead)) warmed.set(true)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
@@ -335,7 +353,7 @@ suspend fun launchMediaPrewarm(
     client: OkHttpClient,
     originUrl: String,
     count: Int = 2,
-    path: String = "/api/v2/system/info",
+    path: String = MEDIA_PROBE_PATH,
     useHead: Boolean = false,
 ) {
     val caller = currentCoroutineContext().job
