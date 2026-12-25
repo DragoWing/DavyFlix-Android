@@ -56,7 +56,7 @@ class DiagnosticsSettingsStoreTest {
             temporaryFolder.newFile("diagnostics-self-hosted-only.preferences_pb")
         }
         dataStore.edit { it[stringPreferencesKey("diagnostics.device.destination_kind")] = "HOSTED" }
-        val store = DiagnosticsSettingsStore(dataStore, RecordingBindingPurger(), selfHostedOnly = true)
+        val store = DiagnosticsSettingsStore(dataStore, NoOpBindingPurger, selfHostedOnly = true)
 
         assertEquals(DiagnosticsDestinationKind.SELF_HOSTED, store.destinationKind())
     }

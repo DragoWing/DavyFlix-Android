@@ -397,9 +397,9 @@ fun PlayerOverlay(
         davyFlixDutchAiFallback = null
         viewModel.startAiJob(fallback.kind, fallback.sourceIndex, fallback.sourceLanguage, fallback.targetLanguage, davyflixPlaysOn = true)
     }
-    LaunchedEffect(subtitleTools.jobJustCompleted) {
-        if (subtitleTools.jobJustCompleted) davyFlixDutchAiFallback = null
-    }
+    // DavyFlix: the finished jobs when ours started; one more means it is done.
+    var davyFlixDutchAiJobsBefore by remember { mutableStateOf(0) }
+    LaunchedEffect(subtitleTools.completedJobs) { davyFlixDutchAiFallback = null }
     // The server's audio source_index is the list position (web parity).
     val davyFlixAudioSources = state.audioTracks.mapIndexed { i, track ->
         DutchAiSubtitles.Source(i, track.language, isDefault = track.isDefault)
@@ -458,6 +458,7 @@ fun PlayerOverlay(
             if (subtitleTools.activeJob == null && !subtitleTools.translateSubmitting) {
                 viewModel.onTranslateSheetClosed()
                 davyFlixDutchAiRequested = true
+                davyFlixDutchAiJobsBefore = subtitleTools.completedJobs
                 davyFlixDutchAiAuto = true
                 davyFlixDutchAiFallback = null
                 viewModel.startAiJob(plan.kind, plan.sourceIndex, plan.sourceLanguage, plan.targetLanguage, davyflixPlaysOn = true)
@@ -472,7 +473,7 @@ fun PlayerOverlay(
         !davyFlixDutchAiRequested || aiTranslateVisible -> null
         subtitleTools.translateSubmitting -> "starting"
         subtitleTools.activeJob != null -> "running"
-        subtitleTools.jobJustCompleted -> "done"
+        subtitleTools.completedJobs > davyFlixDutchAiJobsBefore -> "done"
         subtitleTools.translateError != null -> "error"
         else -> null
     }
@@ -980,6 +981,7 @@ fun PlayerOverlay(
                 } else if (plan != null && davyFlixDutchAiPhase == null) {
                     viewModel.onTranslateSheetClosed()
                     davyFlixDutchAiRequested = true
+                    davyFlixDutchAiJobsBefore = subtitleTools.completedJobs
                     davyFlixDutchAiAuto = false
                     // The server picks the source (embedded first); the app's plan is the fallback.
                     val request = if (plan.kind == "translate") DutchAiSubtitles.serverPickPlan() else plan
