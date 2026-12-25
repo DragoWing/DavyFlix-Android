@@ -1,5 +1,10 @@
 package org.siloserver.silo.android.ui.navigation
 
+import org.siloserver.silo.android.ui.components.supportsLiquidGlass
+import org.siloserver.silo.android.ui.components.SiloGlassCapsule
+import org.siloserver.silo.android.ui.components.GlassPanelScrim
+import dev.chrisbanes.haze.HazeState
+import androidx.compose.foundation.layout.fillMaxSize
 import org.siloserver.silo.android.ui.theme.SiloAccent
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
@@ -13,7 +18,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -299,6 +303,8 @@ fun SiloBottomNavBar(
      *  bar accessory). Expanded windows keep it above, centred and no wider
      *  than the capsule. */
     accessory: BottomNavAccessory? = null,
+    /** DavyFlix: the page behind the bar, for Silo's glass. */
+    hazeState: HazeState? = null,
 ) {
     BoxWithConstraints(
         modifier = Modifier
@@ -344,6 +350,7 @@ fun SiloBottomNavBar(
                     progress = minimizeProgress,
                     tabs = tabs,
                     isExpandedWindow = isExpandedWindow,
+                    hazeState = hazeState,
                 )
                 if (shownAccessory != null) {
                     AccessoryCard(
@@ -355,6 +362,7 @@ fun SiloBottomNavBar(
                         presence = presence,
                         // A leaving holder (its session ended) takes no touches.
                         inert = accessory == null,
+                        hazeState = hazeState,
                     )
                 }
             },
@@ -398,6 +406,7 @@ private val AboveContentHeight = HorizontalAlignmentLine { a, _ -> a }
 
 private const val AboveSlot = "above"
 private const val InlineSlot = "inline"
+private const val GlassSlot = "glass"
 
 /**
  * The one accessory card. Its size and corner radius follow [inlineProgress]
@@ -415,6 +424,7 @@ private fun AccessoryCard(
     inlineTarget: Boolean,
     presence: () -> Float,
     inert: Boolean,
+    hazeState: HazeState?,
 ) {
     val color = MaterialTheme.colorScheme.surfaceContainerHigh
     val density = LocalDensity.current
@@ -428,6 +438,7 @@ private fun AccessoryCard(
         return lerp(min(with(density) { 18.dp.toPx() }, half), half, q)
     }
 
+    val glass = hazeState?.takeIf { supportsLiquidGlass }
     Layout(
         modifier = Modifier
             .graphicsLayer {
@@ -437,11 +448,18 @@ private fun AccessoryCard(
                 clip = true
             }
             .drawBehind {
+                if (glass != null) return@drawBehind
                 val radius = CornerRadius(cornerPx(size.height, inlineProgress.value))
                 drawRoundRect(color = color, cornerRadius = radius)
             }
             .then(if (inert) InertModifier else Modifier),
         content = {
+            if (glass != null) {
+                Box(Modifier.layoutId(GlassSlot)) {
+                    SiloGlassCapsule(glass, Modifier.fillMaxSize(), corner = { cornerPx(it, inlineProgress.value) })
+                    Box(Modifier.fillMaxSize().background(GlassPanelScrim))
+                }
+            }
             // A fixed composition order keeps each placement's state across
             // toggles; the one being moved to draws over the other and is
             // hit-tested first.
@@ -477,7 +495,9 @@ private fun AccessoryCard(
             ?.measure(Constraints.fixed(inlineW, inlineH))
         val w = lerp(aboveW.toFloat(), inlineW.toFloat(), q).roundToInt()
         val h = lerp(aboveH.toFloat(), inlineH.toFloat(), q).roundToInt()
+        val glassPlaceable = measurables.firstOrNull { it.layoutId == GlassSlot }?.measure(Constraints.fixed(w, h))
         layout(w, h, mapOf(AboveContentHeight to aboveH)) {
+            glassPlaceable?.place(0, 0)
             listOf(above, inlinePlaceable).forEach { placeable ->
                 placeable?.placeRelative(0, (h - placeable.height) / 2)
             }
@@ -555,6 +575,7 @@ private fun PillRow(
     progress: State<Float>,
     tabs: List<Tab>,
     isExpandedWindow: Boolean,
+    hazeState: HazeState?,
 ) {
     BoxWithConstraints(
         modifier = Modifier
@@ -573,6 +594,7 @@ private fun PillRow(
             progress = progress,
             tabs = tabs,
             isExpandedWindow = isExpandedWindow,
+            hazeState = hazeState,
             expandedWidth = maxWidth.coerceAtMost(PillExpandedMaxWidth),
         )
     }
@@ -586,9 +608,9 @@ private fun BoxScope.NavPill(
     progress: State<Float>,
     tabs: List<Tab>,
     isExpandedWindow: Boolean,
+    hazeState: HazeState?,
     expandedWidth: Dp,
 ) {
-    val colors = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val expandedPx = with(density) { expandedWidth.roundToPx() }
@@ -616,9 +638,6 @@ private fun BoxScope.NavPill(
                 layout(width, pillPx) { placeable.place(0, 0) }
             }
             .shadow(elevation = 12.dp, shape = CircleShape, clip = false)
-            .clip(CircleShape)
-            .background(colors.surfaceContainer.copy(alpha = 0.96f))
-            .border(0.75.dp, colors.onSurface.copy(alpha = 0.14f), CircleShape)
             // Minimized, the whole 60dp capsule is the control: a tap in the
             // item inset around the current tab's item expands too. The item
             // itself carries the semantics, so this adds none.
@@ -626,8 +645,12 @@ private fun BoxScope.NavPill(
                 if (minimized) detectTapGestures { latestOnTabSelected(latestCurrentTab) }
             },
     ) {
+        // DavyFlix: Silo's glass, with the dense capsule as its fallback.
+        SiloGlassCapsule(hazeState, Modifier.fillMaxSize())
+        val scrim = if (hazeState != null && supportsLiquidGlass) Modifier.background(GlassPanelScrim) else Modifier
         // The items keep the expanded capsule's layout at every frame; the
         // shrinking capsule clips them rather than squeezing them.
+        Box(Modifier.fillMaxSize().clip(CircleShape).then(scrim)) {
         Row(
             modifier = Modifier
                 .wrapContentWidth(Alignment.Start, unbounded = true)
@@ -680,6 +703,7 @@ private fun BoxScope.NavPill(
                         .then(motion),
                 )
             }
+        }
         }
     }
 }
