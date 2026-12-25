@@ -464,10 +464,13 @@ class SiloCastMessageTest {
     @Test
     fun featureAndReasonNamesMatchApple() {
         assertEquals(
-            listOf("multi_controller", "close_reason", "resume_token", "replace_confirmation", "presence", "handoff_approved"),
+            listOf("multi_controller", "close_reason", "resume_token", "replace_confirmation", "presence", "handoff_approved", "context_actions_v1", "command_receipt_v1"),
             SiloCastFeature.receiverFeatures,
         )
-        assertEquals(listOf("close_reason", "resume_token", "replace_confirmation", "handoff_approved"), SiloCastFeature.phoneFeatures)
+        assertEquals(
+            listOf("close_reason", "resume_token", "replace_confirmation", "handoff_approved", "context_actions_v1", "command_receipt_v1"),
+            SiloCastFeature.phoneFeatures,
+        )
         assertEquals(
             listOf("replaced", "tv_disconnected", "too_many_controllers", "timeout", "unauthorized", "launch_timeout"),
             listOf(

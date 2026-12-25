@@ -6317,10 +6317,7 @@ class TvPlayerViewModel(
         if (skipAutomaticNextUp(videoEnded)) return
         autoAdvanceHandled = true
         pendingApproachingEndVideoEnded = null
-        // Threshold 0 (or less) = off: never gate, always allow auto-countdown.
-        val threshold = passOutThreshold.value
-        val passOutGated = threshold > 0 && autoAdvanceCount >= threshold
-        val autoCountdown = autoPlayNextEnabled.value && !passOutGated
+        val autoCountdown = autoPlayNextEnabled.value && !passOutGated()
         val current = _uiState.value
         // Pre-end commits anchor the countdown to the remaining playback time
         // (see startNextUpCountdown); only an at-end commit uses the wall clock.
@@ -6345,6 +6342,9 @@ class TvPlayerViewModel(
         }
         if (autoCountdown) startNextUpCountdown()
     }
+
+    /** Threshold 0 (or less) = off: never gate, always allow auto-countdown. */
+    private fun passOutGated(): Boolean = passOutThreshold.value.let { it > 0 && autoAdvanceCount >= it }
 
     private fun startNextUpCountdown() {
         nextUpCountdownJob?.cancel()
