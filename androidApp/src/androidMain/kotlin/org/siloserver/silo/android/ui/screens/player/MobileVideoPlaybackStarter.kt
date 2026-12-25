@@ -305,6 +305,17 @@ internal class MobileVideoPlaybackStarter(
             val configuredAudioLanguage = playerSettingsStore.audioLanguageFlow
                 .first().ifBlank { null }
             val room = request.room
+            // DavyFlix: a title from another screen may start on another AIOStreams release.
+            val mayChangeRelease = eu.dragowing.davyflix.control.DavyFlixRemoteStart.mayChangeRelease(
+                request.remoteAttempt, request.preferredFileId, watchDetail.versions,
+            )
+            if (!mayChangeRelease && request.remoteAttempt != null && watchDetail.versions.none { it.fileId == request.preferredFileId }) {
+                return failure(
+                    request.contentId,
+                    MobilePlayerStartErrors.NO_VERSIONS,
+                    diagnosticsCode = PlaybackDiagnosticsCode.NO_VERSIONS,
+                )
+            }
             // A room plays exactly its file; never a preferred or remembered one.
             val version = if (room != null) {
                 watchDetail.versions.firstOrNull { it.fileId == room.fileId }
@@ -330,7 +341,7 @@ internal class MobileVideoPlaybackStarter(
                         }
                     }
             }
-            val allowAlternateVersions = request.allowAlternateVersions()
+            val allowAlternateVersions = if (mayChangeRelease) true else request.allowAlternateVersions() // DavyFlix
             // The series subtitle choice as this file holds it, by signature.
             val seriesSubtitleSignature = watchDetail.effectiveSubtitleTrackSignature
                 ?.takeUnless { watchDetail.effectiveSubtitleMode.equals("off", ignoreCase = true) }
@@ -417,7 +428,9 @@ internal class MobileVideoPlaybackStarter(
             }
             // A room starts at the room position, including an explicit zero;
             // personal resume never applies.
-            val startRequestPosition = room?.positionSeconds ?: rewound(
+            val startRequestPosition = room?.positionSeconds
+                ?: request.resumePositionOverride?.takeIf { request.remoteAttempt != null }
+                ?: rewound(
                 resolvePlaybackStartRequestPosition(
                     overridePosition = request.resumePositionOverride,
                     detailPosition = watchDetail.userData?.positionSeconds,
@@ -468,6 +481,7 @@ internal class MobileVideoPlaybackStarter(
                     pausedTimeout = true,
                     headerAuthenticatedMedia = true,
                     watchPartyPreparation = room?.preparation,
+                    remoteAttempt = request.remoteAttempt,
                     // A room member's start has no preparation without an up-next
                     // transition; it is a Watch Party start all the same.
                     watchParty = org.siloserver.silo.common.player.video.isWatchPartyStart(room != null, request.roomId),
@@ -521,12 +535,15 @@ internal class MobileVideoPlaybackStarter(
             val effectiveFileId = resolved.mediaFileId.takeIf { it > 0 }
                 ?: readyV3.plan.effectiveMediaFileId
                 ?: version.fileId
-            if (room != null && effectiveFileId != room.fileId) {
+            if ((room != null && effectiveFileId != room.fileId) ||
+                (!mayChangeRelease && request.remoteAttempt != null && effectiveFileId != request.preferredFileId)
+            ) {
                 stopAllocatedButUnpublishedSession(allocatedButUnpublishedSessionId)
                 allocatedButUnpublishedSessionId = null
                 return failure(
                     request.contentId,
-                    MobilePlayerStartErrors.WATCH_PARTY_VERSION_MISMATCH,
+                    if (room != null) MobilePlayerStartErrors.WATCH_PARTY_VERSION_MISMATCH else SERVER_TERMINAL_FALLBACK_MESSAGE,
+                    messageRes = if (room == null) CommonR.string.remote_devices_failed else null,
                     diagnosticsCode = PlaybackDiagnosticsCode.START_REQUEST,
                 )
             }

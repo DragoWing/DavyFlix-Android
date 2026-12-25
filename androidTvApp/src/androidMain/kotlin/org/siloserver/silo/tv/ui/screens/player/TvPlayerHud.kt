@@ -146,7 +146,6 @@ import org.siloserver.silo.tv.ui.focus.TvFocusLog
 import org.siloserver.silo.tv.ui.focus.TvFrameRelocationMaxAttempts
 import org.siloserver.silo.tv.ui.focus.rememberTvContentInitialFocus
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
-import org.siloserver.silo.common.i18n.text
 import org.siloserver.silo.common.i18n.currentNumberLocale
 import org.siloserver.silo.model.catalog.EpisodeLabel
 import org.siloserver.silo.model.catalog.EpisodeCodeStyle
@@ -294,6 +293,7 @@ internal fun TvPlayerHud(
      * same file's ladder).
      */
     versionAndSpeedControlsVisible: Boolean = true,
+    speedControlsVisible: Boolean = versionAndSpeedControlsVisible,
     modifier: Modifier = Modifier,
 ) {
     // The active picker, shared by every menu. Null = none. It takes the
@@ -539,7 +539,7 @@ internal fun TvPlayerHud(
                             onFillModeChanged = onVideoFillModeChanged,
                             playbackSpeed = playbackSpeed,
                             onPlaybackSpeedChanged = onPlaybackSpeedChanged,
-                            speedRowVisible = versionAndSpeedControlsVisible,
+                            speedRowVisible = speedControlsVisible,
                             sleepTimerState = sleepTimerState,
                             onStartSleepTimer = onStartSleepTimer,
                             onCancelSleepTimer = onCancelSleepTimer,

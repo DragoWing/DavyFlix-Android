@@ -3,6 +3,11 @@ package org.siloserver.silo.android.ui.screens.detail
 import org.siloserver.silo.common.i18n.localizedResources
 import org.siloserver.silo.common.ui.detailResumePosition
 import org.siloserver.silo.common.ui.resumeFraction
+import org.siloserver.silo.common.remote.names
+import org.siloserver.silo.common.remote.activeRooms
+import org.siloserver.silo.common.remote.RemoteDevices
+import org.siloserver.silo.common.i18n.stringResourceWithNames
+import org.siloserver.silo.common.cast.SiloCastTarget
 import org.siloserver.silo.common.ui.savedPositionMatchesEdition
 import org.siloserver.silo.common.ui.withSeasonDisplayTitle
 import org.siloserver.silo.common.i18n.text
@@ -252,8 +257,13 @@ fun ItemDetailScreen(
     var tvAction by remember(state.detail?.contentId, generation, accessRevision) {
         mutableStateOf<DetailTvAction?>(null)
     }
-    var remoteMenuExpanded by remember { mutableStateOf(false) }
     val remoteStatus = siloCastState.engagedStatus()
+
+    @Composable
+    fun playingOn(tv: SiloCastTarget): String {
+        val rooms = siloCastState.playbackState?.sessionId?.let { koinInject<RemoteDevices>().activeRooms(it).firstOrNull() }
+        return stringResourceWithNames(CommonR.string.cast_playingOn, rooms?.names() ?: tv.pickerTitle)
+    }
 
     LaunchedEffect(state.selectedEpisodeContentId) {
         if (state.selectedEpisodeContentId != null) viewModel.ensureSelectedEpisodeDetailLoaded()
@@ -829,6 +839,7 @@ fun ItemDetailScreen(
                         } else {
                             seriesResume
                         }
+                        val seriesTv = siloCastState.playing((selectedEpisode ?: nextEpisode)?.contentId)
                         SeriesDetailContent(
                             trailerFetch = state.trailerFetch,
                             onFindTrailers = viewModel::findTrailers,
@@ -876,7 +887,8 @@ fun ItemDetailScreen(
                                     viewModel.selectSubtitle(index, selectedEpisodeVersion)
                                 }
                             },
-                            onPlayClick = {
+                            playLabel = seriesTv?.let { playingOn(it) },
+                            onPlayClick = if (seriesTv != null) onOpenCastRemote else ({
                                 selectedEpisode?.let {
                                     guardedPlay(
                                         it.contentId,
@@ -896,8 +908,8 @@ fun ItemDetailScreen(
                                     null,
                                     playbackResumePosition(detail.userData),
                                 )
-                            },
-                            primaryProgress = resumeFraction(
+                            }),
+                            primaryProgress = if (seriesTv != null) null else resumeFraction(
                                 activeSeriesResume,
                                 when {
                                     selectedEpisode != null -> selectedEpisode.userData?.durationSeconds
@@ -905,7 +917,7 @@ fun ItemDetailScreen(
                                     else -> detail.userData?.durationSeconds
                                 },
                             ),
-                            onPlayFromBeginning = activeSeriesResume?.let {
+                            onPlayFromBeginning = activeSeriesResume?.takeIf { seriesTv == null }?.let {
                                 {
                                     selectedEpisode?.let { ep ->
                                         guardedPlay(
@@ -1132,6 +1144,7 @@ fun ItemDetailScreen(
                                 },
                             )
                         }
+                        val movieTv = siloCastState.playing(detail.contentId)
                         MovieDetailContent(
                             onDownloadOptions = if (canChooseDownload) ({ choosingDownload = true }) else null,
                             trailerFetch = state.trailerFetch,
@@ -1154,7 +1167,8 @@ fun ItemDetailScreen(
                             preferredQuality = preferredQuality,
                             selectedAudioIndex = explicitAudioIndex,
                             selectedSubtitleIndex = explicitSubtitleIndex,
-                            onPlayClick = {
+                            playLabel = movieTv?.let { playingOn(it) },
+                            onPlayClick = if (movieTv != null) onOpenCastRemote else ({
                                 guardedPlay(
                                     detail.contentId,
                                     playbackFileId,
@@ -1163,9 +1177,9 @@ fun ItemDetailScreen(
                                     explicitSubtitleIndex,
                                     if (savedPositionMatchesEdition(detail.userData, selectedVersion, detail.versions)) movieResume else 0.0,
                                 )
-                            },
-                            primaryProgress = resumeFraction(movieResume, detail.userData?.durationSeconds),
-                            onPlayFromBeginning = movieResume?.let {
+                            }),
+                            primaryProgress = if (movieTv != null) null else resumeFraction(movieResume, detail.userData?.durationSeconds),
+                            onPlayFromBeginning = movieResume?.takeIf { movieTv == null }?.let {
                                 {
                                     guardedPlay(
                                         detail.contentId,
@@ -1312,6 +1326,7 @@ fun ItemDetailScreen(
                 launchRequest = picker.request,
                 onDismiss = { tvAction = null },
                 onLaunched = onOpenCastRemote,
+                onOpenRemote = onOpenCastRemote,
                 controller = siloCastController,
             )
         }
@@ -1345,7 +1360,7 @@ fun ItemDetailScreen(
                     onClick = {
                         val detail = state.detail
                         when {
-                            siloCastController.state.value.hasActiveSession -> remoteMenuExpanded = true
+                            siloCastController.state.value.hasActiveSession -> tvAction = DetailTvAction.Pick()
                             detail != null && detail.canPlayDirectlyOnTv -> soloGuard.run {
                                 tvAction = DetailTvAction.Play(detail.contentId)
                             }
@@ -1374,42 +1389,12 @@ fun ItemDetailScreen(
                         imageVector = Icons.Outlined.SettingsRemote,
                         contentDescription = stringResource(
                             if (!siloCastState.hasActiveSession && state.detail?.canPlayDirectlyOnTv == true) {
-                                CommonR.string.cast_picker_playOnSiloTv
+                                CommonR.string.remote_devices_title
                             } else {
                                 CommonR.string.detail_remoteControl
                             },
                         ),
                         tint = Color.White,
-                    )
-                }
-                SiloDropdownMenu(
-                    expanded = remoteMenuExpanded,
-                    onDismissRequest = { remoteMenuExpanded = false },
-                ) {
-                    remoteStatus?.let { SiloMenuHeader(title = it) }
-                    SiloDropdownMenuItem(
-                        text = { Text(stringResource(CommonR.string.detail_remoteControl)) },
-                        onClick = {
-                            remoteMenuExpanded = false
-                            onOpenCastRemote()
-                        },
-                    )
-                    SiloDropdownMenuItem(
-                        text = { Text(stringResource(CommonR.string.detail_chooseTv)) },
-                        onClick = {
-                            remoteMenuExpanded = false
-                            tvAction = DetailTvAction.Pick()
-                        },
-                    )
-                    HorizontalDivider()
-                    SiloDropdownMenuItem(
-                        text = {
-                            Text(stringResource(CommonR.string.detail_turnOffControlMode), color = MaterialTheme.colorScheme.error)
-                        },
-                        onClick = {
-                            remoteMenuExpanded = false
-                            siloCastController.disconnect()
-                        },
                     )
                 }
             },

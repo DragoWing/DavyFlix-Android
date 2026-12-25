@@ -379,6 +379,8 @@ dependencies {
 // overlay replaces upstream Silo resources by name, and the extra manifest adds
 // the updater's permission and FileProvider, without editing upstream files.
 kotlin.sourceSets.getByName("androidMain").kotlin.srcDir(rootProject.file("davyflix/kotlin"))
+// Phone-only code that uses the phone player's own classes (DavyFlix Control).
+kotlin.sourceSets.getByName("androidMain").kotlin.srcDir(rootProject.file("davyflix/kotlin-phone"))
 android.sourceSets
     .matching { it.name in setOf("debug", "release", "benchmarkRelease", "nonMinifiedRelease") }
     .configureEach {

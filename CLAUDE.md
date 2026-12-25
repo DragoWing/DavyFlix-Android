@@ -498,6 +498,28 @@ Daarvoor stuurt de speler sneller voortgang:
   `release` voor een release en `dev` voor andere builds, dus "(sideload)" verschijnt niet meer.
 - Gemarkeerd met `// DavyFlix:`; zet het na een sync terug als upstream het verplaatst.
 
+## DavyFlix Control (DavyFlix-afwijking)
+
+Verder kijken op een ander scherm, op meer schermen tegelijk, en elk scherm op afstand bedienen. De basis is Silo
+Control (Silo-Server/silo-android #1308 en #1558): `common/remote/` in `android-shared`, `RemotePlayback.kt` in `shared`
+en de kiezers `RoomsPickerSheet` (telefoon) en `TvRoomsPicker` (TV). De server levert het via
+`POST /api/v2/playback/remote/{sync,operations,responses}`; zie "DavyFlix Control" in CLAUDE.md van de server-fork.
+
+- Eigen toevoeging, niet in Silo: volume, dempen, snelheid, kwaliteit, audio en ondertitels van een scherm via de server
+  (actie `tune`). Silo kan dat alleen via SiloCast op het thuisnetwerk. Modellen: `DavyFlixRemoteTuning.kt` in `shared`.
+  `RemoteDevices` stuurt de stand van de speler mee (`controls`, hooguit elke 0,5 s) en voert opdrachten uit
+  (`takeTunings`). De speler zelf: `davyflix/kotlin-tv/.../control/TvPlayerTuning.kt` en
+  `davyflix/kotlin-phone/.../control/PhonePlayerTuning.kt`. Een groep speelt altijd op 1×.
+- `davyflix/kotlin-phone` is een extra `srcDir` van alleen de telefoon-app (`androidApp/build.gradle.kts`).
+- Telefoon en tablet: `DavyFlixRemote.kt` is het schermvullende afstandsbedieningsscherm, met de volumetoetsen voor het
+  andere scherm; sluiten laat dat scherm doorspelen. `OpenScreens.kt` toont in "DavyFlix Control" de geopende schermen die
+  niets spelen, ook op een ander netwerk, en speelt er een titel op af. `DavyFlixRemoteHost` staat in `AppNavigation`.
+- Een AIOStreams-stream (`virtual://`) mag op het andere scherm met een andere release van dezelfde titel starten
+  (`DavyFlixRemoteStart.kt`, gebruikt in `MobileVideoPlaybackStarter` en `TvVideoPlaybackStarter`); een gewoon bestand niet.
+- Niet overgenomen: het glas-uiterlijk van Silo (#1556, #1568, #1570). De schuiven gebruiken de `Slider` met `value`,
+  want onze Material-versie heeft `SliderState(trackRange)` niet.
+- Alle plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`; zet ze na een sync terug.
+
 ## Live online- en bladerstatus
 
 De server (DragoWing/DavyFlix) toont onder Admin → Users en op het dashboard wie er nu online is en wat ze doen.
