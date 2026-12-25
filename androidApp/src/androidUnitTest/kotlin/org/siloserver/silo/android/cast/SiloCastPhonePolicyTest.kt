@@ -111,8 +111,6 @@ class SiloCastPhonePolicyTest {
         assertEquals("tok-1", tokens.token("tv-1", "srv-1", "alex"))
     }
 
-    private val target = SiloCastTarget(deviceId = "tv-1", name = "Living Room", host = "10.0.0.2", port = 4711, version = 2)
-
     private val ready = SiloCastPlaybackState(
         contentId = "previous", sessionId = "one", title = "Previous",
         isPlaying = false, isLoading = false, isBuffering = false, currentTime = 0.0, duration = 100.0,
