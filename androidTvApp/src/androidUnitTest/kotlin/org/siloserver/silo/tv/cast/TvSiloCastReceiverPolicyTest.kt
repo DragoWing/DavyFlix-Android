@@ -9,7 +9,6 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.siloserver.silo.tv.cast.TvSiloCastReceiverPolicy.Admission
 import org.siloserver.silo.tv.cast.TvSiloCastReceiverPolicy.ControllerSummary
 
 /** Several controllers on one TV; the same cases as silo-apple's SiloControlMultiControllerTests. */
