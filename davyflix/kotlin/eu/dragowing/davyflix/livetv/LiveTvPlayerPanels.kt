@@ -64,6 +64,9 @@ internal sealed class PlayerGroup(val key: String, val label: String) {
     data object Favorites : PlayerGroup("favorites", "Favorieten")
     data object Recent : PlayerGroup("recent", "Recent bekeken")
     data object All : PlayerGroup("all", "Alle zenders")
+
+    /** What is on now on every channel, as cards instead of the guide (TV screen only). */
+    data object OnNow : PlayerGroup("on-now", "Nu op tv")
     class Category(val id: String, name: String) : PlayerGroup("category:$id", name)
 }
 
@@ -79,8 +82,14 @@ internal fun channelsOf(
         recents.mapNotNull { byId[it] }
     }
     PlayerGroup.All -> all
+    PlayerGroup.OnNow -> onNowChannels(all, System.currentTimeMillis())
     is PlayerGroup.Category -> all.filter { it.categoryId == group.id }
 }
+
+/** Channels with a programme on now: DavyFlix Live first, then the favourites, then the rest. */
+internal fun onNowChannels(all: List<IptvChannel>, nowMs: Long): List<IptvChannel> =
+    all.filter { it.nowAndNext(nowMs).first != null }
+        .sortedBy { if (it.isLibrary) 0 else if (it.isFavorite) 1 else 2 }
 
 private val PanelScrim = Brush.horizontalGradient(
     listOf(Color(0xF20B0C10), Color(0xE60B0C10), Color(0xB30B0C10), Color.Transparent),
@@ -515,15 +524,16 @@ internal fun InfoPanel(
 }
 
 @Composable
-internal fun LiveBadge() {
+internal fun LiveBadge(behindSeconds: Long = 0L, live: Boolean = true) {
     Text(
-        text = "LIVE",
+        // Paused or rewound: how far behind live.
+        text = if (live) "LIVE" else LiveTv.behind(behindSeconds),
         color = Color.White,
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(LiveTvLive)
+            .background(if (live) LiveTvLive else Color(0xFF3A3D48))
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }

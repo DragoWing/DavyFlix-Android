@@ -2,7 +2,7 @@
 <!-- Hand-written DavyFlix strings (not generated; see CLAUDE.md). -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Phone bottom-tab label for Live TV (BottomNavBar Tab.LiveTv). -->
-    <string name="davyflix_live_tv" translatable="false" tools:ignore="UnusedResources">Live TV</string>
+    <string name="davyflix_live_tv" translatable="false" tools:ignore="UnusedResources">Live</string>
     <!-- DavyFlix: request status wording. The virtual library does not download: a queued
          request waits until the title is out for home viewing. Overrides the catalog keys. -->
     <string name="requests_long_queued">Waiting for release</string>

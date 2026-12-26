@@ -36,13 +36,20 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Forward30
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay30
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -82,8 +89,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
@@ -103,8 +108,10 @@ import org.siloserver.silo.model.settings.SubtitleAppearance
 /**
  * Full-screen live player for one IPTV channel.
  *
- * - Plays the server's HLS URL and falls back to MPEG-TS when HLS fails
- *   before it ever played.
+ * - Plays the server's MPEG-TS stream when the server keeps a recording of it
+ *   to rewind in, else HLS, and the other one when that fails before it ever
+ *   played. A DavyFlix Live channel plays a title from the library. All of
+ *   that, and pausing and rewinding, is in [LiveTvFeed].
  * - Re-tunes by itself (fresh stream link, backoff, capped retries) when a
  *   playing stream ends or errors: a live stream never ends on its own, so
  *   that means the provider dropped the connection or the session expired.
@@ -114,7 +121,8 @@ import org.siloserver.silo.model.settings.SubtitleAppearance
  *   playing, OK or Guide opens the TV guide with the stream as a live preview
  *   in the top-right corner, right or Info shows the info bar. Back three
  *   times in a row (list, close, exit) leaves the player. Number keys type a
- *   channel number. On a phone: swipe up/down, or the buttons in the overlay.
+ *   channel number. Play/Pause, rewind and fast-forward work on every channel
+ *   the server can rewind; the info bar has buttons for it. On a phone: swipe up/down, or the buttons in the overlay.
  * - Fast zapping: the stream links of the channels next to the playing one
  *   are fetched ahead, and playback starts after a second of buffer.
  * - A channel that plays for [WATCHED_MILLIS] goes to the front of the
@@ -219,6 +227,8 @@ open class LiveTvPlayerActivity : ComponentActivity() {
 
     private var currentStream: IptvStream? = null
     private var usingTs = false
+    /** The other transport was tried after the first one failed. */
+    private var swapped = false
     private var tuneJob: Job? = null
     private var digitJob: Job? = null
     private var reconnectJob: Job? = null
@@ -245,7 +255,7 @@ open class LiveTvPlayerActivity : ComponentActivity() {
                     }
                 }
                 // A live stream only ends when the provider closed it.
-                Player.STATE_ENDED -> reconnect(null)
+                Player.STATE_ENDED -> if (!LiveTvFeed.onEnded()) reconnect(null)
             }
         }
 
@@ -263,6 +273,10 @@ open class LiveTvPlayerActivity : ComponentActivity() {
                 p.prepare()
                 return
             }
+            if (LiveTvFeed.onError(error)) {
+                buffering = true
+                return
+            }
             val stream = currentStream
             if (!everPlayed && streamFromCache && stream != null) {
                 // A link fetched ahead may have gone stale: get a fresh one.
@@ -271,13 +285,14 @@ open class LiveTvPlayerActivity : ComponentActivity() {
                 tune(index, debounce = false, keepRetries = true)
                 return
             }
-            if (!everPlayed && !usingTs && stream?.tsUrl != null) {
-                // HLS did not work for this channel: try the raw MPEG-TS stream.
-                usingTs = true
+            if (!everPlayed && !swapped && stream?.url(!usingTs) != null) {
+                // HLS or MPEG-TS did not work for this channel: try the other one.
+                swapped = true
+                usingTs = !usingTs
                 start(stream)
                 return
             }
-            reconnect(error)
+            reconnect(error.message)
         }
     }
 
@@ -285,12 +300,12 @@ open class LiveTvPlayerActivity : ComponentActivity() {
      * Tunes the same channel again with a fresh stream link after a drop,
      * waiting longer each time, and shows the error once the budget is spent.
      */
-    private fun reconnect(error: PlaybackException?) {
+    private fun reconnect(message: String?) {
         if (reconnectJob?.isActive == true) return
         stableJob?.cancel()
         if (reconnects >= MAX_RECONNECTS) {
             buffering = false
-            errorText = "Afspelen mislukt" + (error?.message?.let { ": $it" } ?: ".")
+            errorText = "Afspelen mislukt" + (message?.let { ": $it" } ?: ".")
             return
         }
         val wait = backoffMillis(reconnects)
@@ -410,7 +425,10 @@ open class LiveTvPlayerActivity : ComponentActivity() {
         watchJob?.cancel()
         prefetchJob?.cancel()
         // Handed back to the preview: the picture goes on there.
-        if (!handOverToPreview) player?.stop()
+        if (!handOverToPreview) {
+            LiveTvFeed.leave()
+            player?.stop()
+        }
     }
 
     override fun onDestroy() {
@@ -435,13 +453,16 @@ open class LiveTvPlayerActivity : ComponentActivity() {
             it.addListener(listener)
         }
         playerView?.player = player
+        LiveTvFeed.onTrouble = { message -> reconnect(message) }
     }
 
     /** The preview already plays [stream] for channel [target]: go on with it. */
     private fun adopt(target: Int, stream: IptvStream) {
         index = target
         currentStream = stream
-        usingTs = stream.hlsUrl == null
+        usingTs = stream.prefersTs
+        // The preview knows which one works; it plays already.
+        swapped = true
         streamFromCache = false
         everPlayed = player?.playbackState == Player.STATE_READY
         buffering = player?.playbackState == Player.STATE_BUFFERING
@@ -496,6 +517,7 @@ open class LiveTvPlayerActivity : ComponentActivity() {
         // An open panel or the action row takes the D-pad.
         if (panelOpen || panel != Panel.None || actionsOpen || exiting) return false
         if (event.action != KeyEvent.ACTION_DOWN) return false
+        if (handleShiftKey(event.keyCode)) return true
         when (event.keyCode) {
             KeyEvent.KEYCODE_CAPTIONS, KeyEvent.KEYCODE_MENU -> {
                 panelOpen = true
@@ -543,6 +565,24 @@ open class LiveTvPlayerActivity : ComponentActivity() {
         return false
     }
 
+    /** Pause, rewind and fast-forward; true when handled. */
+    private fun handleShiftKey(keyCode: Int): Boolean {
+        when (keyCode) {
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_SPACE -> LiveTvFeed.togglePause()
+            KeyEvent.KEYCODE_MEDIA_PLAY -> LiveTvFeed.resume()
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> LiveTvFeed.pause()
+            KeyEvent.KEYCODE_MEDIA_REWIND, KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD ->
+                LiveTvFeed.rewind(LiveTvFeed.STEP_SECONDS)
+            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD ->
+                LiveTvFeed.rewind(-LiveTvFeed.STEP_SECONDS)
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> if (LiveTvFeed.canRestart) LiveTvFeed.restart()
+            KeyEvent.KEYCODE_MEDIA_NEXT -> if (!LiveTvFeed.isLive) LiveTvFeed.goLive()
+            else -> return false
+        }
+        showOverlay()
+        return true
+    }
+
     private fun openList() {
         // Open on the group the playing channel was chosen from when it is in it.
         val playingId = channels.getOrNull(index)?.id
@@ -576,7 +616,7 @@ open class LiveTvPlayerActivity : ComponentActivity() {
     private fun closePanel(byBack: Boolean) {
         if (byBack && panel == Panel.List && fromRect == null) {
             lastBackMs = System.currentTimeMillis()
-            android.widget.Toast.makeText(this, "Druk nog een keer op Terug om Live TV te sluiten", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(this, "Druk nog een keer op Terug om Live te sluiten", android.widget.Toast.LENGTH_SHORT).show()
         }
         panel = Panel.None
     }
@@ -670,7 +710,10 @@ open class LiveTvPlayerActivity : ComponentActivity() {
         val list = channels
         if (list.size < 2) return
         val ids = listOf(index + 1, index - 1)
-            .map { list[((it % list.size) + list.size) % list.size].id }
+            .map { list[((it % list.size) + list.size) % list.size] }
+            // A DavyFlix Live channel has no link: tuning it starts a session.
+            .filterNot { it.isLibrary }
+            .map { it.id }
             .distinct()
         prefetchJob = lifecycleScope.launch {
             delay(PREFETCH_DELAY_MILLIS)
@@ -730,13 +773,24 @@ open class LiveTvPlayerActivity : ComponentActivity() {
             // Holding Channel Up only tunes where it stops.
             if (debounce) delay(TUNE_DEBOUNCE_MILLIS)
             try {
+                if (channel.isLibrary) {
+                    val p = player ?: return@launch
+                    streamFromCache = false
+                    val stream = IptvStream(channel.id, null, null, library = true)
+                    currentStream = stream
+                    LiveTvPreview.follow(channel, channels, stream, ts = false)
+                    LiveTvFeed.playLibrary(this@LiveTvPlayerActivity, p, channel)
+                    prefetchNeighbours()
+                    return@launch
+                }
                 // A reconnect always takes a fresh link; a zap may use one fetched ahead.
                 val cached = if (keepRetries) null else LiveTvSession.cachedStream(channel.id)
                 if (keepRetries) LiveTvSession.forgetStream(channel.id)
                 val stream = cached ?: IptvApi.stream(channel.id).also { LiveTvSession.putStream(it) }
                 streamFromCache = cached != null
                 currentStream = stream
-                usingTs = stream.hlsUrl == null
+                usingTs = stream.prefersTs
+                swapped = false
                 start(stream)
                 prefetchNeighbours()
             } catch (e: CancellationException) {
@@ -757,18 +811,15 @@ open class LiveTvPlayerActivity : ComponentActivity() {
 
     private fun start(stream: IptvStream) {
         val p = player ?: return
-        val url = if (usingTs) stream.tsUrl else stream.hlsUrl ?: stream.tsUrl
-        if (url == null) {
+        if (stream.url(usingTs) == null) {
+            LiveTvFeed.leave()
             p.stop()
             buffering = false
             errorText = "Deze zender heeft geen speelbare stream."
             return
         }
-        val mime = if (url == stream.hlsUrl) MimeTypes.APPLICATION_M3U8 else MimeTypes.VIDEO_MP2T
         channels.getOrNull(index)?.let { LiveTvPreview.follow(it, channels, stream, usingTs) }
-        p.setMediaItem(MediaItem.Builder().setUri(url).setMimeType(mime).build())
-        p.prepare()
-        p.play()
+        LiveTvFeed.playStream(p, stream, usingTs)
     }
 
     @Composable
@@ -871,6 +922,8 @@ open class LiveTvPlayerActivity : ComponentActivity() {
                         isFocusable = false
                         // Backs up FLAG_KEEP_SCREEN_ON: no screensaver while live TV plays.
                         keepScreenOn = true
+                        // Pausing or rewinding loads another source: keep the last picture meanwhile.
+                        setKeepContentOnPlayerReset(true)
                         player = this@LiveTvPlayerActivity.player
                         playerView = this
                         subtitleManager.applyAppearance(this, appearance)
@@ -902,7 +955,20 @@ open class LiveTvPlayerActivity : ComponentActivity() {
                 },
             )
 
-            if (buffering && errorText == null && zoomed) {
+            if (LiveTvFeed.waiting && errorText == null && zoomed) {
+                val next = LiveTvFeed.waitingFor
+                Text(
+                    text = if (next != null) "Straks om ${LiveTv.time(next.startMs)}: ${next.title}" else "Het volgende programma begint zo",
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(32.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xCC111217))
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                )
+            } else if (buffering && errorText == null && zoomed) {
                 CircularProgressIndicator(color = LiveTvAccent, modifier = Modifier.align(Alignment.Center))
             }
 
@@ -932,7 +998,7 @@ open class LiveTvPlayerActivity : ComponentActivity() {
 
             val channel = channels.getOrNull(index)
             AnimatedVisibility(
-                visible = (overlayVisible || actionsOpen) && zoomed && !exiting && channel != null && panel == Panel.None,
+                visible = (overlayVisible || actionsOpen || LiveTvFeed.paused) && zoomed && !exiting && channel != null && panel == Panel.None,
                 enter = fadeIn(),
                 exit = fadeOut(),
                 modifier = Modifier.fillMaxSize(),
@@ -1079,6 +1145,13 @@ open class LiveTvPlayerActivity : ComponentActivity() {
                 }
             }
 
+            if (!isTv && LiveTvFeed.canShift) {
+                PhoneShiftRow(
+                    modifier = Modifier.align(Alignment.Center),
+                    onUsed = { showOverlay() },
+                )
+            }
+
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -1092,16 +1165,7 @@ open class LiveTvPlayerActivity : ComponentActivity() {
                 Spacer(Modifier.width(20.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "LIVE",
-                            color = Color.White,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(LiveTvLive)
-                                .padding(horizontal = 6.dp, vertical = 2.dp),
-                        )
+                        LiveBadge(behindSeconds = LiveTvFeed.behindSeconds, live = LiveTvFeed.isLive)
                         Spacer(Modifier.width(10.dp))
                         if (channel.number > 0) {
                             Text(
@@ -1189,17 +1253,79 @@ private fun TvActionRow(
         delay(50)
         runCatching { first.requestFocus() }
     }
-    Row(
+    Column(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TvActionButton("Ondertiteling (CC)", Icons.Outlined.ClosedCaption, onCaptions, Modifier.focusRequester(first))
-        TvActionButton("Zenderlijst", Icons.AutoMirrored.Filled.List, onList)
-        TvActionButton("Tv-gids", Icons.Filled.DateRange, onGuide)
-        if (onBackToGuide != null) {
-            TvActionButton("Klein beeld", Icons.Filled.KeyboardArrowDown, onBackToGuide)
+        if (LiveTvFeed.canShift) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                TvActionButton(
+                    if (LiveTvFeed.paused) "Afspelen" else "Pauze",
+                    if (LiveTvFeed.paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+                    { LiveTvFeed.togglePause() },
+                )
+                TvActionButton("30 s terug", Icons.Filled.Replay30, { LiveTvFeed.rewind(LiveTvFeed.STEP_SECONDS) })
+                TvActionButton("30 s vooruit", Icons.Filled.Forward30, { LiveTvFeed.rewind(-LiveTvFeed.STEP_SECONDS) })
+                if (LiveTvFeed.canRestart) {
+                    TvActionButton("Vanaf het begin", Icons.Filled.SkipPrevious, { LiveTvFeed.restart() })
+                }
+                // Always there: a button that goes away under the D-pad takes the focus along.
+                TvActionButton("Naar live", Icons.Filled.LiveTv, { LiveTvFeed.goLive() })
+            }
         }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TvActionButton("Ondertiteling (CC)", Icons.Outlined.ClosedCaption, onCaptions, Modifier.focusRequester(first))
+            TvActionButton("Zenderlijst", Icons.AutoMirrored.Filled.List, onList)
+            TvActionButton("Tv-gids", Icons.Filled.DateRange, onGuide)
+            if (onBackToGuide != null) {
+                TvActionButton("Klein beeld", Icons.Filled.KeyboardArrowDown, onBackToGuide)
+            }
+        }
+    }
+}
+
+/** Phone: pause, 30 seconds back and on, from the start and back to live, in the middle of the picture. */
+@Composable
+private fun PhoneShiftRow(modifier: Modifier, onUsed: () -> Unit) {
+    @Composable
+    fun ShiftButton(
+        label: String,
+        icon: androidx.compose.ui.graphics.vector.ImageVector,
+        enabled: Boolean = true,
+        size: androidx.compose.ui.unit.Dp = 48.dp,
+        onClick: () -> Unit,
+    ) {
+        IconButton(
+            onClick = {
+                onClick()
+                onUsed()
+            },
+            enabled = enabled,
+            modifier = Modifier
+                .size(size)
+                .background(Color(0x80000000), CircleShape),
+        ) {
+            Icon(icon, contentDescription = label, tint = if (enabled) Color.White else Color(0x66FFFFFF))
+        }
+    }
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (LiveTvFeed.canRestart) {
+            ShiftButton("Vanaf het begin", Icons.Filled.SkipPrevious) { LiveTvFeed.restart() }
+        }
+        ShiftButton("30 seconden terug", Icons.Filled.Replay30) { LiveTvFeed.rewind(LiveTvFeed.STEP_SECONDS) }
+        ShiftButton(
+            if (LiveTvFeed.paused) "Afspelen" else "Pauze",
+            if (LiveTvFeed.paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+            size = 64.dp,
+        ) { LiveTvFeed.togglePause() }
+        ShiftButton("30 seconden vooruit", Icons.Filled.Forward30, enabled = !LiveTvFeed.isLive) {
+            LiveTvFeed.rewind(-LiveTvFeed.STEP_SECONDS)
+        }
+        ShiftButton("Naar live", Icons.Filled.LiveTv, enabled = !LiveTvFeed.isLive) { LiveTvFeed.goLive() }
     }
 }
 

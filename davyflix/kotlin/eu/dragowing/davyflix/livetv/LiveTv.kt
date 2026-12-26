@@ -15,13 +15,13 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Entry points, labels and shared state for DavyFlix Live TV (see CLAUDE.md,
+ * Entry points, labels and shared state for DavyFlix Live (see CLAUDE.md,
  * "Live TV / IPTV"). The upstream screens only call [open], [openSettings] and
  * read the labels, so their DavyFlix lines stay one-liners.
  */
 object LiveTv {
-    const val MENU_LABEL = "Live TV"
-    const val SETTINGS_LABEL = "IPTV / Live TV-instellingen"
+    const val MENU_LABEL = "Live"
+    const val SETTINGS_LABEL = "IPTV / Live-instellingen"
 
     /** Opens the Live TV screen as its own activity (Android TV, or any caller without a tab). */
     fun open(context: Context) {
@@ -74,6 +74,9 @@ object LiveTv {
     private val timeFormat = object : ThreadLocal<SimpleDateFormat>() {
         override fun initialValue() = SimpleDateFormat("HH:mm", Locale.getDefault())
     }
+
+    /** "-3:20": how far behind live the picture is. */
+    fun behind(seconds: Long): String = "-%d:%02d".format(seconds / 60, seconds % 60)
 
     fun time(ms: Long): String = timeFormat.get()!!.format(Date(ms))
 

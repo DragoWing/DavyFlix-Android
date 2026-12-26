@@ -165,7 +165,7 @@ object DavyFlixPresence {
 
     fun watchingLive(channel: String?): Status {
         val name = channel?.trim().orEmpty()
-        return if (name.isEmpty()) Status("live_tv", "Kijkt Live TV")
+        return if (name.isEmpty()) Status("live_tv", "Kijkt Live")
         else Status("live_tv", "Kijkt nu live: $name", name)
     }
 
@@ -190,7 +190,7 @@ object DavyFlixPresence {
             r == "calendar" || r == "main/calendar" -> browse("Bekijkt de agenda")
             r == "downloads" -> browse("Bekijkt downloads")
             r == "inbox" -> Status("other", "Bekijkt meldingen")
-            r.startsWith("davyflix_live_tv") -> Status("live_tv", "Bladert door Live TV-gids")
+            r.startsWith("davyflix_live_tv") -> Status("live_tv", "Bladert door de Live-gids")
             r.startsWith("search") || r == "main/search" -> search(null)
             r.startsWith("item/") || r.startsWith("person/") || r.startsWith("main/request/") ||
                 r.startsWith("requests/detail/") -> detail(null)
@@ -218,7 +218,7 @@ object DavyFlixPresence {
 
     /** The DavyFlix activities that are a screen of their own. */
     private fun activityStatus(activity: Activity): Status? = when (activity.javaClass.simpleName) {
-        "LiveTvActivity" -> Status("live_tv", "Bladert door Live TV-gids")
+        "LiveTvActivity" -> Status("live_tv", "Bladert door de Live-gids")
         "LiveTvPlayerActivity", "LiveTvTvPlayerActivity" -> watchingLive(null)
         "AdminActivity" -> Status("admin", "In Serverbeheer")
         "IptvSettingsActivity" -> Status("settings", "In de IPTV-instellingen")

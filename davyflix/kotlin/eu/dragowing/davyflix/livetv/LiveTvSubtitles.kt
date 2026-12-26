@@ -150,16 +150,27 @@ object LiveTvTextTracks {
     }
 
     /**
+     * The exact track, or else one in the same language: every channel, and
+     * every title on a DavyFlix Live channel, names its tracks differently.
+     */
+    private fun matcherFor(player: Player, key: String): (Format) -> Boolean {
+        val language = key.substringBefore('|').takeIf { it.isNotBlank() && it != C.LANGUAGE_UNDETERMINED }
+        if (language == null || list(player).any { it.key == key }) return { keyOf(it) == key }
+        return { it.language == language }
+    }
+
+    /**
      * Applies [choice]: the matching text track on, or text off. Returns
      * false when the chosen track is not in the stream (yet).
      */
     fun apply(player: Player, choice: CaptionChoice): Boolean {
         val params = player.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_TEXT)
         if (choice is CaptionChoice.Track) {
+            val matches = matcherFor(player, choice.key)
             for (group in player.currentTracks.groups) {
                 if (group.type != C.TRACK_TYPE_TEXT) continue
                 for (i in 0 until group.length) {
-                    if (group.isTrackSupported(i) && keyOf(group.getTrackFormat(i)) == choice.key) {
+                    if (group.isTrackSupported(i) && matches(group.getTrackFormat(i))) {
                         player.trackSelectionParameters = params
                             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                             .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, i))

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
@@ -56,7 +57,7 @@ private const val GROUP_COLUMN_DP = 260
 /**
  * Live TV on Android TV in the layout of IPTV set-top boxes:
  *
- * - left, the groups (Favorieten, Recent bekeken, Alle zenders, the
+ * - left, the groups (Nu op tv, Favorieten, Recent bekeken, Alle zenders, the
  *   provider's groups), the guide follows the focused group;
  * - top, the focused programme's info next to the live preview;
  * - below, the guide.
@@ -78,7 +79,7 @@ internal fun LiveTvTvLayout(
 ) {
     val context = LocalContext.current
     val groups = remember(categories) {
-        listOf(PlayerGroup.Favorites, PlayerGroup.Recent, PlayerGroup.All) +
+        listOf(PlayerGroup.OnNow, PlayerGroup.Favorites, PlayerGroup.Recent, PlayerGroup.All) +
             categories?.items.orEmpty().map { PlayerGroup.Category(it.id, it.name) }
     }
     var groupKey by remember { mutableStateOf(LiveTvSession.lastGroupKey ?: PlayerGroup.All.key) }
@@ -87,7 +88,9 @@ internal fun LiveTvTvLayout(
     var searchOpen by remember { mutableStateOf(false) }
     val searchFocus = remember { FocusRequester() }
 
-    val shown = remember(group, channels, recents, query) {
+    // What is on now changes by itself, so that group follows the clock.
+    val onNowKey = if (group == PlayerGroup.OnNow) nowMs else 0L
+    val shown = remember(group, channels, recents, query, onNowKey) {
         val q = query.trim()
         if (q.isEmpty()) {
             channelsOf(group, channels, recents)
@@ -107,6 +110,7 @@ internal fun LiveTvTvLayout(
                 PlayerGroup.Favorites -> channels.count { it.isFavorite }
                 PlayerGroup.Recent -> recents.count { it in known }
                 PlayerGroup.All -> channels.size
+                PlayerGroup.OnNow -> onNowChannels(channels, System.currentTimeMillis()).size
                 is PlayerGroup.Category -> byCategory[g.id] ?: 0
             }
         }
@@ -177,6 +181,7 @@ internal fun LiveTvTvLayout(
                             PlayerGroup.Favorites -> Icons.Filled.Favorite
                             PlayerGroup.Recent -> Icons.Filled.History
                             PlayerGroup.All -> Icons.Filled.Apps
+                            PlayerGroup.OnNow -> Icons.Filled.LiveTv
                             is PlayerGroup.Category -> null
                         },
                         count = countOf(g),
@@ -261,6 +266,7 @@ internal fun LiveTvTvLayout(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 16.dp, end = 32.dp, bottom = 6.dp),
                 )
+                ProviderNotice(Modifier.padding(start = 16.dp, end = 32.dp, bottom = 6.dp))
                 if (shown.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
@@ -268,12 +274,25 @@ internal fun LiveTvTvLayout(
                                 query.isNotBlank() -> "Geen zenders gevonden."
                                 group == PlayerGroup.Favorites -> "Nog geen favorieten. Houd OK ingedrukt op een zender om hem toe te voegen."
                                 group == PlayerGroup.Recent -> "Nog niets bekeken."
+                                group == PlayerGroup.OnNow -> "Er is nu geen gids voor je zenders."
                                 else -> "Geen zenders in deze groep."
                             },
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(32.dp),
                         )
                     }
+                } else if (group == PlayerGroup.OnNow && query.isBlank()) {
+                    OnNowGrid(
+                        channels = shown,
+                        nowMs = nowMs,
+                        playingId = LiveTvPreview.channel?.id,
+                        onPlay = ::choose,
+                        onToggleFavorite = onToggleFavorite,
+                        onFocus = { channel ->
+                            focusedChannel = channel
+                            focusedProgramme = null
+                        },
+                    )
                 } else {
                     GuideGrid(
                         channels = shown,

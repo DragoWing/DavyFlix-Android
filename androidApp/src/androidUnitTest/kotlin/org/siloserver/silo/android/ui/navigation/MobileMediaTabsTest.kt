@@ -21,7 +21,7 @@ class MobileMediaTabsTest {
     // download records hydrate, so the selected pill never shifts underneath
     // the user after the first authenticated frame.
     // DavyFlix: plus the Live TV tab (see CLAUDE.md).
-    private val baseLabels = listOf("Home", "Libraries", "For You", "Calendar", "Live TV", "Downloads")
+    private val baseLabels = listOf("Home", "Libraries", "For You", "Calendar", "Live", "Downloads")
 
     @Test
     fun fixedTabsIncludeDownloadsWhenPresent() {

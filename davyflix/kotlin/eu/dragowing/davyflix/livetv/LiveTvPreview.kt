@@ -46,7 +46,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.media3.common.C
 import androidx.media3.common.Format
-import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -99,6 +98,9 @@ object LiveTvPreview {
     private var tuneJob: Job? = null
     private var stream: IptvStream? = null
     private var usingTs = false
+
+    /** The other transport was tried after the first one failed. */
+    private var swapped = false
     private var fromCache = false
     private var everPlayed = false
     private var retries = 0
@@ -153,7 +155,7 @@ object LiveTvPreview {
                     errorText = null
                     retries = 0
                 }
-                Player.STATE_ENDED -> retry()
+                Player.STATE_ENDED -> if (!LiveTvFeed.onEnded()) retry()
             }
         }
 
@@ -165,6 +167,10 @@ object LiveTvPreview {
                 p.prepare()
                 return
             }
+            if (LiveTvFeed.onError(error)) {
+                buffering = true
+                return
+            }
             val s = stream
             if (!everPlayed && fromCache && s != null) {
                 fromCache = false
@@ -172,8 +178,9 @@ object LiveTvPreview {
                 channel?.let { tune(it, fresh = true) }
                 return
             }
-            if (!everPlayed && !usingTs && s?.tsUrl != null) {
-                usingTs = true
+            if (!everPlayed && !swapped && s?.url(!usingTs) != null) {
+                swapped = true
+                usingTs = !usingTs
                 start(s)
                 return
             }
@@ -227,6 +234,7 @@ object LiveTvPreview {
     internal fun release(handBack: Boolean) {
         if (!fullscreenOwned) return
         fullscreenOwned = false
+        LiveTvFeed.onTrouble = ::retry
         val p = player
         if (!handBack || p == null || channel == null) {
             stop()
@@ -244,6 +252,7 @@ object LiveTvPreview {
     fun stop() {
         fullscreenOwned = false
         tuneJob?.cancel()
+        LiveTvFeed.leave()
         player?.removeListener(listener)
         player?.release()
         player = null
@@ -256,7 +265,10 @@ object LiveTvPreview {
     /** The list the preview was started from, for the full-screen player. */
     fun zapList(): List<IptvChannel> = zapList
 
+    private var appContext: Context? = null
+
     private fun ensurePlayer(context: Context): ExoPlayer {
+        appContext = context.applicationContext
         player?.let { return it }
         val extractors = DefaultExtractorsFactory().setTsSubtitleFormats(
             listOf(Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).build()),
@@ -266,7 +278,12 @@ object LiveTvPreview {
             .setBufferDurationsMs(15_000, 50_000, 1_000, 2_000)
             .build()
         // The audio sink taps decoded PCM for Live Captions.
+        // FFmpeg only takes the audio the device has no decoder for (AC-3, DTS).
         val renderers = object : DefaultRenderersFactory(context.applicationContext) {
+            init {
+                setExtensionRendererMode(EXTENSION_RENDERER_MODE_ON)
+            }
+
             override fun buildAudioSink(
                 context: Context,
                 enableFloatOutput: Boolean,
@@ -296,19 +313,29 @@ object LiveTvPreview {
         everPlayed = false
         errorText = null
         buffering = true
+        LiveTvFeed.onTrouble = ::retry
         tuneJob?.cancel()
         tuneJob = scope.launch {
             try {
+                if (target.isLibrary) {
+                    val p = player ?: return@launch
+                    fromCache = false
+                    stream = IptvStream(target.id, null, null, library = true)
+                    LiveTvFeed.playLibrary(ctx ?: appContext ?: return@launch, p, target)
+                    return@launch
+                }
                 val cached = if (fresh) null else LiveTvSession.cachedStream(target.id)
                 if (fresh) LiveTvSession.forgetStream(target.id)
                 val s = cached ?: IptvApi.stream(target.id).also { LiveTvSession.putStream(it) }
                 fromCache = cached != null
                 stream = s
-                usingTs = s.hlsUrl == null
+                usingTs = s.prefersTs
+                swapped = false
                 start(s)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                LiveTvFeed.leave()
                 player?.stop()
                 buffering = false
                 errorText = e.message ?: "Deze zender afspelen lukt niet."
@@ -318,17 +345,14 @@ object LiveTvPreview {
 
     private fun start(s: IptvStream) {
         val p = player ?: return
-        val url = if (usingTs) s.tsUrl else s.hlsUrl ?: s.tsUrl
-        if (url == null) {
+        if (s.url(usingTs) == null) {
+            LiveTvFeed.leave()
             p.stop()
             buffering = false
             errorText = "Deze zender heeft geen speelbare stream."
             return
         }
-        val mime = if (url == s.hlsUrl) MimeTypes.APPLICATION_M3U8 else MimeTypes.VIDEO_MP2T
-        p.setMediaItem(MediaItem.Builder().setUri(url).setMimeType(mime).build())
-        p.prepare()
-        p.play()
+        LiveTvFeed.playStream(p, s, usingTs)
     }
 
     /** A dropped stream: tune again with a fresh link, a few times. */
@@ -520,7 +544,7 @@ fun LiveTvMiniPlayer(modifier: Modifier = Modifier) {
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "⏯ stoppen  ·  Live TV-tab: groot beeld",
+                        text = "⏯ stoppen  ·  Live-tab: groot beeld",
                         color = Color(0x99FFFFFF),
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
