@@ -545,6 +545,12 @@ fun TvSkylineSectionFeed(
             ?.let { row -> focusedContentId?.let { contentId -> "${row.id}#$contentId" } },
         settledMarqueeId = marquee.content?.id,
     )
+    // DavyFlix: the server prepares the title the focus rests on, so it starts quickly.
+    LaunchedEffect(settledFocus?.contentId) {
+        settledFocus?.contentId
+            ?.takeUnless { isTvCollectionMarqueeId(it) }
+            ?.let { eu.dragowing.davyflix.presence.DavyFlixPresence.focusRests(it) }
+    }
     val prefetchLogos = LocalShowTitleArt.current
     val density = LocalDensity.current
     val heroPreload = remember(density) {

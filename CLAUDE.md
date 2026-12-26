@@ -545,6 +545,15 @@ gaat. App ("DavyFlix Android" / "DavyFlix Android TV") en apparaat leest de serv
   `PersonDetailScreen`, `TvPersonDetailScreen`. Verplaatst upstream ze, zet de regels terug.
 - Serverbeheer → Gebruikers in de app toont dezelfde stip en status (`AdminApi.presence`, elke 5 s).
 
+## Titels vooraf klaarzetten
+
+De server (DragoWing/DavyFlix) zoekt en controleert de stream al vóór Afspelen, zodat een titel snel start; zie "Titels
+vooraf klaarzetten" in CLAUDE.md van de server-fork. De app geeft alleen door om welke titel het gaat, via de
+presence-melding: `item_id` van de geopende titel en van wat er speelt (dan maakt de server de volgende aflevering klaar),
+en op TV de kaart waar de focus op rust (`DavyFlixPresence.focusRests`, aangeroepen in `TvSkylineSectionFeed`, gemarkeerd
+met `// DavyFlix:`; na 0,6 s, de zichtbare status blijft gelijk). De detailpagina's die de app vooruit leest starten op de
+server geen zoekopdracht. Haal `item_id` dus niet uit de melding.
+
 ## Thema's (kleurthema per profiel)
 
 Elk profiel kiest een donker kleurthema: DavyFlix Emerald (standaard), Midnight Blue, Crimson Cinema,

@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -55,6 +56,7 @@ object DavyFlixPresence {
 
     private const val HEARTBEAT_MS = 15_000L
     private const val CHANGE_DEBOUNCE_MS = 700L
+    private const val FOCUS_REST_MS = 600L
     private const val PATH = "/api/v2/davyflix/presence"
 
     private val main = Handler(Looper.getMainLooper())
@@ -66,6 +68,9 @@ object DavyFlixPresence {
     private var resumed: Activity? = null
     private var loop: Job? = null
     private var lastSent: String? = null
+
+    /** The card the TV focus rests on, so the server can prepare that title; the label stays the screen's. */
+    private var focusedItemId: String? = null
 
     /** Navigation routes per nav controller, with whether it is the TV's outer graph. */
     private val routeStatuses = LinkedHashMap<Any, Pair<Boolean, Status?>>()
@@ -147,6 +152,22 @@ object DavyFlixPresence {
             onDispose {
                 if (screenStatuses.remove(key) != null) onChanged()
             }
+        }
+    }
+
+    /**
+     * Tells the server which card the focus rests on. It then prepares that title in the background, so it starts
+     * quickly (see CLAUDE.md, "Titels vooraf klaarzetten"). Call it from an effect keyed on the focused card.
+     */
+    suspend fun focusRests(itemId: String?) {
+        if (itemId.isNullOrBlank()) return
+        delay(FOCUS_REST_MS)
+        focusedItemId = itemId
+        try {
+            onChanged()
+            awaitCancellation()
+        } finally {
+            if (focusedItemId == itemId) focusedItemId = null
         }
     }
 
@@ -258,7 +279,9 @@ object DavyFlixPresence {
 
     private fun sendNow(force: Boolean = false) {
         if (startedActivities == 0) return
-        val status = current() ?: return
+        val status = current()?.let {
+            if (it.itemId == null && it.activity in setOf("home", "browse")) it.copy(itemId = focusedItemId) else it
+        } ?: return
         val fingerprint = "${status.activity}|${status.label}|${status.itemId}"
         if (!force && fingerprint == lastSent) return
         lastSent = fingerprint
