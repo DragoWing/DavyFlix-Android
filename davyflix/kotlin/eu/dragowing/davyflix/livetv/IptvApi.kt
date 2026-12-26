@@ -35,6 +35,8 @@ data class IptvProgramme(
     val category: String?,
     val startMs: Long,
     val endMs: Long,
+    /** A picture of the programme; only DavyFlix Live channels have one. */
+    val imageUrl: String? = null,
 ) {
     fun isOnAir(nowMs: Long): Boolean = nowMs in startMs until endMs
 
@@ -55,6 +57,10 @@ data class IptvChannel(
     val next: IptvProgramme?,
     /** Marked as a favourite by the active profile; the same list the web app shows. */
     val isFavorite: Boolean = false,
+    /** A DavyFlix Live channel, built from the server's library ([LiveTvFeed] plays it). */
+    val isLibrary: Boolean = false,
+    /** The channel's own colour (`#rrggbb`), for behind its logo. */
+    val color: String? = null,
 ) {
     /** Now and next as of [nowMs]: the server's "now" may have ended since the list loaded. */
     fun nowAndNext(nowMs: Long): Pair<IptvProgramme?, IptvProgramme?> {
@@ -95,6 +101,27 @@ data class IptvStream(
     val channelId: String,
     val hlsUrl: String?,
     val tsUrl: String?,
+    /** HLS of what aired in the last [timeshiftSeconds], filled while [tsUrl] plays. */
+    val timeshiftUrl: String? = null,
+    val timeshiftSeconds: Int = 0,
+    /** A DavyFlix Live channel: no provider stream, the server's library plays. */
+    val library: Boolean = false,
+) {
+    /** Rewinding needs the server to keep [tsUrl], so that one goes first then. */
+    val prefersTs: Boolean get() = tsUrl != null && (hlsUrl == null || timeshiftUrl != null)
+
+    fun url(ts: Boolean): String? = if (ts) tsUrl else hlsUrl
+}
+
+/** What a DavyFlix Live channel plays right now, and how far in it is. */
+data class LiveOnAir(
+    val onAir: Boolean,
+    val programme: IptvProgramme?,
+    val next: IptvProgramme?,
+    val fileId: Int,
+    val startPosition: Double,
+    /** Until this answer changes, in milliseconds from now. */
+    val untilInMs: Long,
 )
 
 data class IptvSource(
@@ -138,7 +165,7 @@ data class IptvTestResult(
 
 /** A failed IPTV call. [status] is the HTTP status, or 0 when there was no response. */
 class IptvException(val status: Int, message: String) : Exception(message) {
-    /** The profile has no IPTV source yet (409 capability_not_configured). */
+    /** The profile has no IPTV source and no DavyFlix Live channel (409 capability_not_configured). */
     val notConfigured: Boolean get() = status == 409
 }
 
@@ -148,6 +175,11 @@ object IptvApi {
 
     /** The guide endpoint accepts at most this many channels per request. */
     const val GUIDE_MAX_CHANNELS = 300
+
+    /** The provider of the profile's own source did not answer the last channel list. */
+    @Volatile
+    var providerUnavailable: Boolean = false
+        private set
 
     private val client: HttpClient get() = GlobalContext.get().get<HttpClient>()
     private val tokens: TokenManager get() = GlobalContext.get().get<TokenManager>()
@@ -202,6 +234,7 @@ object IptvApi {
     suspend fun channels(): List<IptvChannel> {
         val result = call(HttpMethod.Get, "/api/v2/iptv/channels")
         val serverUrl = result.scope.serverUrl
+        providerUnavailable = result.json.optBoolean("provider_unavailable")
         return result.json.optJSONArray("items").objects().map { c ->
             IptvChannel(
                 id = c.str("id").orEmpty(),
@@ -210,24 +243,28 @@ object IptvApi {
                 logoUrl = c.str("logo_url")?.let { absolute(it, serverUrl) },
                 categoryId = c.str("category_id").orEmpty(),
                 hasGuide = c.optBoolean("has_guide"),
-                now = c.optJSONObject("now")?.let(::parseProgramme),
-                next = c.optJSONObject("next")?.let(::parseProgramme),
+                now = c.optJSONObject("now")?.let { parseProgramme(it, serverUrl) },
+                next = c.optJSONObject("next")?.let { parseProgramme(it, serverUrl) },
                 isFavorite = c.optBoolean("is_favorite"),
+                isLibrary = c.str("kind") == "library",
+                color = c.str("color"),
             )
         }
     }
 
     suspend fun guide(channelIds: List<String>, hours: Int): IptvGuide {
         val ids = channelIds.take(GUIDE_MAX_CHANNELS)
-        val o = call(
+        val result = call(
             HttpMethod.Get,
             "/api/v2/iptv/guide",
             query = mapOf("channel_ids" to ids.joinToString(","), "hours" to hours.coerceIn(1, 36).toString()),
-        ).json
+        )
+        val o = result.json
         val rows = o.optJSONArray("items").objects().map { row ->
             IptvGuideRow(
                 channelId = row.str("channel_id").orEmpty(),
-                programmes = row.optJSONArray("programmes").objects().mapNotNull(::parseProgramme),
+                programmes = row.optJSONArray("programmes").objects()
+                    .mapNotNull { parseProgramme(it, result.scope.serverUrl) },
             )
         }
         val now = System.currentTimeMillis()
@@ -247,6 +284,30 @@ object IptvApi {
             channelId = o.str("channel_id") ?: channelId,
             hlsUrl = o.str("hls_url")?.takeIf { it.isNotBlank() }?.let { absolute(it, serverUrl) },
             tsUrl = o.str("ts_url")?.takeIf { it.isNotBlank() }?.let { absolute(it, serverUrl) },
+            timeshiftUrl = o.str("timeshift_url")?.takeIf { it.isNotBlank() }?.let { absolute(it, serverUrl) },
+            timeshiftSeconds = o.optInt("timeshift_seconds"),
+        )
+    }
+
+    /**
+     * What the DavyFlix Live channel [channelId] plays now, or with [upcoming]
+     * what it plays next, as if that had just started.
+     */
+    suspend fun onAir(channelId: String, upcoming: Boolean = false): LiveOnAir {
+        val query = if (upcoming) "?upcoming=true" else ""
+        val result = call(HttpMethod.Get, "/api/v2/iptv/channels/${encodePath(channelId)}/on-air$query")
+        val o = result.json
+        val serverUrl = result.scope.serverUrl
+        val until = o.instant("until")
+        val serverTime = o.instant("server_time")
+        return LiveOnAir(
+            onAir = o.str("status") == "on_air",
+            programme = o.optJSONObject("programme")?.let { parseProgramme(it, serverUrl) },
+            next = o.optJSONObject("next")?.let { parseProgramme(it, serverUrl) },
+            // Ids are strings on the wire; optInt reads those too.
+            fileId = o.optInt("file_id"),
+            startPosition = o.optDouble("start_position", 0.0),
+            untilInMs = if (until != null && serverTime != null) (until - serverTime).coerceAtLeast(0L) else 60_000L,
         )
     }
 
@@ -350,11 +411,11 @@ object IptvApi {
         val detail = problem?.str("detail")?.takeIf { it.isNotBlank() }
             ?: problem?.str("title")?.takeIf { it.isNotBlank() }
         return when {
-            status == 409 -> "Er is nog geen IPTV-bron ingesteld voor dit profiel."
+            status == 409 -> "Er zijn nog geen zenders voor dit profiel."
             status == 401 -> "Je sessie is verlopen. Meld je opnieuw aan."
             status == 404 -> detail ?: "Niet gevonden op de server."
             status == 503 -> detail?.let { "Provider niet bereikbaar: $it" }
-                ?: "De IPTV-provider of Live TV is nu niet bereikbaar. Probeer het zo opnieuw."
+                ?: "De IPTV-provider of Live is nu niet bereikbaar. Probeer het zo opnieuw."
             detail != null -> detail
             else -> "Serverfout ($status)."
         }
@@ -385,7 +446,7 @@ object IptvApi {
         updatedAtMs = o.instant("updated_at"),
     )
 
-    private fun parseProgramme(o: JSONObject): IptvProgramme? {
+    private fun parseProgramme(o: JSONObject, serverUrl: String): IptvProgramme? {
         val start = o.instant("start") ?: return null
         val end = o.instant("end") ?: return null
         return IptvProgramme(
@@ -395,6 +456,7 @@ object IptvApi {
             category = o.str("category")?.takeIf { it.isNotBlank() },
             startMs = start,
             endMs = end,
+            imageUrl = o.str("image_url")?.takeIf { it.isNotBlank() }?.let { absolute(it, serverUrl) },
         )
     }
 

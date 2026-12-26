@@ -272,7 +272,7 @@ private fun IptvSettingsScreen(isTv: Boolean, onBack: () -> Unit) {
                                 val saved = IptvApi.saveSource(currentUpdate())
                                 applySource(saved)
                                 LiveTvSession.clear()
-                                Outcome.Message("Opgeslagen. Je zenders staan nu onder Live TV.", isError = false)
+                                Outcome.Message("Opgeslagen. Je zenders staan nu onder Live.", isError = false)
                             }
                         }
                     },

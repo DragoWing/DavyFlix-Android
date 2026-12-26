@@ -90,10 +90,10 @@ private const val GUIDE_HOURS = 6
 private const val REFRESH_MILLIS = 60_000L
 
 /**
- * DavyFlix Live TV: channels and programme guide on one screen, with
+ * DavyFlix Live: IPTV and library channels and programme guide on one screen, with
  * favourites, categories, regions and search. Every row is a channel with its
  * programmes on a shared timeline, so what is on now and later shows without
- * switching tabs. Used as the phone's "Live TV" tab and inside
+ * switching tabs. Used as the phone's "Live" tab and inside
  * [LiveTvActivity] on Android TV. Selecting a channel opens
  * [LiveTvPlayerActivity], which zaps through the list as filtered here.
  *
@@ -326,7 +326,7 @@ private fun LiveTvContent(
             )
 
             channels.isEmpty() -> ErrorState(
-                error = IptvException(200, "De IPTV-bron heeft geen live zenders."),
+                error = IptvException(200, "Er zijn nu geen zenders."),
                 onRetry = { reloadKey++ },
                 onSettings = { LiveTv.openSettings(context) },
             )
@@ -337,6 +337,10 @@ private fun LiveTvContent(
                     onQueryChange = { query = it },
                     modifier = Modifier.padding(horizontal = sidePadding, vertical = 4.dp),
                 )
+                ProviderNotice(Modifier.padding(horizontal = sidePadding, vertical = 4.dp))
+                if (query.isBlank() && !favoritesOnly && !recentOnly && categoryId == null && region == null) {
+                    OnNowRow(withFavorites, nowMs, sidePadding) { LiveTv.play(context, it, filtered) }
+                }
                 val regions = categories?.regions.orEmpty()
                 ChipRow(sidePadding) {
                     item {
@@ -473,13 +477,14 @@ private fun ErrorState(error: IptvException, onRetry: () -> Unit, onSettings: ()
             modifier = Modifier.padding(32.dp),
         ) {
             Text(
-                text = if (error.notConfigured) "Nog geen IPTV ingesteld" else "Live TV laden lukt niet",
+                text = if (error.notConfigured) "Nog geen zenders" else "Live laden lukt niet",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
                 text = if (error.notConfigured) {
-                    "Vul je Xtream Codes-gegevens of M3U-playlist in om je zenders hier te zien."
+                    "Vul je Xtream Codes-gegevens of M3U-playlist in om je zenders hier te zien. " +
+                        "Eigen 24/7-zenders uit de bibliotheek maakt de beheerder op de website: Live → Instellingen → Zenders."
                 } else {
                     error.message.orEmpty()
                 },
@@ -557,7 +562,7 @@ internal fun ChannelLogo(channel: IptvChannel, size: Dp) {
         modifier = Modifier
             .size(size)
             .clip(RoundedCornerShape(10.dp))
-            .background(Color(0xFF2A2D36)),
+            .background(channel.logoColor()),
         contentAlignment = Alignment.Center,
     ) {
         val logo = channel.logoUrl
@@ -575,7 +580,7 @@ internal fun ChannelLogo(channel: IptvChannel, size: Dp) {
                 text = channel.name.filter { it.isLetterOrDigit() }.take(3).uppercase(),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = LiveTvAccent,
+                color = if (channel.color != null) Color.White else LiveTvAccent,
             )
         }
     }

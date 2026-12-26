@@ -149,15 +149,24 @@ DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert all
   `IptvSettingsActivity.kt` (Xtream Codes of M3U + EPG bekijken, invoeren, testen, opslaan,
   verwijderen) en `LiveTv.kt` (labels en starters). De activities staan in
   `davyflix/AndroidManifest.xml`.
+- In het menu heet het "Live" (zoals bij Silo), op telefoon en TV. De gidsgroep met eigen zenders heet "DavyFlix Live".
+- `LiveTvFeed.kt` bepaalt wat de gedeelde Live-speler (preview, mini-speler, volledig scherm) afspeelt. Een IPTV-zender
+  speelt de stream van de server; pauze en terugspoelen (30 s per stap, tot 30 minuten) schakelen naar de opname van de
+  server (`timeshift_url`). Een zender uit de bibliotheek (`IptvChannel.isLibrary`) vraagt `/channels/{id}/on-air` en speelt
+  die titel vanaf de juiste plek met een gewone afspeelsessie via `PlaybackRepository`, bewust niet via
+  `PlaybackSessionManager`, want die hoort bij de filmspeler. Voortgang is `ProgressPersistenceV3.CLIENT`: kijken op zo'n
+  zender verandert nooit de geschiedenis. 30 s voor het einde start hij de sessie van het volgende programma alvast.
+  Zelfde regels als `web/src/livetv/libraryChannel.ts` in de server-fork; wijzig ze samen.
+- `LiveTvOnNow.kt`: "Nu op tv" (telefoon: rij boven de gids; TV: eigen groep met kaarten), ook als groep in de speler.
 - Teksten zijn Nederlands en staan in die bestanden zelf, niet in `strings_catalog.xml`.
   Alleen het tablabel voor de telefoon is een resource: `davyflix_live_tv` in
   `davyflix/updater-res/values/davyflix_strings.xml`.
 - Menu-uitzondering: de vaste tabvolgorde uit AGENTS.md geldt hier niet. Telefoon: tab
-  "Live TV" tussen Agenda en Downloads (`Tab.LiveTv` in `BottomNavBar.kt`, `Route.LiveTv`,
-  `visibleMobileTabs`, de tak in `MainScreen` en `MobileMediaTabsTest`). TV: tab "Live TV"
+  "Live" tussen Agenda en Downloads (`Tab.LiveTv` in `BottomNavBar.kt`, `Route.LiveTv`,
+  `visibleMobileTabs`, de tak in `MainScreen` en `MobileMediaTabsTest`). TV: tab "Live"
   rechts van Agenda in `TvTopMenuBar` (opent `LiveTvActivity`) en een rij in het profielmenu
   van `TvMainShell`.
-- Instellingen → "IPTV / Live TV-instellingen" staat in Ondersteuning & Over, blok Over: `SettingsSupportAboutHost`
+- Instellingen → "IPTV / Live-instellingen" staat in Ondersteuning & Over, blok Over: `SettingsSupportAboutHost`
   in `SettingsPages.kt` (telefoon) en `TvDiagnosticsSettingsPane` (TV). Al deze plekken zijn gemarkeerd met `// DavyFlix:`; zet ze na een
   sync terug als upstream ze verplaatst.
 - De TV-app krijgt `ktor-client-core` via het DavyFlix-blok in `androidTvApp/build.gradle.kts`.
