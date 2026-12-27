@@ -249,6 +249,8 @@ fun TvMainShell(
     // DavyFlix: the browsing status Admin shows follows the tab.
     eu.dragowing.davyflix.presence.DavyFlixPresence.TrackNavigation(nestedNav)
     val currentEntry by nestedNav.currentBackStackEntryAsState()
+    // DavyFlix: the welcome tour and the taste picker open over the home screen (see CLAUDE.md).
+    eu.dragowing.davyflix.tour.DavyFlixTour.Host(atHome = currentEntry?.destination?.route == TvMainRoute.Home.route)
 
     val authRepository: AuthRepository = koinInject()
     val sectionRepository: org.siloserver.silo.repository.SectionRepository = koinInject()

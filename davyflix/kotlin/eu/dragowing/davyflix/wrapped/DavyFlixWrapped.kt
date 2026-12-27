@@ -50,6 +50,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import eu.dragowing.davyflix.tour.DavyFlixTour
 import eu.dragowing.davyflix.theme.DavyFlixThemeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -165,6 +166,8 @@ fun WrappedInvitation(isTv: Boolean) {
             val key = DavyFlixWrapped.scopeKey() ?: return@repeatOnLifecycle
             if (asked == key || invited != null) return@repeatOnLifecycle
             delay(INVITE_DELAY_MS)
+            // The welcome tour and the taste picker go first; the server grants this pop-up only once.
+            DavyFlixTour.awaitNothingToOpen()
             while (!window.isWindowFocused) delay(1_000L)
             try {
                 if (DavyFlixWrapped.capabilities(key)?.invitations != true) {

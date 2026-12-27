@@ -68,6 +68,12 @@
             android:name="eu.dragowing.davyflix.theme.DavyFlixThemeActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar" />
+        <!-- DavyFlix welcome tour and taste picker (davyflix/kotlin/eu/dragowing/davyflix/tour). -->
+        <activity
+            android:name="eu.dragowing.davyflix.tour.DavyFlixTourActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
         <!-- DavyFlix Wrapped, the yearly recap (davyflix/kotlin/eu/dragowing/davyflix/wrapped). -->
         <activity
             android:name="eu.dragowing.davyflix.wrapped.DavyFlixWrappedActivity"

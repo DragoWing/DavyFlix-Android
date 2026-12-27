@@ -88,6 +88,7 @@ fun OnboardingTourScreen(
     viewModel: OnboardingTourViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
+    val davyFlixContext = androidx.compose.ui.platform.LocalContext.current // DavyFlix
 
     LaunchedEffect(Unit) { viewModel.load() }
 
@@ -184,7 +185,18 @@ fun OnboardingTourScreen(
                         )
                     }
                 }
-                AuroraGhostButton(label = stringResource(CommonR.string.firstRun_tour_skip), onClick = viewModel::onSkip)
+                // DavyFlix: skipping the tour still leads to the taste picker, so its own step has no skip.
+                if (step.kind != "handoff") {
+                    AuroraGhostButton(
+                        label = stringResource(CommonR.string.firstRun_tour_skip),
+                        onClick = {
+                            if (state.steps.any { it.kind == "handoff" }) {
+                                eu.dragowing.davyflix.tour.DavyFlixTour.openTasteAfterTour(davyFlixContext)
+                            }
+                            viewModel.onSkip()
+                        },
+                    )
+                }
             }
 
             Spacer(Modifier.height(24.dp))
@@ -225,6 +237,7 @@ fun OnboardingTourScreen(
             Spacer(Modifier.height(20.dp))
 
             val isTerminal = step.kind == "handoff" || isLast
+            val davyFlixPicks = step.kind == "handoff" // DavyFlix: this step opens the taste picker
             Row(
                 modifier = Modifier.padding(horizontal = TourGutter),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -235,12 +248,16 @@ fun OnboardingTourScreen(
                 AuroraPrimaryButton(
                     label = stringResource(
                         when {
+                            davyFlixPicks -> CommonR.string.firstRun_tour_next
                             isTerminal -> CommonR.string.common_done
                             state.currentIndex == 0 -> CommonR.string.firstRun_tour_showMe
                             else -> CommonR.string.firstRun_tour_next
                         },
                     ),
-                    onClick = if (isTerminal) viewModel::onFinish else viewModel::onAdvance,
+                    onClick = {
+                        if (davyFlixPicks) eu.dragowing.davyflix.tour.DavyFlixTour.openTasteAfterTour(davyFlixContext)
+                        if (isTerminal) viewModel.onFinish() else viewModel.onAdvance()
+                    },
                     modifier = Modifier.weight(1f),
                 )
             }

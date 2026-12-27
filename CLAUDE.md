@@ -621,6 +621,28 @@ Het profielmenu op TV (`TvProfileDropdown` in `TvMainShell`, `iconTint` op `Prof
 van `ProfileMenu` op de telefoon. Geschiedenis (amber) en Live TV (roze) staan niet in het telefoonmenu en hebben een
 eigen kleur. Verandert een kleur op de telefoon, pas hem dan ook hier aan.
 
+## Welkomsttour en smaakkiezer (DavyFlix-afwijking)
+
+Upstream heeft de tour alleen op de telefoon en zonder films kiezen; bij DavyFlix kijken de meeste mensen in de apps.
+Code: `davyflix/kotlin/eu/dragowing/davyflix/tour/`.
+
+- Tour: alleen voor een profiel dat hem nog op geen enkel apparaat deed (`/api/v2/onboarding/*`). Telefoon: het
+  upstream-scherm `OnboardingTourScreen`, vóór het startscherm. TV: `DavyFlixTourActivity`, geopend vanaf het startscherm.
+- Smaakkiezer ("Wat vind je leuk?"): elk profiel kiest één keer minstens drie titels, ook als de tour al lang gedaan of
+  overgeslagen is. Niet over te slaan; Terug verlaat de app. Bij een laad- of opslagfout is er "Later". Een profiel met al
+  drie favorieten (bijv. gekozen op de website) krijgt hem niet. Zelfde endpoints als de website
+  (`/recommendations/taste-seed`): de keuzes worden favorieten en de server ververst de aanbevelingen.
+- "Gedaan" staat op de server als laatste tourstap (`davyflix-taste-done`), zodat één apparaat genoeg is; de server laat
+  een afgeronde tour daarbij afgerond. Staan aanbevelingen op de server uit, dan ontbreekt de stap `handoff-taste` en is er
+  geen smaakkiezer.
+- De server stuurt de tourteksten in het Engels; `DavyFlixTourTexts` geeft per stap-id Nederlands op een Nederlandstalig
+  apparaat. Verandert `internal/onboarding/steps.go` in de server-fork, werk ze dan bij.
+- Instellingen → Ondersteuning & Over, blok Over: "Kies wat je leuk vindt" en "Rondleiding bekijken" (zonder
+  instelstappen; legt niets vast).
+- Een andere pop-up op het startscherm wacht op `DavyFlixTour.awaitNothingToOpen()`, zodat er nooit twee tegelijk komen.
+- Plekken in upstream-bestanden, gemarkeerd met `// DavyFlix:`: `AppNavigation` en `TvMainShell` (`DavyFlixTour.Host`),
+  `OnboardingTourScreen` en `OnboardingTourViewModel`, `SettingsPages` en `TvDiagnosticsSettingsPane`.
+
 ## Feestdag-thema's
 
 Kerst (6 t/m 27 december), Oud & Nieuw (28 december t/m 2 januari) en Halloween (25 oktober t/m 1 november)
