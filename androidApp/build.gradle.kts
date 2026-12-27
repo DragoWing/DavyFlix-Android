@@ -369,6 +369,8 @@ dependencies {
 // overlay replaces upstream Silo resources by name, and the extra manifest adds
 // the updater's permission and FileProvider, without editing upstream files.
 android.sourceSets.getByName("main").kotlin.directories += rootProject.file("davyflix/kotlin").path
+// Font and icon of DavyFlix Wrapped.
+android.sourceSets.getByName("main").assets.directories += rootProject.file("davyflix/assets").path
 // Phone-only code that uses the phone player's own classes (DavyFlix Control).
 android.sourceSets.getByName("main").kotlin.directories += rootProject.file("davyflix/kotlin-phone").path
 android.sourceSets
