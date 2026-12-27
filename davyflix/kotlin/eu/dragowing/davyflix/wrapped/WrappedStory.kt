@@ -1027,7 +1027,8 @@ private fun ActorScene(r: WrappedReport, m: WrappedMetrics, fonts: FontFamily) {
                 Column(Modifier.width(m.dp(78f, 10f, 150f))) {
                     Poster(work, Modifier.fillMaxWidth(), fonts)
                     Spacer(Modifier.height(6.dp))
-                    Body(work.title, m, fonts, small = true, maxLines = 2)
+                    // One long word gets an ellipsis instead of breaking mid-word.
+                    Body(work.title, m, fonts, small = true, maxLines = if (' ' in work.title) 2 else 1)
                 }
             }
         }
