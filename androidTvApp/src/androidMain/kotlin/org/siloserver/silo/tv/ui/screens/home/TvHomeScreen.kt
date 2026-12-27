@@ -98,6 +98,7 @@ fun TvHomeScreen(
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
+    eu.dragowing.davyflix.wrapped.WrappedInvitation(isTv = true) // DavyFlix: the once-a-year Wrapped pop-up.
     // The server already orders and hides rows for this profile, so Home
     // shows its populated rows in that order. A split-off Continue Listening
     // row sits right after the row it came from.

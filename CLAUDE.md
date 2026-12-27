@@ -554,6 +554,25 @@ gaat. App ("DavyFlix Android" / "DavyFlix Android TV") en apparaat leest de serv
   `PersonDetailScreen`, `TvPersonDetailScreen`. Verplaatst upstream ze, zet de regels terug.
 - Serverbeheer → Gebruikers in de app toont dezelfde stip en status (`AdminApi.presence`, elke 5 s).
 
+## DavyFlix Wrapped (jaaroverzicht)
+
+Het jaaroverzicht per profiel van de website, met dezelfde scènes, ook op telefoon en TV. De server (DragoWing/DavyFlix, "DavyFlix
+Wrapped" in CLAUDE.md daar) rekent alles uit; de app toont het alleen: `GET /api/v2/history/wrapped`,
+`/history/wrapped/capabilities` en de uitnodiging op `/history/wrapped/invitation`.
+
+- Code: `davyflix/kotlin/eu/dragowing/davyflix/wrapped/`. `WrappedApi.kt` (modellen en endpoints), `WrappedFacts.kt` (teksten,
+  kijkstijl, welke scènes er zijn, seizoen), `WrappedStory.kt` (de scènes), `WrappedCard.kt` (de deelbare afbeelding) en
+  `DavyFlixWrapped.kt` (activity, pop-up, `rememberWrappedAvailable`). Dezelfde regels als `web/src/components/wrapped/` in de
+  server-fork (o.a. `wrappedStyle.ts`); wijzig ze samen. "Server Wrapped" voor de admin staat alleen op de website.
+- `davyflix/assets/` (extra assets-map van beide apps): het lettertype Plus Jakarta Sans (OFL, licentie ernaast) en het DF-icoon.
+- Openen: rij "DavyFlix Wrapped" in het profielmenu, telefoon (`ProfileMenu`) en TV (`TvProfileDropdown`, onder Geschiedenis). Een
+  server zonder Wrapped geeft geen rij en geen pop-up.
+- Pop-up op het startscherm (`WrappedInvitation` in `HomeScreen` en `TvHomeScreen`), 17 december t/m 16 januari. De server geeft hem
+  één keer per profiel per jaar, voor website, telefoon en TV samen; vraag hem daarom pas aan als het startscherm echt voorop staat.
+- TV: rechts of OK is verder, links terug, omhoog naar het jaar (OK wisselt dit jaar en vorig jaar), Terug sluit. Afbeelding opslaan
+  en delen kan alleen op de telefoon. De afbeelding bevat geen namen, titels of datums.
+- Plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix`.
+
 ## Titels vooraf klaarzetten
 
 De server (DragoWing/DavyFlix) zoekt en controleert de stream al vóór Afspelen, zodat een titel snel start; zie "Titels

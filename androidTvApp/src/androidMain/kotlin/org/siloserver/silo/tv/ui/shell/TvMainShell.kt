@@ -39,6 +39,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AdminPanelSettings // DavyFlix: admin row
+import androidx.compose.material.icons.filled.AutoAwesome // DavyFlix: Wrapped row
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.SwitchAccount
@@ -2258,8 +2259,20 @@ private fun TvProfileDropdown(
             focusRequester = firstFocus,
             onClick = onHistory,
         )
-        // DavyFlix: Live TV / IPTV opens its own screen (see CLAUDE.md).
         val davyFlixContext = androidx.compose.ui.platform.LocalContext.current
+        // DavyFlix: the yearly recap (see CLAUDE.md, "DavyFlix Wrapped").
+        if (eu.dragowing.davyflix.wrapped.rememberWrappedAvailable(entersMenu)) {
+            ProfileDropdownRow(
+                label = eu.dragowing.davyflix.wrapped.DavyFlixWrapped.MENU_LABEL,
+                icon = Icons.Filled.AutoAwesome,
+                iconTint = TvAccent.Violet,
+                onClick = {
+                    onDismiss()
+                    eu.dragowing.davyflix.wrapped.DavyFlixWrapped.open(davyFlixContext)
+                },
+            )
+        }
+        // DavyFlix: Live TV / IPTV opens its own screen (see CLAUDE.md).
         ProfileDropdownRow(
             label = eu.dragowing.davyflix.livetv.LiveTv.MENU_LABEL,
             icon = Icons.Filled.LiveTv,

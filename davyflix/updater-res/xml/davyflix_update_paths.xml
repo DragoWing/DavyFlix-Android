@@ -4,4 +4,8 @@
     <cache-path
         name="davyflix_updates"
         path="davyflix-updates/" />
+    <!-- The DavyFlix Wrapped image on its way to the share sheet. -->
+    <cache-path
+        name="davyflix_wrapped"
+        path="davyflix-wrapped/" />
 </paths>
