@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AdminPanelSettings // DavyFlix: admin row
+import androidx.compose.material.icons.outlined.AutoAwesome // DavyFlix: Wrapped row
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.People
@@ -62,9 +63,10 @@ fun ProfileMenu(
 
     // DavyFlix: Admin / Serverbeheer, only for the server's admins (see CLAUDE.md).
     val davyFlixAdmin = eu.dragowing.davyflix.admin.rememberIsServerAdmin(expanded)
+    val davyFlixWrapped = eu.dragowing.davyflix.wrapped.rememberWrappedAvailable(expanded)
     val davyFlixContext = androidx.compose.ui.platform.LocalContext.current
     val switchLabel = stringResource(CommonR.string.menu_profileMenu_switchProfileOrAccount)
-    val hasFeatureGroup = onRequestsClick != null || onWatchPartyClick != null || davyFlixAdmin
+    val hasFeatureGroup = onRequestsClick != null || onWatchPartyClick != null || davyFlixAdmin || davyFlixWrapped
 
     SiloDropdownMenu(
         expanded = expanded,
@@ -101,6 +103,17 @@ fun ProfileMenu(
                 onClick = {
                     onDismissRequest()
                     eu.dragowing.davyflix.admin.DavyFlixAdmin.open(davyFlixContext)
+                },
+            )
+        }
+        if (davyFlixWrapped) { // DavyFlix: see CLAUDE.md, "DavyFlix Wrapped".
+            SiloMenuItem(
+                label = eu.dragowing.davyflix.wrapped.DavyFlixWrapped.MENU_LABEL,
+                icon = Icons.Outlined.AutoAwesome,
+                iconWidth = ProfileMenuAvatarSize,
+                onClick = {
+                    onDismissRequest()
+                    eu.dragowing.davyflix.wrapped.DavyFlixWrapped.open(davyFlixContext)
                 },
             )
         }

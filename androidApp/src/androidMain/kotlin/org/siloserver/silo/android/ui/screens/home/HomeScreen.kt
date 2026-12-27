@@ -149,6 +149,7 @@ fun HomeScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val profileCover = LocalProfileOpeningCover.current
+    eu.dragowing.davyflix.wrapped.WrappedInvitation(isTv = false) // DavyFlix: the once-a-year Wrapped pop-up.
     LaunchedEffect(state.initialLoadFinished) { if (state.initialLoadFinished) profileCover?.onHomeLoaded() }
     androidx.lifecycle.compose.LifecycleResumeEffect(viewModel) {
         viewModel.onShown(refreshOnResume = true)
