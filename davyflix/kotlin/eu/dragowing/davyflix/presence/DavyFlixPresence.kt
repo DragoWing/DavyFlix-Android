@@ -244,6 +244,7 @@ object DavyFlixPresence {
         "AdminActivity" -> Status("admin", "In Serverbeheer")
         "IptvSettingsActivity" -> Status("settings", "In de IPTV-instellingen")
         "DavyFlixThemeActivity" -> Status("settings", "Kiest een thema")
+        "DavyFlixTourActivity" -> Status("other", "Volgt de rondleiding")
         "DavyFlixUpdateActivity" -> Status("other", "Werkt de app bij")
         else -> null
     }

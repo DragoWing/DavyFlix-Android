@@ -2082,6 +2082,7 @@ fun AppNavigation(
             // home rails can morph into the detail hero on tap.
             CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides this) {
                 MainScreen(navController, Tab.Home)
+                eu.dragowing.davyflix.tour.DavyFlixTour.Host() // DavyFlix: the taste picker (see CLAUDE.md)
             }
         }
         composable(Route.Libraries.route) {

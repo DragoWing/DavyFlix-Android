@@ -150,6 +150,7 @@ class OnboardingTourViewModel(
         val scope = tourScope ?: return
         if (!scopeCurrent(scope)) return
         val steps = flow.steps.filter { it.kind in KNOWN_KINDS }
+            .map { eu.dragowing.davyflix.tour.DavyFlixTourTexts.localize(it) } // DavyFlix: Dutch texts
         if (steps.isEmpty()) {
             // Nothing renderable: mark complete so we never loop — locally
             // only once the server acknowledged, so an offline auto-complete
