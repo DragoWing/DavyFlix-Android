@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -48,14 +49,15 @@ import kotlinx.coroutines.delay
 /**
  * DavyFlix fork: the holiday's light effect over the app's screens and menus:
  * six-armed snowflakes falling and slowly turning at Christmas, four-pointed
- * gold stars twinkling over small stars drifting down at New Year, bats flapping
+ * gold stars twinkling over small stars drifting down at New Year, beating hearts
+ * among hearts floating up on Valentine's Day, painted eggs swaying over hopping bunnies at Easter, bats flapping
  * across over small bats rising at Halloween (see [DavyFlixHoliday]).
  *
  * How much is drawn follows [DavyFlixHolidayMotionSettings] (per device):
  * - Full: the shapes above, at most 30 fps, also while navigating. A [HolidayJankMeter]
  *   watches the frame times; if the screen stutters, the device switches to Light by itself.
- * - Light (default on low-RAM boxes such as a KPN TV+ Box): 12 snowflakes, stars or bats from
- *   one prebuilt bitmap per holiday at 20 fps without glow, frozen while the remote or touch is in use, while a
+ * - Light (default on low-RAM boxes such as a KPN TV+ Box): 12 snowflakes, stars, hearts, eggs or bats from
+ *   prebuilt bitmaps at 20 fps without glow, frozen while the remote or touch is in use, while a
  *   dialog, sheet or menu window has focus, so scrolling gets the GPU.
  * - Off: nothing; the holiday colours stay.
  *
@@ -119,13 +121,13 @@ fun DavyFlixHolidayEffects(tv: Boolean, modifier: Modifier = Modifier) {
         }
     }
     val density = LocalDensity.current
-    val sprite = remember(light, holiday, density) {
-        if (light) lightSprite(holiday, density) else null
+    val sprites = remember(light, holiday, density) {
+        if (light) lightSprites(holiday, density) else null
     }
     Canvas(modifier.fillMaxSize().graphicsLayer()) {
         val t = clock.seconds
-        if (sprite != null) {
-            particles.forEach { drawLight(holiday, it, t, sprite) }
+        if (sprites != null) {
+            particles.forEach { drawLight(holiday, it, t, sprites[it.variant % sprites.size]) }
         } else {
             particles.forEach { draw(holiday, it, t) }
         }
@@ -172,13 +174,13 @@ private const val LIGHT_FRAME_NANOS = 50_000_000L
 private const val LIGHT_COUNT = 12
 private const val RESUME_AFTER_INPUT_MS = 900L
 
-private enum class Kind { Snow, Star, FallingStar, Bat, RisingBat }
+private enum class Kind { Snow, Star, FallingStar, Heart, RisingHeart, Egg, Bunny, Bat, RisingBat }
 
 private class Particle(
     val kind: Kind,
     val x: Float,
     val y: Float,
-    /** Arm length (snow), radius (star) or half the wingspan (bat), in dp. */
+    /** Arm length (snow), radius (star, heart), half the height (egg) or half the width (bat, bunny), in dp. */
     val sizeDp: Float,
     val period: Float,
     val phase: Float,
@@ -186,10 +188,12 @@ private class Particle(
     val peak: Float,
     /** Degrees a snowflake turns over one fall, either way. */
     val spin: Float,
-    /** Seconds per wing beat (bat). */
+    /** Seconds per wing beat (bat); heartbeats and hops are a multiple of it. */
     val flap: Float,
-    /** 1 flies to the right, -1 to the left (bat). */
+    /** 1 flies to the right, -1 to the left (bat, bunny). */
     val dir: Float,
+    /** Which of the egg colours. */
+    val variant: Int,
 ) {
     /** The snowflake's stroke, made once for the screen density instead of every frame. */
     var stroke: Stroke? = null
@@ -206,7 +210,9 @@ private class Spec(
 /**
  * What each holiday draws. Christmas: six-armed snowflakes. New Year:
  * four-pointed gold stars that twinkle and turn, over small stars drifting
- * down. Halloween: a few bats flapping across over small bats rising slowly.
+ * down. Valentine's Day: hearts beating in place among hearts floating up in
+ * a slow sway. Easter: painted eggs swaying in place over a few bunnies
+ * hopping along the bottom. Halloween: a few bats flapping across over small bats rising slowly.
  * Only the holiday's own figure, no dots.
  */
 private fun specs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
@@ -215,6 +221,14 @@ private fun specs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
         Spec(Kind.Star, 0.55f, 5f..10f, 3f..7f),
         Spec(Kind.FallingStar, 0.45f, 5f..7.5f, 16f..28f),
     )
+    DavyFlixHoliday.Valentine -> listOf(
+        Spec(Kind.Heart, 0.3f, 9f..15f, 7f..12f),
+        Spec(Kind.RisingHeart, 0.55f, 6f..10f, 15f..26f),
+    )
+    DavyFlixHoliday.Easter -> listOf(
+        Spec(Kind.Egg, 0.6f, 8f..13f, 7f..12f),
+        Spec(Kind.Bunny, 0.12f, 18f..25f, 18f..28f),
+    )
     DavyFlixHoliday.Halloween -> listOf(
         Spec(Kind.Bat, 0.2f, 13f..21f, 16f..26f),
         Spec(Kind.RisingBat, 0.5f, 7f..11f, 16f..30f),
@@ -222,24 +236,30 @@ private fun specs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
 }
 
 /**
- * The light mode: only the moving layer, from one prebuilt bitmap ([lightSprite]) without
- * glow. Snowflakes and New Year stars drift down, Halloween bats rise.
+ * The light mode: only the moving layer, from prebuilt bitmaps ([lightSprites]) without
+ * glow. Snowflakes and New Year stars drift down, hearts float up, eggs bob in place, Halloween bats rise.
  */
 private fun lightSpecs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
     DavyFlixHoliday.Christmas -> listOf(Spec(Kind.Snow, 1f, 4f..8f, 16f..28f))
     DavyFlixHoliday.NewYear -> listOf(Spec(Kind.FallingStar, 1f, 5.5f..9f, 16f..28f))
+    DavyFlixHoliday.Valentine -> listOf(Spec(Kind.RisingHeart, 1f, 6.5f..11f, 16f..28f))
+    DavyFlixHoliday.Easter -> listOf(Spec(Kind.Egg, 1f, 8f..13f, 8f..13f))
     DavyFlixHoliday.Halloween -> listOf(Spec(Kind.RisingBat, 1f, 7f..12f, 16f..30f))
 }
 
 private fun buildParticles(holiday: DavyFlixHoliday, count: Int, light: Boolean): List<Particle> {
-    val random = Random(holiday.ordinal * 7919 + 17)
+    val random = Random(holiday.id.hashCode())
     fun ClosedFloatingPointRange<Float>.pick() = start + random.nextFloat() * (endInclusive - start)
     return (if (light) lightSpecs(holiday) else specs(holiday)).flatMap { spec ->
-        List(maxOf(1, (count * spec.share).toInt())) {
+        List(maxOf(1, (count * spec.share).toInt())) { index ->
             Particle(
                 kind = spec.kind,
                 x = random.nextFloat(),
-                y = random.nextFloat() * if (spec.kind == Kind.Bat) 0.45f else 0.7f,
+                y = random.nextFloat() * when (spec.kind) {
+                    Kind.Bat -> 0.45f
+                    Kind.Egg -> 0.88f
+                    else -> 0.7f
+                },
                 sizeDp = spec.size.pick(),
                 period = spec.period.pick(),
                 phase = random.nextFloat(),
@@ -248,6 +268,7 @@ private fun buildParticles(holiday: DavyFlixHoliday, count: Int, light: Boolean)
                 spin = (if (random.nextBoolean()) 1f else -1f) * (90f + random.nextFloat() * 180f),
                 flap = 0.28f + random.nextFloat() * 0.18f,
                 dir = if (random.nextBoolean()) 1f else -1f,
+                variant = index,
             )
         }
     }
@@ -302,6 +323,49 @@ private fun DrawScope.draw(holiday: DavyFlixHoliday, p: Particle, t: Float) {
                 }
             }
         }
+        Kind.Heart -> {
+            val beat = heartbeat((t / (p.flap * 4f) + p.phase) % 1f)
+            translate(p.x * w, p.y * h) {
+                scale(unit * beat / 10f, unit * beat / 10f, pivot = Offset.Zero) {
+                    drawPath(HeartPath, color.copy(alpha = p.peak * edgeFade(progress, 0.2f)))
+                }
+            }
+        }
+        Kind.RisingHeart -> {
+            val y = h + unit * 2 - progress * (h + unit * 4)
+            translate(p.x * w + wave * p.sway * w, y) {
+                rotate(p.dir * 12f * wave, pivot = Offset.Zero) {
+                    scale(unit / 10f, unit / 10f, pivot = Offset.Zero) {
+                        drawPath(HeartPath, color.copy(alpha = p.peak * edgeFade(progress, 0.1f)))
+                    }
+                }
+            }
+        }
+        Kind.Egg -> {
+            val sway = sin(4 * PI.toFloat() * progress)
+            translate(p.x * w, eggY(p, h, unit, progress)) {
+                rotate(p.dir * 12f * sway, pivot = Offset.Zero) {
+                    scale(unit / 10f, unit / 10f, pivot = Offset.Zero) {
+                        drawEgg(p.variant, p.peak * edgeFade(progress, 0.2f))
+                    }
+                }
+            }
+        }
+        Kind.Bunny -> {
+            // Hops along the bottom edge and off the other side.
+            val hop = abs(sin(PI.toFloat() * (t / (p.flap * 3.2f) + p.phase)))
+            val x = w / 2f + p.dir * (progress - 0.5f) * (w + unit * 4f)
+            val y = h - unit * 0.85f - hop * unit * 0.7f
+            translate(x, y) {
+                scale(p.dir * unit / 32f, unit / 32f, pivot = Offset.Zero) {
+                    rotate(4f - 12f * hop, pivot = Offset.Zero) {
+                        translate(-32f, -24f) {
+                            drawPath(BunnyPath, BunnyColor.copy(alpha = p.peak * edgeFade(progress, 0.1f)))
+                        }
+                    }
+                }
+            }
+        }
         Kind.Bat -> {
             // Across the screen and off the other side, with a gentle rise and dip.
             val x = w / 2f + p.dir * (progress - 0.5f) * (w + unit * 4f)
@@ -325,6 +389,22 @@ private fun DrawScope.draw(holiday: DavyFlixHoliday, p: Particle, t: Float) {
     }
 }
 
+/** The size of a beating heart over one cycle: two beats, then a rest. */
+private fun heartbeat(cycle: Float): Float {
+    fun bump(at: Float, height: Float) = height * (1f - abs(cycle - at) / 0.12f).coerceAtLeast(0f)
+    return 0.82f + bump(0.14f, 0.28f) + bump(0.38f, 0.2f)
+}
+
+/** An egg bobs a little around its own place. */
+private fun eggY(p: Particle, h: Float, unit: Float, progress: Float): Float =
+    unit + p.y * h - unit * 0.35f * sin(4 * PI.toFloat() * progress)
+
+/** A painted egg of half-height 10 around the origin: a pastel shell with a zigzag and a band. */
+private fun DrawScope.drawEgg(variant: Int, alpha: Float) {
+    drawPath(EggPath, EggColors[variant % EggColors.size].copy(alpha = alpha))
+    drawPath(EggPaintPath, EggPaintColor.copy(alpha = alpha), style = EggPaintStroke)
+}
+
 /** How far a bat's wings are spread vertically at [t]: 1 is fully open. */
 private fun wingBeat(p: Particle, t: Float): Float =
     0.675f + 0.325f * sin(2 * PI.toFloat() * t / p.flap + p.phase * 6f)
@@ -334,7 +414,7 @@ private fun risingAlpha(p: Particle, progress: Float): Float =
     p.peak * 0.8f * if (progress < 0.15f) progress / 0.15f else 1f - (progress - 0.15f) / 0.85f
 
 /**
- * The light mode: no paths, no glow. Every figure is one prebuilt bitmap ([lightSprite]) copied
+ * The light mode: no paths, no glow. Every figure is a prebuilt bitmap ([lightSprites]) copied
  * at its place without turning, the cheapest thing a GPU can draw. Bats beat their wings by
  * squashing the bitmap's height.
  */
@@ -342,25 +422,36 @@ private fun DrawScope.drawLight(holiday: DavyFlixHoliday, p: Particle, t: Float,
     val h = size.height
     val unit = p.sizeDp.dp.toPx()
     val progress = ((t / p.period) + p.phase) % 1f
-    val x = p.x * size.width + sin(2 * PI.toFloat() * progress) * p.sway * size.width
     val bat = p.kind == Kind.RisingBat
-    val y = if (bat) h + unit * 2 - progress * h * 0.72f else -unit * 2 + progress * (h + unit * 4)
+    val egg = p.kind == Kind.Egg
+    val sway = if (egg) 0f else sin(2 * PI.toFloat() * progress) * p.sway * size.width
+    val x = p.x * size.width + sway
+    val y = when (p.kind) {
+        Kind.RisingBat -> h + unit * 2 - progress * h * 0.72f
+        Kind.RisingHeart -> h + unit * 2 - progress * (h + unit * 4)
+        Kind.Egg -> eggY(p, h, unit, progress)
+        else -> -unit * 2 + progress * (h + unit * 4)
+    }
     val width = (unit * 2).toInt().coerceAtLeast(2)
     val height = if (bat) (unit * 2 * 30f / 64f * wingBeat(p, t)).toInt().coerceAtLeast(1) else width
     drawImage(
         sprite,
         dstOffset = IntOffset((x - width / 2f).toInt(), (y - height / 2f).toInt()),
         dstSize = IntSize(width, height),
-        alpha = if (bat) risingAlpha(p, progress) else p.peak * edgeFade(progress, 0.08f),
-        colorFilter = if (bat) null else ColorFilter.tint(holiday.effectColor),
+        alpha = if (bat) risingAlpha(p, progress) else p.peak * edgeFade(progress, if (egg) 0.2f else 0.08f),
+        colorFilter = if (bat || egg) null else ColorFilter.tint(holiday.effectColor),
     )
 }
 
+/** The light mode's bitmaps for [holiday]: one, or one per colour for the Easter eggs. */
+private fun lightSprites(holiday: DavyFlixHoliday, density: Density): List<ImageBitmap> =
+    List(if (holiday == DavyFlixHoliday.Easter) EggColors.size else 1) { lightSprite(holiday, density, it) }
+
 /**
  * The light mode's figure for [holiday], rendered once into a bitmap: a white six-armed
- * snowflake (tinted), a white four-pointed star (tinted) or a purple bat.
+ * snowflake, four-pointed star or heart (tinted), a painted egg or a purple bat.
  */
-private fun lightSprite(holiday: DavyFlixHoliday, density: Density): ImageBitmap {
+private fun lightSprite(holiday: DavyFlixHoliday, density: Density, variant: Int): ImageBitmap {
     val px = with(density) { (if (holiday == DavyFlixHoliday.Halloween) 48.dp else 24.dp).roundToPx() }.coerceAtLeast(16)
     val heightPx = if (holiday == DavyFlixHoliday.Halloween) (px * 30 / 64).coerceAtLeast(8) else px
     val bitmap = ImageBitmap(px, heightPx)
@@ -382,6 +473,12 @@ private fun lightSprite(holiday: DavyFlixHoliday, density: Density): ImageBitmap
             DavyFlixHoliday.NewYear -> translate(px / 2f, px / 2f) {
                 scale(px / 20f, px / 20f, pivot = Offset.Zero) { drawPath(StarPath, Color.White) }
             }
+            DavyFlixHoliday.Valentine -> translate(px / 2f, px / 2f) {
+                scale(px / 20f, px / 20f, pivot = Offset.Zero) { drawPath(HeartPath, Color.White) }
+            }
+            DavyFlixHoliday.Easter -> translate(px / 2f, px / 2f) {
+                scale(px / 20f, px / 20f, pivot = Offset.Zero) { drawEgg(variant, 1f) }
+            }
             DavyFlixHoliday.Halloween -> scale(px / 64f, px / 64f, pivot = Offset.Zero) {
                 drawPath(BatPath, BatColor)
             }
@@ -394,6 +491,35 @@ private fun lightSprite(holiday: DavyFlixHoliday, density: Density): ImageBitmap
 private val StarPath: Path = PathParser()
     .parsePathString("M0,-10C0.9,-3.2 3.2,-0.9 10,0C3.2,0.9 0.9,3.2 0,10C-0.9,3.2 -3.2,0.9 -10,0C-3.2,-0.9 -0.9,-3.2 0,-10Z")
     .toPath()
+
+/** A heart in a box of 20 around the origin. */
+private val HeartPath: Path = PathParser()
+    .parsePathString(
+        "M0,9C-6,4.5 -10,0.8 -10,-3.4C-10,-6.8 -7.4,-9 -4.8,-9C-2.6,-9 -0.9,-7.8 0,-5.8" +
+            "C0.9,-7.8 2.6,-9 4.8,-9C7.4,-9 10,-6.8 10,-3.4C10,0.8 6,4.5 0,9Z",
+    )
+    .toPath()
+
+/** An egg of half-height 10 around the origin, and the zigzag and band painted on it. */
+private val EggPath: Path = PathParser()
+    .parsePathString("M0,-10C4,-10 7.5,-3 7.5,2.5C7.5,7 4.2,10 0,10C-4.2,10 -7.5,7 -7.5,2.5C-7.5,-3 -4,-10 0,-10Z")
+    .toPath()
+private val EggPaintPath: Path = PathParser()
+    .parsePathString("M-6.9,0.2L-4.6,-2L-2.3,0.2L0,-2L2.3,0.2L4.6,-2L6.9,0.2M-6.9,4.6L6.9,4.6")
+    .toPath()
+private val EggPaintStroke = Stroke(width = 1.5f)
+private val EggPaintColor = Color(0xFFFFFAF0)
+private val EggColors = listOf(Color(0xFFF4A3BF), Color(0xFF8FCDEA), Color(0xFFF3CF63))
+
+/** A bunny facing right in a 64 × 48 box; drawn centred on (32, 24). */
+private val BunnyPath: Path = PathParser()
+    .parsePathString(
+        "M7,33a19,13 0 1,1 38,0a19,13 0 1,1 -38,0ZM38,22a9.5,9 0 1,1 19,0a9.5,9 0 1,1 -19,0ZM2,29a5,5 0 1,1 10,0a5,5 0 1,1 -10,0Z" +
+            "M11,44a9,3.5 0 1,1 18,0a9,3.5 0 1,1 -18,0ZM35,44a6,3 0 1,1 12,0a6,3 0 1,1 -12,0Z" +
+            "M43,16C37,11 33,4 35,1.5C38,0 45,7 48,14ZM47,14C44,8 44,1 47,0.5C50.5,1 53,8 52,15Z",
+    )
+    .toPath()
+private val BunnyColor = Color(0xFFEFE3D3)
 
 /** A bat silhouette in a 64 × 30 box, wings spread; drawn centred on (32, 15). */
 private val BatPath: Path = PathParser()
