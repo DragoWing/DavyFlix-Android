@@ -209,8 +209,8 @@ private class Spec(
  */
 private fun specs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
     DavyFlixHoliday.Christmas -> listOf(Spec(Kind.Snow, 1f, 4f..8.5f, 14f..28f))
-    DavyFlixHoliday.NewYear -> listOf(Spec(Kind.Star, 0.7f, 5f..10f, 3f..7f))
-    DavyFlixHoliday.Halloween -> listOf(Spec(Kind.Bat, 0.3f, 13f..21f, 16f..26f))
+    DavyFlixHoliday.NewYear -> listOf(Spec(Kind.Star, 0.55f, 5f..10f, 3f..7f))
+    DavyFlixHoliday.Halloween -> listOf(Spec(Kind.Bat, 0.2f, 13f..21f, 16f..26f))
 }
 
 /**
