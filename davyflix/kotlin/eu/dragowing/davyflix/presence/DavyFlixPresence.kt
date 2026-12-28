@@ -52,6 +52,8 @@ object DavyFlixPresence {
         val label: String,
         val title: String? = null,
         val itemId: String? = null,
+        /** The version Play opens on this title, so the server prepares exactly that one. */
+        val fileId: Int? = null,
     )
 
     private const val HEARTBEAT_MS = 15_000L
@@ -171,10 +173,10 @@ object DavyFlixPresence {
         }
     }
 
-    fun detail(title: String?, itemId: String? = null): Status =
+    fun detail(title: String?, itemId: String? = null, fileId: Int? = null): Status =
         title?.trim()?.takeIf { it.isNotEmpty() }
-            ?.let { Status("detail", "Bekijkt details van: $it", it, itemId) }
-            ?: Status("detail", "Bekijkt details", itemId = itemId)
+            ?.let { Status("detail", "Bekijkt details van: $it", it, itemId, fileId) }
+            ?: Status("detail", "Bekijkt details", itemId = itemId, fileId = fileId)
 
     fun watching(title: String?, season: Int? = null, episode: Int? = null, itemId: String? = null): Status {
         val name = title?.trim().orEmpty()
@@ -284,7 +286,7 @@ object DavyFlixPresence {
         val status = current()?.let {
             if (it.itemId == null && it.activity in setOf("home", "browse")) it.copy(itemId = focusedItemId) else it
         } ?: return
-        val fingerprint = "${status.activity}|${status.label}|${status.itemId}"
+        val fingerprint = "${status.activity}|${status.label}|${status.itemId}|${status.fileId}"
         if (!force && fingerprint == lastSent) return
         lastSent = fingerprint
         val body = JSONObject().apply {
@@ -292,6 +294,7 @@ object DavyFlixPresence {
             put("label", status.label.take(300))
             status.title?.let { put("title", it.take(300)) }
             status.itemId?.let { put("item_id", it.take(200)) }
+            status.fileId?.let { put("file_id", it.toString()) }
         }
         scope.launch { call(HttpMethod.Put, body) }
     }

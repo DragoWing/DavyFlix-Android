@@ -581,6 +581,12 @@ presence-melding: `item_id` van de geopende titel en van wat er speelt (dan maak
 en op TV de kaart waar de focus op rust (`DavyFlixPresence.focusRests`, aangeroepen in `TvSkylineSectionFeed`, gemarkeerd
 met `// DavyFlix:`; na 0,6 s, de zichtbare status blijft gelijk). De detailpagina's die de app vooruit leest starten op de
 server geen zoekopdracht. Haal `item_id` dus niet uit de melding.
+Op een detailpagina is `item_id` de film of de aflevering die Afspelen opent, en `file_id` de versie daarvan (Auto van de app
+kan een andere kiezen dan de server). De server zet dan precies die versie klaar: link, begin, index en hervatpunt. Beide
+meldingen staan in `ItemDetailScreen` en `TvItemDetailScreen`; wijzigt upstream de versiekeuze, pas ze dan ook aan.
+
+De starttijd in Admin (Insights → Playback) telt vanaf het moment dat de speler om de titel vraagt (`DavyFlixStartClock`, in
+`VideoPlaybackSessionCoordinator` en `PlaybackSessionManager`), niet pas vanaf het antwoord van de server.
 
 ## Thema's (kleurthema per profiel)
 
