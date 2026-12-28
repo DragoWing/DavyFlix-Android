@@ -28,6 +28,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
 import eu.dragowing.davyflix.DavyFlixDefaults
+import eu.dragowing.davyflix.beta.DavyFlixBeta
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -41,8 +42,10 @@ import org.json.JSONObject
  * non-dismissable [DavyFlixUpdateActivity] ("DavyFlix wordt bijgewerkt… 0–100%").
  *
  * - Source: `GET /repos/DragoWing/DavyFlix-Android/releases/latest`, which only
- *   returns published, non-prerelease releases. The rolling `nightly`
- *   prerelease from build-davyflix-apk.yml is therefore never offered.
+ *   returns published, non-prerelease releases. A beta tester's
+ *   app ([DavyFlixBeta.isTester]) reads `releases/tags/beta` instead: the
+ *   rolling prerelease that every push to `dev` replaces. Nobody else is
+ *   offered a test build.
  * - Comparison: build-davyflix-apk.yml writes the build's base versionCode
  *   into the release notes (`<!-- davyflix-version-code: 10042 -->`). The
  *   installed app's base is its versionCode / 2 (phone base*2, TV base*2+1),
@@ -174,6 +177,12 @@ object DavyFlixUpdater {
     private fun isWatching(): Boolean =
         playersOpen > 0 || eu.dragowing.davyflix.livetv.LiveTvPreview.channel != null
 
+    /** From [DavyFlixBeta]: the active profile is a beta tester, so look for the beta build now. Main thread. */
+    internal fun testerChanged() = autoCheck(force = true)
+
+    /** Something plays or an update runs: not the moment to restart the app. Main thread. */
+    internal fun isBusy(): Boolean = state != null || isWatching()
+
     /** From [UpdateWaitsForPlayback] and the Live TV player activities. Main thread. */
     internal fun playerOpened() {
         playersOpen += 1
@@ -253,9 +262,10 @@ object DavyFlixUpdater {
 
     private fun check(activity: Activity, flavor: Flavor, manual: Boolean) {
         val installed = installedVersion(activity) ?: return
+        val beta = DavyFlixBeta.isTester
         io.execute {
             val result = try {
-                val release = fetchLatest(flavor)
+                val release = fetchLatest(flavor, beta)
                 when {
                     release == null -> CheckResult.NoRelease
                     isNewer(release, installed) -> CheckResult.Available(release)
@@ -306,8 +316,9 @@ object DavyFlixUpdater {
 
     // region GitHub
 
-    private fun fetchLatest(flavor: Flavor): Release? {
-        val url = URL("https://api.github.com/repos/${DavyFlixDefaults.GITHUB_REPOSITORY}/releases/latest")
+    private fun fetchLatest(flavor: Flavor, beta: Boolean): Release? {
+        val channel = if (beta) "tags/beta" else "latest"
+        val url = URL("https://api.github.com/repos/${DavyFlixDefaults.GITHUB_REPOSITORY}/releases/$channel")
         val connection = (url.openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 15_000
@@ -320,7 +331,7 @@ object DavyFlixUpdater {
             if (status == HttpURLConnection.HTTP_NOT_FOUND) return null
             if (status != HttpURLConnection.HTTP_OK) throw IOException("GitHub antwoordde met HTTP $status")
             val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-            if (json.optBoolean("draft") || json.optBoolean("prerelease")) return null
+            if (json.optBoolean("draft") || json.optBoolean("prerelease") != beta) return null
             val assets = json.optJSONArray("assets") ?: return null
             for (index in 0 until assets.length()) {
                 val asset = assets.getJSONObject(index)
@@ -328,7 +339,12 @@ object DavyFlixUpdater {
                 if (name.startsWith(flavor.assetPrefix) && name.endsWith(".apk")) {
                     val body = json.optString("body")
                     return Release(
-                        version = json.optString("tag_name").trim(),
+                        // The beta tag never changes, so the file name says which build it is.
+                        version = if (beta) {
+                            name.removePrefix(flavor.assetPrefix).removeSuffix(".apk")
+                        } else {
+                            json.optString("tag_name").trim()
+                        },
                         versionCode = VERSION_CODE_MARKER.find(body)?.groupValues?.get(1)?.toLongOrNull(),
                         notes = body.replace(VERSION_CODE_MARKER, "").trim(),
                         apkName = name,

@@ -297,7 +297,11 @@ class RemotePlaybackIdentityManager(
         // This binding is deliberately exact: canonical matching is suitable
         // for recognizing a server, but must not let an offer claim a URL that
         // does not encode to the id sent alongside it.
-        require(AndroidServerRegistry.idFor(normalized) == offer.serverId) {
+        // DavyFlix: a beta tester's server keeps its id at the test address.
+        require(
+            AndroidServerRegistry.idFor(normalized) == offer.serverId ||
+                eu.dragowing.davyflix.beta.DavyFlixBeta.isSameServer(normalized, offer.serverId),
+        ) {
             "The phone's server identity does not match its URL."
         }
     }

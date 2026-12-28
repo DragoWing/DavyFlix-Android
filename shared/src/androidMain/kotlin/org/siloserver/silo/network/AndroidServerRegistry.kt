@@ -507,7 +507,8 @@ class AndroidServerRegistry(
             )
             stateLoadFailed = true
         }
-        return decoded
+        // DavyFlix: a beta tester's server moves between its normal and its test address; the id stays.
+        return decoded?.copy(entries = decoded.entries.map { it.copy(url = davyflixCurrentUrl(it.url)) })
     }
 
     /**
@@ -724,6 +725,10 @@ class AndroidServerRegistry(
     }
 
     companion object {
+        /** DavyFlix: the address to use for a stored server address, set before the registry loads. */
+        @Volatile
+        var davyflixCurrentUrl: (String) -> String = { it }
+
         const val KEY_REGISTRY_STATE = "server_registry.v1"
         const val KEY_MIGRATED = "server_registry.migrated.v1"
         const val KEY_ACCOUNTS_MIGRATED = "server_registry.accounts_migrated.v1"
