@@ -1,6 +1,7 @@
 package org.siloserver.silo.common.player.video
 
 import android.os.SystemClock
+import kotlinx.coroutines.withContext
 import org.siloserver.silo.common.diagnostics.DiagnosticsPlaybackLogger
 
 class VideoPlaybackSessionCoordinator(
@@ -9,7 +10,9 @@ class VideoPlaybackSessionCoordinator(
     suspend fun start(request: VideoPlaybackStartRequest): VideoPlayerUiState {
         DiagnosticsPlaybackLogger.sessionEvent("video start requested")
         val startedAtMs = SystemClock.elapsedRealtime()
-        return when (val result = starter.start(request)) {
+        // DavyFlix: the first frame is timed from here, not from the server's answer.
+        val started = withContext(eu.dragowing.davyflix.player.DavyFlixStartClock(startedAtMs)) { starter.start(request) }
+        return when (val result = started) {
             is VideoPlaybackStartResult.Ready -> {
                 DiagnosticsPlaybackLogger.startReady(SystemClock.elapsedRealtime() - startedAtMs)
                 VideoPlayerUiState.Ready(
