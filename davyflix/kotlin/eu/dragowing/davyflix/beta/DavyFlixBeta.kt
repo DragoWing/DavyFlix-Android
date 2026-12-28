@@ -22,16 +22,21 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.koin.core.context.GlobalContext
 import org.siloserver.silo.network.AndroidServerRegistry
+import org.siloserver.silo.network.DeviceMetadataProvider
 import org.siloserver.silo.network.TokenManager
+import org.siloserver.silo.repository.ProfileRepository
 
 /**
  * DavyFlix fork: beta testers (see CLAUDE.md, "Beta voor testers").
  *
- * An administrator turns on "Beta Tester" for an account. The normal app then
- * updates itself to the beta build ([DavyFlixUpdater] reads [isTester]) and
+ * An administrator makes a profile a "Beta Tester". While that profile is active, the normal
+ * app updates itself to the beta build ([DavyFlixUpdater] reads [isTester]) and
  * connects to the test server, which runs on the same accounts and data. The
  * sign-in, downloads and settings stay, because the server keeps its local id
  * and only its address changes. Turning it off brings the app back.
+ *
+ * The other profiles of the account stay on the normal server. This device has one app for all its
+ * profiles, so the server answers "no" for a device somebody else watched on in the last two weeks.
  *
  * Only a tester whose test server answers uses it: while that server is down,
  * the app works on the normal server.
@@ -49,10 +54,11 @@ object DavyFlixBeta {
     private var liveUrl = ""
     private var betaUrl = ""
     private var lastCheckAt = 0L
+    private var lastProfile: String? = null
     private var checking = false
     private var foreground: Activity? = null
 
-    /** The last answer about this device's account; decides which releases the updater offers. */
+    /** The last answer about the active profile on this device; decides which releases the updater offers. */
     val isTester: Boolean
         get() = ::appContext.isInitialized && prefs().getBoolean(KEY_TESTER, false)
 
@@ -84,6 +90,16 @@ object DavyFlixBeta {
         })
         // Android TV keeps one screen open for days, and signing out resumes nothing.
         scope.launch {
+            // Another profile, another answer: ask at once.
+            try {
+                GlobalContext.get().get<ProfileRepository>().profileSwitches.collect { foreground?.let(::check) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.i(TAG, "Profile switches unavailable: ${e.javaClass.simpleName}")
+            }
+        }
+        scope.launch {
             while (true) {
                 delay(TICK_MS)
                 foreground?.let(::check)
@@ -105,7 +121,8 @@ object DavyFlixBeta {
         checking = true
         scope.launch {
             try {
-                val token = GlobalContext.get().get<TokenManager>().getAccessToken()
+                val tokens = GlobalContext.get().get<TokenManager>()
+                val token = tokens.getAccessToken()
                 if (token.isNullOrBlank()) {
                     // Signed out: anyone may sign in next, so do that on the normal server.
                     lastCheckAt = 0L
@@ -115,11 +132,22 @@ object DavyFlixBeta {
                     }
                     return@launch
                 }
+                // On the profile picker nobody is active yet.
+                val profile = tokens.getProfileIdentity()
+                val profileId = profile.profileId?.takeIf(String::isNotBlank) ?: return@launch
                 val now = SystemClock.elapsedRealtime()
-                if (lastCheckAt != 0L && now - lastCheckAt < CHECK_INTERVAL_MS) return@launch
+                if (profileId == lastProfile && lastCheckAt != 0L && now - lastCheckAt < CHECK_INTERVAL_MS) return@launch
                 lastCheckAt = now
-                val (tester, betaUp) = withContext(Dispatchers.IO) { readTester(token) to isUp(betaUrl) }
-                decide(activity, tester, betaUp)
+                lastProfile = profileId
+                val headers = buildMap {
+                    put("Authorization", "Bearer $token")
+                    put("X-Profile-Id", profileId)
+                    profile.profileToken?.let { put("X-Profile-Token", it) }
+                    GlobalContext.get().get<DeviceMetadataProvider>().current()?.let { put("X-Silo-Device-Id", it.id) }
+                }
+                val (tester, betaUp) = withContext(Dispatchers.IO) { readTester(headers) to isUp(betaUrl) }
+                // The profile may have changed while the request ran; the next check asks for that one.
+                if (tokens.getProfileId() == profileId) decide(activity, tester, betaUp) else lastCheckAt = 0L
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -158,11 +186,11 @@ object DavyFlixBeta {
      * Asks the normal server, which knows it also while the test server is down. A normal server
      * without this endpoint (404) leaves the question to the test server. Null means unknown.
      */
-    private fun readTester(token: String): Boolean? {
+    private fun readTester(headers: Map<String, String>): Boolean? {
         for (base in listOf(liveUrl, betaUrl)) {
             val connection = open("$base/api/v2/davyflix/beta") ?: return null
             try {
-                connection.setRequestProperty("Authorization", "Bearer $token")
+                headers.forEach(connection::setRequestProperty)
                 when (connection.responseCode) {
                     HttpURLConnection.HTTP_OK -> {
                         val body = connection.inputStream.bufferedReader().use { it.readText() }
