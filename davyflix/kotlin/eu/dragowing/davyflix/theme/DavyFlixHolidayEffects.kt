@@ -48,8 +48,7 @@ import kotlinx.coroutines.delay
 /**
  * DavyFlix fork: the holiday's light effect over the app's screens and menus:
  * six-armed snowflakes falling and slowly turning at Christmas, four-pointed
- * gold stars twinkling over drifting glitter at New Year, bats flapping
- * across over rising embers at Halloween (see [DavyFlixHoliday]).
+ * gold stars twinkling at New Year, bats flapping across at Halloween (see [DavyFlixHoliday]).
  *
  * How much is drawn follows [DavyFlixHolidayMotionSettings] (per device):
  * - Full: the shapes above, at most 30 fps, also while navigating. A [HolidayJankMeter]
@@ -172,13 +171,13 @@ private const val LIGHT_FRAME_NANOS = 50_000_000L
 private const val LIGHT_COUNT = 12
 private const val RESUME_AFTER_INPUT_MS = 900L
 
-private enum class Kind { Snow, Star, Glitter, Bat, Ember }
+private enum class Kind { Snow, Star, Bat }
 
 private class Particle(
     val kind: Kind,
     val x: Float,
     val y: Float,
-    /** Arm length (snow), radius (star, glitter, ember) or half the wingspan (bat), in dp. */
+    /** Arm length (snow), radius (star) or half the wingspan (bat), in dp. */
     val sizeDp: Float,
     val period: Float,
     val phase: Float,
@@ -205,24 +204,18 @@ private class Spec(
 
 /**
  * What each holiday draws. Christmas: six-armed snowflakes. New Year:
- * four-pointed gold stars that twinkle and turn, over fine glitter drifting
- * down. Halloween: a few bats flapping across over slow rising embers.
+ * four-pointed gold stars that twinkle and turn. Halloween: bats flapping
+ * across. Only the figures, no dots.
  */
 private fun specs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
     DavyFlixHoliday.Christmas -> listOf(Spec(Kind.Snow, 1f, 4f..8.5f, 14f..28f))
-    DavyFlixHoliday.NewYear -> listOf(
-        Spec(Kind.Star, 0.55f, 5f..10f, 3f..7f),
-        Spec(Kind.Glitter, 0.45f, 0.9f..1.6f, 16f..28f),
-    )
-    DavyFlixHoliday.Halloween -> listOf(
-        Spec(Kind.Bat, 0.2f, 13f..21f, 16f..26f),
-        Spec(Kind.Ember, 0.5f, 1f..2.5f, 16f..30f),
-    )
+    DavyFlixHoliday.NewYear -> listOf(Spec(Kind.Star, 0.7f, 5f..10f, 3f..7f))
+    DavyFlixHoliday.Halloween -> listOf(Spec(Kind.Bat, 0.3f, 13f..21f, 16f..26f))
 }
 
 /**
  * The light mode: each holiday's own figure, from one prebuilt bitmap ([lightSprite]), no
- * glitter, embers or glow. Snowflakes fall, New Year stars twinkle in place, Halloween bats
+ * glow. Snowflakes fall, New Year stars twinkle in place, Halloween bats
  * fly across (half the count, they are larger).
  */
 private fun lightSpecs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
@@ -291,13 +284,6 @@ private fun DrawScope.draw(holiday: DavyFlixHoliday, p: Particle, t: Float) {
                 }
             }
         }
-        Kind.Glitter -> {
-            val y = -unit * 2 + progress * (h + unit * 4)
-            val x = p.x * w + wave * p.sway * w
-            val alpha = p.peak * edgeFade(progress, 0.08f)
-            drawCircle(color.copy(alpha = alpha * 0.3f), unit * 2.2f, Offset(x, y))
-            drawCircle(color.copy(alpha = alpha), unit, Offset(x, y))
-        }
         Kind.Bat -> {
             // Across the screen and off the other side, with a gentle rise and dip.
             val x = w / 2f + p.dir * (progress - 0.5f) * (w + unit * 4f)
@@ -309,13 +295,6 @@ private fun DrawScope.draw(holiday: DavyFlixHoliday, p: Particle, t: Float) {
                     translate(-32f, -15f) { drawPath(BatPath, BatColor.copy(alpha = alpha)) }
                 }
             }
-        }
-        Kind.Ember -> {
-            val y = h + unit * 2 - progress * h * 0.72f
-            val x = p.x * w + wave * p.sway * w
-            val alpha = p.peak * 0.8f * if (progress < 0.15f) progress / 0.15f else 1f - (progress - 0.15f) / 0.85f
-            drawCircle(color.copy(alpha = alpha * 0.3f), unit * 2.5f, Offset(x, y))
-            drawCircle(color.copy(alpha = alpha), unit, Offset(x, y))
         }
     }
 }
