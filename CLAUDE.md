@@ -666,7 +666,7 @@ vervangen tijdelijk het profielthema van iedereen; daarna geldt weer het eigen t
   Volledig. Anders Volledig. Daarnaast meet `HolidayJankMeter` in Volledig de frametijden: duurt na 5 s opstarten
   meer dan een vijfde van de frames in 15 s langer dan 2,5 schermframes, dan gaat het apparaat vanzelf en blijvend
   naar Licht (`auto_light`, ook bij veel RAM; niet op een Shield en niet als iemand zelf een stand koos). Een keuze van vóór `CHOICE_VERSION` 2 is één keer gewist, zodat de nieuwe aanbeveling geldt. Volledig blijft ook tijdens
-  het navigeren bewegen. Licht: 12 sneeuwvlokjes uit één vooraf getekende bitmap (zonder draaien; andere feestdagen stipjes) op 20 fps zonder gloed, stil tijdens D-pad- of aanraakinvoer
+  het navigeren bewegen. Licht: per feestdag zijn eigen figuurtje uit één vooraf getekende bitmap, zonder draaien, glitter of vonkjes (12 sneeuwvlokjes, 12 twinkelende sterretjes of 6 vleermuisjes) op 20 fps zonder gloed, stil tijdens D-pad- of aanraakinvoer
   (`onHolidayEffectsUserInput` in `dispatchKeyEvent`/`dispatchTouchEvent` van `MainActivity` en `MainTvActivity`,
   hervat na 0,9 s) en zolang een dialoog, sheet of menu het venster de focus afneemt. In de lichte stand
   (`DavyFlixHolidayMotionSettings.lightUi`) vervallen op TV ook de gloed rond de gefocuste kaart
