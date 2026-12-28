@@ -704,6 +704,7 @@ ooit ook in de gegenereerde branding-overlay (een "Silo"-tekst), haal hem dan hi
     10 nieuwste releases blijven staan;
   - pull request of handmatig op een andere branch: alleen een workflow-artifact
     (`X.Y.<run>-dev`), nooit een release.
+  - push naar `dev`: de beta (zie "Beta voor testers"), nooit een gewone release.
 - `versionCode` is `10000 + run-nummer` (telefoon ×2, TV ×2+1), dus elke build is hoger dan de vorige.
 - Signing via de secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
   Gebruik altijd dezelfde keystore; met een andere sleutel installeert een update niet meer
@@ -711,6 +712,29 @@ ooit ook in de gegenereerde branding-overlay (een "Silo"-tekst), haal hem dan hi
 - De upstream-workflows (`release.yml`, `promote.yml`, `published.yml`, `discord-commits.yml`,
   `contribution-gate.yml`, `evidence-deadline.yml`) zijn voor Silo zelf. Zet ze in GitHub uit
   (Actions → workflow → Disable workflow) in plaats van de bestanden te wijzigen.
+
+## Beta voor testers
+
+- Een riskante wijziging gaat eerst naar de branch `dev`; pas na akkoord van Davy gaat hij met een PR naar `main`. Voeg
+  `main` na elke merge weer samen in `dev` (merge commit, geen force-push): een tester volgt alleen de beta, en die moet een
+  hoger buildnummer hebben dan de gewone release om eroverheen te kunnen.
+- Er is geen aparte app. Zet Davy voor een profiel "Beta Tester" aan (website, Admin → Users → account → Access), dan werkt de
+  gewone app met dat profiel zichzelf bij naar de beta en verbindt hij met de testserver (`:dev`, zelfde accounts en gegevens;
+  zie "Testserver" in CLAUDE.md van de server-fork). Een beheerder zet hem voor zichzelf ook zo aan.
+- De andere profielen van het account blijven op de gewone versie: bij een profielwissel vraagt de app het meteen opnieuw en
+  gaat hij terug naar de gewone server. Een apparaat heeft één app voor al zijn profielen, dus een apparaat waarop in de laatste
+  14 dagen ook een niet-tester keek (bijv. de tv in de woonkamer) blijft helemaal op de gewone app; dat beslist de server.
+- `davyflix/kotlin/eu/dragowing/davyflix/beta/DavyFlixBeta.kt` vraagt elke 5 minuten `GET /api/v2/davyflix/beta` aan de
+  gewone server (ook als de testserver stuk is; 404 = oude server, dan aan de testserver). Het adres wisselt bij het
+  opstarten; de app herstart daarvoor zelf, nooit tijdens het kijken. Is de testserver onbereikbaar, dan gebruikt een tester de gewone server.
+  Uitgelogd is altijd de gewone server.
+- De server houdt zijn lokale id bij het wisselen (`AndroidServerRegistry.davyflixCurrentUrl`), zodat inlog, downloads en
+  instellingen blijven. SiloCast van telefoon naar TV accepteert dat id bij beide adressen (`isSameServer`).
+- Zet Davy het uit, dan gaat de app direct terug naar de gewone server; de beta-app zelf maakt plaats bij de volgende gewone release.
+- Bouwen: `DAVYFLIX_BETA=true` (branch `dev`) legt `davyflix/beta/res` bovenop de branding: de naam "DavyFlix Beta" en alle
+  logo's met BETA (gegenereerd door `generate_branding.py`). De APK's staan op één vaste prerelease met tag `beta`;
+  `DavyFlixUpdater` leest die alleen bij een tester. `BETA_SERVER_URL` is een optionele secret; zonder is het adres dat van
+  `DEFAULT_SERVER_URL` met `beta` als eerste deel van de hostnaam.
 
 ## Upstream bijhouden
 

@@ -37,6 +37,29 @@ class EncryptedTokenManagerScopeGenerationTest {
         assertEquals(listOf(true, true), observed.map(IdentityTransition::affectsCurrentIdentity))
     }
 
+    // DavyFlix: a beta tester's app moves to the test server and back without signing in again.
+    @Test
+    fun aServerThatMovesToItsTestAddressKeepsItsIdAndSignIn() = runTest {
+        val prefs = seededRegistryPreferences(activeServerId = "server-a")
+        val before = AndroidServerRegistry(prefs)
+        EncryptedTokenManagerImpl(prefs = prefs, registry = before).signIn("server-a", "access", "refresh")
+        val live = checkNotNull(before.activeEntry.value).url
+        val beta = "https://beta.example.com"
+        try {
+            for ((from, to) in listOf(live to beta, beta to live)) {
+                AndroidServerRegistry.davyflixCurrentUrl = { url -> if (url == from) to else url }
+                val registry = AndroidServerRegistry(prefs)
+                registry.touchActive()
+                val manager = EncryptedTokenManagerImpl(prefs = prefs, registry = registry)
+                assertEquals(to, manager.getServerUrl())
+                assertEquals("server-a", registry.activeServerId.value)
+                assertEquals("access", manager.getAccessToken())
+            }
+        } finally {
+            AndroidServerRegistry.davyflixCurrentUrl = { it }
+        }
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun TestScope.observeSaves(manager: TokenManager): List<Unit> {
         val saved = mutableListOf<Unit>()

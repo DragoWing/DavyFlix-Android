@@ -42,7 +42,7 @@ class SiloApplication : Application(), Configuration.Provider, SingletonImageLoa
         super.onCreate()
         DiagnosticsStartup.installCrashCapture(this)
         // DavyFlix: lock the app to the server baked in at build time.
-        eu.dragowing.davyflix.DavyFlixServer.install(BuildConfig.DEFAULT_SERVER_URL)
+        eu.dragowing.davyflix.beta.DavyFlixBeta.install(this, BuildConfig.DEFAULT_SERVER_URL, BuildConfig.BETA_SERVER_URL)
         // Before any request: every HTTP client sends this as its User-Agent.
         org.siloserver.silo.network.SiloUserAgent.install(
             product = "DavyFlix-Android", // DavyFlix: own product name
