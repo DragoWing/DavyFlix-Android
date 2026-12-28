@@ -48,13 +48,13 @@ import kotlinx.coroutines.delay
 /**
  * DavyFlix fork: the holiday's light effect over the app's screens and menus:
  * six-armed snowflakes falling and slowly turning at Christmas, four-pointed
- * gold stars twinkling over drifting glitter at New Year, bats flapping
- * across over rising embers at Halloween (see [DavyFlixHoliday]).
+ * gold stars twinkling over small stars drifting down at New Year, bats flapping
+ * across over small bats rising at Halloween (see [DavyFlixHoliday]).
  *
  * How much is drawn follows [DavyFlixHolidayMotionSettings] (per device):
  * - Full: the shapes above, at most 30 fps, also while navigating. A [HolidayJankMeter]
  *   watches the frame times; if the screen stutters, the device switches to Light by itself.
- * - Light (default on low-RAM boxes such as a KPN TV+ Box): 12 snowflakes, 12 stars or 6 bats from
+ * - Light (default on low-RAM boxes such as a KPN TV+ Box): 12 snowflakes, stars or bats from
  *   one prebuilt bitmap per holiday at 20 fps without glow, frozen while the remote or touch is in use, while a
  *   dialog, sheet or menu window has focus, so scrolling gets the GPU.
  * - Off: nothing; the holiday colours stay.
@@ -119,13 +119,13 @@ fun DavyFlixHolidayEffects(tv: Boolean, modifier: Modifier = Modifier) {
         }
     }
     val density = LocalDensity.current
-    val flake = remember(light, holiday, density) {
+    val sprite = remember(light, holiday, density) {
         if (light) lightSprite(holiday, density) else null
     }
     Canvas(modifier.fillMaxSize().graphicsLayer()) {
         val t = clock.seconds
-        if (light) {
-            particles.forEach { drawLight(holiday, it, t, flake) }
+        if (sprite != null) {
+            particles.forEach { drawLight(holiday, it, t, sprite) }
         } else {
             particles.forEach { draw(holiday, it, t) }
         }
@@ -172,13 +172,13 @@ private const val LIGHT_FRAME_NANOS = 50_000_000L
 private const val LIGHT_COUNT = 12
 private const val RESUME_AFTER_INPUT_MS = 900L
 
-private enum class Kind { Snow, Star, Glitter, Bat, Ember }
+private enum class Kind { Snow, Star, FallingStar, Bat, RisingBat }
 
 private class Particle(
     val kind: Kind,
     val x: Float,
     val y: Float,
-    /** Arm length (snow), radius (star, glitter, ember) or half the wingspan (bat), in dp. */
+    /** Arm length (snow), radius (star) or half the wingspan (bat), in dp. */
     val sizeDp: Float,
     val period: Float,
     val phase: Float,
@@ -205,30 +205,30 @@ private class Spec(
 
 /**
  * What each holiday draws. Christmas: six-armed snowflakes. New Year:
- * four-pointed gold stars that twinkle and turn, over fine glitter drifting
- * down. Halloween: a few bats flapping across over slow rising embers.
+ * four-pointed gold stars that twinkle and turn, over small stars drifting
+ * down. Halloween: a few bats flapping across over small bats rising slowly.
+ * Only the holiday's own figure, no dots.
  */
 private fun specs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
     DavyFlixHoliday.Christmas -> listOf(Spec(Kind.Snow, 1f, 4f..8.5f, 14f..28f))
     DavyFlixHoliday.NewYear -> listOf(
         Spec(Kind.Star, 0.55f, 5f..10f, 3f..7f),
-        Spec(Kind.Glitter, 0.45f, 0.9f..1.6f, 16f..28f),
+        Spec(Kind.FallingStar, 0.45f, 5f..7.5f, 16f..28f),
     )
     DavyFlixHoliday.Halloween -> listOf(
         Spec(Kind.Bat, 0.2f, 13f..21f, 16f..26f),
-        Spec(Kind.Ember, 0.5f, 1f..2.5f, 16f..30f),
+        Spec(Kind.RisingBat, 0.5f, 7f..11f, 16f..30f),
     )
 }
 
 /**
- * The light mode: each holiday's own figure, from one prebuilt bitmap ([lightSprite]), no
- * glitter, embers or glow. Snowflakes fall, New Year stars twinkle in place, Halloween bats
- * fly across (half the count, they are larger).
+ * The light mode: only the moving layer, from one prebuilt bitmap ([lightSprite]) without
+ * glow. Snowflakes and New Year stars drift down, Halloween bats rise.
  */
 private fun lightSpecs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
     DavyFlixHoliday.Christmas -> listOf(Spec(Kind.Snow, 1f, 4f..8f, 16f..28f))
-    DavyFlixHoliday.NewYear -> listOf(Spec(Kind.Star, 1f, 6f..10f, 3f..7f))
-    DavyFlixHoliday.Halloween -> listOf(Spec(Kind.Bat, 0.5f, 13f..19f, 16f..26f))
+    DavyFlixHoliday.NewYear -> listOf(Spec(Kind.FallingStar, 1f, 5.5f..9f, 16f..28f))
+    DavyFlixHoliday.Halloween -> listOf(Spec(Kind.RisingBat, 1f, 7f..12f, 16f..30f))
 }
 
 private fun buildParticles(holiday: DavyFlixHoliday, count: Int, light: Boolean): List<Particle> {
@@ -291,79 +291,69 @@ private fun DrawScope.draw(holiday: DavyFlixHoliday, p: Particle, t: Float) {
                 }
             }
         }
-        Kind.Glitter -> {
+        Kind.FallingStar -> {
             val y = -unit * 2 + progress * (h + unit * 4)
             val x = p.x * w + wave * p.sway * w
-            val alpha = p.peak * edgeFade(progress, 0.08f)
-            drawCircle(color.copy(alpha = alpha * 0.3f), unit * 2.2f, Offset(x, y))
-            drawCircle(color.copy(alpha = alpha), unit, Offset(x, y))
+            translate(x, y) {
+                rotate(progress * p.spin, pivot = Offset.Zero) {
+                    scale(unit / 10f, unit / 10f, pivot = Offset.Zero) {
+                        drawPath(StarPath, color.copy(alpha = p.peak * edgeFade(progress, 0.08f)))
+                    }
+                }
+            }
         }
         Kind.Bat -> {
             // Across the screen and off the other side, with a gentle rise and dip.
             val x = w / 2f + p.dir * (progress - 0.5f) * (w + unit * 4f)
             val y = p.y * h + sin(2 * PI.toFloat() * progress * 2f) * h * 0.03f
             val alpha = p.peak * edgeFade(progress, 0.1f)
-            val beat = 0.5f + 0.5f * sin(2 * PI.toFloat() * t / p.flap + p.phase * 6f)
             translate(x, y) {
-                scale(p.dir * unit / 32f, (0.35f + 0.65f * beat) * unit / 32f, pivot = Offset.Zero) {
+                scale(p.dir * unit / 32f, wingBeat(p, t) * unit / 32f, pivot = Offset.Zero) {
                     translate(-32f, -15f) { drawPath(BatPath, BatColor.copy(alpha = alpha)) }
                 }
             }
         }
-        Kind.Ember -> {
+        Kind.RisingBat -> {
             val y = h + unit * 2 - progress * h * 0.72f
             val x = p.x * w + wave * p.sway * w
-            val alpha = p.peak * 0.8f * if (progress < 0.15f) progress / 0.15f else 1f - (progress - 0.15f) / 0.85f
-            drawCircle(color.copy(alpha = alpha * 0.3f), unit * 2.5f, Offset(x, y))
-            drawCircle(color.copy(alpha = alpha), unit, Offset(x, y))
+            translate(x, y) {
+                scale(unit / 32f, wingBeat(p, t) * unit / 32f, pivot = Offset.Zero) {
+                    translate(-32f, -15f) { drawPath(BatPath, BatColor.copy(alpha = risingAlpha(p, progress))) }
+                }
+            }
         }
     }
 }
 
+/** How far a bat's wings are spread vertically at [t]: 1 is fully open. */
+private fun wingBeat(p: Particle, t: Float): Float =
+    0.675f + 0.325f * sin(2 * PI.toFloat() * t / p.flap + p.phase * 6f)
+
+/** Quickly in, then slowly out while rising. */
+private fun risingAlpha(p: Particle, progress: Float): Float =
+    p.peak * 0.8f * if (progress < 0.15f) progress / 0.15f else 1f - (progress - 0.15f) / 0.85f
+
 /**
  * The light mode: no paths, no glow. Every figure is one prebuilt bitmap ([lightSprite]) copied
- * at its place without turning, the cheapest thing a GPU can draw. Stars twinkle by size and
- * alpha; bats beat their wings by squashing the bitmap's height.
+ * at its place without turning, the cheapest thing a GPU can draw. Bats beat their wings by
+ * squashing the bitmap's height.
  */
-private fun DrawScope.drawLight(holiday: DavyFlixHoliday, p: Particle, t: Float, sprite: ImageBitmap?) {
-    val w = size.width
+private fun DrawScope.drawLight(holiday: DavyFlixHoliday, p: Particle, t: Float, sprite: ImageBitmap) {
     val h = size.height
     val unit = p.sizeDp.dp.toPx()
     val progress = ((t / p.period) + p.phase) % 1f
-    val wave = sin(2 * PI.toFloat() * progress)
-    fun stamp(x: Float, y: Float, width: Float, height: Float, alpha: Float, tint: Boolean) {
-        val dw = width.toInt().coerceAtLeast(2)
-        val dh = height.toInt().coerceAtLeast(1)
-        drawImage(
-            sprite!!,
-            dstOffset = IntOffset((x - dw / 2f).toInt(), (y - dh / 2f).toInt()),
-            dstSize = IntSize(dw, dh),
-            alpha = alpha.coerceIn(0f, 1f),
-            colorFilter = if (tint) ColorFilter.tint(holiday.effectColor) else null,
-        )
-    }
-    when {
-        sprite == null -> drawCircle(holiday.effectColor.copy(alpha = p.peak), unit, Offset(p.x * w, p.y * h))
-        p.kind == Kind.Star -> {
-            val twinkle = 0.5f + 0.5f * wave
-            val alpha = 0.05f + (p.peak - 0.05f) * twinkle * twinkle
-            val side = unit * 2f * (0.4f + 0.6f * twinkle)
-            stamp(p.x * w, p.y * h, side, side, alpha, tint = true)
-        }
-        p.kind == Kind.Bat -> {
-            val x = w / 2f + p.dir * (progress - 0.5f) * (w + unit * 4f)
-            val y = p.y * h + sin(2 * PI.toFloat() * progress * 2f) * h * 0.03f
-            val beat = 0.5f + 0.5f * sin(2 * PI.toFloat() * t / p.flap + p.phase * 6f)
-            val width = unit * 2f
-            stamp(x, y, width, width * 30f / 64f * (0.35f + 0.65f * beat), p.peak * edgeFade(progress, 0.1f), tint = false)
-        }
-        else -> {
-            val x = p.x * w + wave * p.sway * w
-            val y = -unit * 2 + progress * (h + unit * 4)
-            val side = unit * 2
-            stamp(x, y, side, side, p.peak * edgeFade(progress, 0.08f), tint = true)
-        }
-    }
+    val x = p.x * size.width + sin(2 * PI.toFloat() * progress) * p.sway * size.width
+    val bat = p.kind == Kind.RisingBat
+    val y = if (bat) h + unit * 2 - progress * h * 0.72f else -unit * 2 + progress * (h + unit * 4)
+    val width = (unit * 2).toInt().coerceAtLeast(2)
+    val height = if (bat) (unit * 2 * 30f / 64f * wingBeat(p, t)).toInt().coerceAtLeast(1) else width
+    drawImage(
+        sprite,
+        dstOffset = IntOffset((x - width / 2f).toInt(), (y - height / 2f).toInt()),
+        dstSize = IntSize(width, height),
+        alpha = if (bat) risingAlpha(p, progress) else p.peak * edgeFade(progress, 0.08f),
+        colorFilter = if (bat) null else ColorFilter.tint(holiday.effectColor),
+    )
 }
 
 /**

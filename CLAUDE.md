@@ -656,7 +656,7 @@ vervangen tijdelijk het profielthema van iedereen; daarna geldt weer het eigen t
 - `DavyFlixHolidayController` (gestart vanuit `DavyFlixThemeController.install`): leest het publieke
   `GET /api/v2/davyflix/holiday-theme`, bewaart de modus en bepaalt `auto` op de datum van het apparaat
   (elke minuut opnieuw).
-- `DavyFlixHolidayEffects`: zesarmige sneeuwvlokjes (draaiend), vierpuntige gouden sterren met glitter, of vleermuisjes met vonkjes (vooraf gebouwde `Path`s) op één Canvas (max. 30 fps, alleen de tekenfase
+- `DavyFlixHolidayEffects`: zesarmige sneeuwvlokjes (draaiend), twinkelende vierpuntige gouden sterren met kleine vallende sterretjes, of overvliegende vleermuisjes met kleine opstijgende vleermuisjes; elke feestdag zijn eigen beweging, nergens stipjes (vooraf gebouwde `Path`s) op één Canvas (max. 30 fps, alleen de tekenfase
   leest de klok), zonder pointer- of focus-modifiers, dus nooit in de weg van aanraken of de D-pad. Staat in
   `MainActivity` en `MainTvActivity`; `HideHolidayEffects()` in `PlayerScreen` en `TvPlayerScreen` zet hem uit
   zolang er video speelt. Uit als de systeemanimaties uit staan.
@@ -666,7 +666,7 @@ vervangen tijdelijk het profielthema van iedereen; daarna geldt weer het eigen t
   Volledig. Anders Volledig. Daarnaast meet `HolidayJankMeter` in Volledig de frametijden: duurt na 5 s opstarten
   meer dan een vijfde van de frames in 15 s langer dan 2,5 schermframes, dan gaat het apparaat vanzelf en blijvend
   naar Licht (`auto_light`, ook bij veel RAM; niet op een Shield en niet als iemand zelf een stand koos). Een keuze van vóór `CHOICE_VERSION` 2 is één keer gewist, zodat de nieuwe aanbeveling geldt. Volledig blijft ook tijdens
-  het navigeren bewegen. Licht: per feestdag zijn eigen figuurtje uit één vooraf getekende bitmap, zonder draaien, glitter of vonkjes (12 sneeuwvlokjes, 12 twinkelende sterretjes of 6 vleermuisjes) op 20 fps zonder gloed, stil tijdens D-pad- of aanraakinvoer
+  het navigeren bewegen. Licht: per feestdag zijn eigen figuurtje uit één vooraf getekende bitmap, zonder draaien (12 vallende sneeuwvlokjes, 12 vallende sterretjes of 12 opstijgende vleermuisjes) op 20 fps zonder gloed, stil tijdens D-pad- of aanraakinvoer
   (`onHolidayEffectsUserInput` in `dispatchKeyEvent`/`dispatchTouchEvent` van `MainActivity` en `MainTvActivity`,
   hervat na 0,9 s) en zolang een dialoog, sheet of menu het venster de focus afneemt. In de lichte stand
   (`DavyFlixHolidayMotionSettings.lightUi`) vervallen op TV ook de gloed rond de gefocuste kaart
