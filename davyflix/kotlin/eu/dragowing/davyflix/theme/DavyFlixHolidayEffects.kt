@@ -213,11 +213,11 @@ private fun specs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
     DavyFlixHoliday.Christmas -> listOf(Spec(Kind.Snow, 1f, 4f..8.5f, 14f..28f))
     DavyFlixHoliday.NewYear -> listOf(
         Spec(Kind.Star, 0.55f, 5f..10f, 3f..7f),
-        Spec(Kind.FallingStar, 0.45f, 3f..5f, 16f..28f),
+        Spec(Kind.FallingStar, 0.45f, 5f..7.5f, 16f..28f),
     )
     DavyFlixHoliday.Halloween -> listOf(
         Spec(Kind.Bat, 0.2f, 13f..21f, 16f..26f),
-        Spec(Kind.RisingBat, 0.5f, 5f..9f, 16f..30f),
+        Spec(Kind.RisingBat, 0.5f, 7f..11f, 16f..30f),
     )
 }
 
@@ -227,7 +227,7 @@ private fun specs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
  */
 private fun lightSpecs(holiday: DavyFlixHoliday): List<Spec> = when (holiday) {
     DavyFlixHoliday.Christmas -> listOf(Spec(Kind.Snow, 1f, 4f..8f, 16f..28f))
-    DavyFlixHoliday.NewYear -> listOf(Spec(Kind.FallingStar, 1f, 4f..8f, 16f..28f))
+    DavyFlixHoliday.NewYear -> listOf(Spec(Kind.FallingStar, 1f, 5.5f..9f, 16f..28f))
     DavyFlixHoliday.Halloween -> listOf(Spec(Kind.RisingBat, 1f, 7f..12f, 16f..30f))
 }
 
