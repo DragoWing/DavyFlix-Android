@@ -283,7 +283,7 @@ private fun HolidayMotionPicker(isTv: Boolean) {
             fontWeight = FontWeight.SemiBold,
         )
         Text(
-            "Sneeuw, sterretjes en vleermuisjes tijdens de feestdagen. Geldt alleen voor dit apparaat; " +
+            "Sneeuw, sterretjes, hartjes, paaseitjes en vleermuisjes tijdens de feestdagen. Geldt alleen voor dit apparaat; " +
                 "aanbevolen hier: ${recommended.label}" + (ram?.let { " ($it GB werkgeheugen)" } ?: "") + ".",
             color = TextSecondary,
             fontSize = if (isTv) 15.sp else 14.sp,

@@ -24,7 +24,7 @@ enum class DavyFlixHolidayMotion(val id: String, val label: String, val descript
     Light(
         "light",
         "Licht",
-        "Een paar sneeuwvlokjes, sterretjes of vleermuisjes die even stilstaan tijdens het scrollen, en geen gloed rond de gekozen poster. Voor lichtere tv's en kastjes; gaat vanzelf aan als het beeld hapert.",
+        "Een paar sneeuwvlokjes, sterretjes, hartjes, paaseitjes of vleermuisjes die even stilstaan tijdens het scrollen, en geen gloed rond de gekozen poster. Voor lichtere tv's en kastjes; gaat vanzelf aan als het beeld hapert.",
     ),
     Off(
         "off",
