@@ -718,9 +718,12 @@ ooit ook in de gegenereerde branding-overlay (een "Silo"-tekst), haal hem dan hi
 - Een riskante wijziging gaat eerst naar de branch `dev`; pas na akkoord van Davy gaat hij met een PR naar `main`. Voeg
   `main` na elke merge weer samen in `dev` (merge commit, geen force-push): een tester volgt alleen de beta, en die moet een
   hoger buildnummer hebben dan de gewone release om eroverheen te kunnen.
-- Er is geen aparte app. Zet Davy voor een account "Beta Tester" aan (website, Admin → Users → account → Access), dan werkt de
-  gewone app van dat account zichzelf bij naar de beta en verbindt hij met de testserver (`:dev`, zelfde accounts en gegevens;
+- Er is geen aparte app. Zet Davy voor een profiel "Beta Tester" aan (website, Admin → Users → account → Access), dan werkt de
+  gewone app met dat profiel zichzelf bij naar de beta en verbindt hij met de testserver (`:dev`, zelfde accounts en gegevens;
   zie "Testserver" in CLAUDE.md van de server-fork). Een beheerder zet hem voor zichzelf ook zo aan.
+- De andere profielen van het account blijven op de gewone versie: bij een profielwissel vraagt de app het meteen opnieuw en
+  gaat hij terug naar de gewone server. Een apparaat heeft één app voor al zijn profielen, dus een apparaat waarop in de laatste
+  14 dagen ook een niet-tester keek (bijv. de tv in de woonkamer) blijft helemaal op de gewone app; dat beslist de server.
 - `davyflix/kotlin/eu/dragowing/davyflix/beta/DavyFlixBeta.kt` vraagt elke 5 minuten `GET /api/v2/davyflix/beta` aan de
   gewone server (ook als de testserver stuk is; 404 = oude server, dan aan de testserver). Het adres wisselt bij het
   opstarten; de app herstart daarvoor zelf, nooit tijdens het kijken. Is de testserver onbereikbaar, dan gebruikt een tester de gewone server.

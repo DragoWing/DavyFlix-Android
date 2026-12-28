@@ -177,7 +177,7 @@ object DavyFlixUpdater {
     private fun isWatching(): Boolean =
         playersOpen > 0 || eu.dragowing.davyflix.livetv.LiveTvPreview.channel != null
 
-    /** From [DavyFlixBeta]: the account became a beta tester, so look for the beta build now. Main thread. */
+    /** From [DavyFlixBeta]: the active profile is a beta tester, so look for the beta build now. Main thread. */
     internal fun testerChanged() = autoCheck(force = true)
 
     /** Something plays or an update runs: not the moment to restart the app. Main thread. */
