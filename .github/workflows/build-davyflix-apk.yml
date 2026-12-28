@@ -7,6 +7,9 @@ name: Build DavyFlix APKs
 #   davyflix/version.txt and N is the run number, so every build gets a higher
 #   version and versionCode. The in-app updater reads releases/latest and
 #   offers it. Only the newest releases are kept (KEEP_RELEASES).
+# - Push to dev (or a manual run on dev): the beta build "DavyFlix Beta". It
+#   replaces the APKs of the rolling prerelease "beta". Only the app of a beta
+#   tester updates to it; releases/latest never shows it.
 # - Pull request (or a manual run on another branch): builds only and keeps
 #   the APKs as a workflow artifact.
 #
@@ -17,12 +20,15 @@ name: Build DavyFlix APKs
 # The server address comes from the repository secret DEFAULT_SERVER_URL and is
 # compiled into BuildConfig.DEFAULT_SERVER_URL; the apps then connect only to
 # that server and show no address field. A release needs the secret; a pull
-# request build without it keeps the normal server setup screen.
+# request build without it keeps the normal server setup screen. Beta testers
+# connect to the test server instead: the secret BETA_SERVER_URL, or without it
+# the DEFAULT_SERVER_URL address with "beta" as its first host label.
 
 on:
   push:
     branches:
       - main
+      - dev
   pull_request:
   workflow_dispatch:
 
@@ -31,8 +37,8 @@ permissions:
 
 concurrency:
   group: davyflix-apk-${{ github.ref }}
-  # Never cancel a main build halfway through publishing its release.
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  # Never cancel a main or dev build halfway through publishing its release.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev' }}
 
 defaults:
   run:
@@ -68,6 +74,9 @@ jobs:
           if [[ "${GITHUB_REF}" == "refs/heads/main" && "${GITHUB_EVENT_NAME}" != "pull_request" ]]; then
             version="${base}.${GITHUB_RUN_NUMBER}"
             kind=release
+          elif [[ "${GITHUB_REF}" == "refs/heads/dev" && "${GITHUB_EVENT_NAME}" != "pull_request" ]]; then
+            version="${base}.${GITHUB_RUN_NUMBER}-beta"
+            kind=beta
           else
             version="${base}.${GITHUB_RUN_NUMBER}-dev"
             kind=artifact
@@ -132,9 +141,24 @@ jobs:
           KIND: ${{ steps.version.outputs.kind }}
           # Read by androidApp/ and androidTvApp/build.gradle.kts (DavyFlix block).
           DEFAULT_SERVER_URL: ${{ secrets.DEFAULT_SERVER_URL }}
+          BETA_SERVER_URL: ${{ secrets.BETA_SERVER_URL }}
         run: |
+          # Every build knows the test server; an app uses it only for a beta tester.
+          if [[ -z "${BETA_SERVER_URL}" && "${DEFAULT_SERVER_URL}" =~ ^(https?://)([^/:]+)(.*)$ ]]; then
+            scheme="${BASH_REMATCH[1]}" host="${BASH_REMATCH[2]}" rest="${BASH_REMATCH[3]}"
+            # media.example.com and example.com both become beta.example.com.
+            if [[ "${host}" == *.*.* ]]; then
+              host="${host#*.}"
+            fi
+            export BETA_SERVER_URL="${scheme}beta.${host}${rest}"
+            echo "::add-mask::${BETA_SERVER_URL}"
+            echo "::add-mask::beta.${host}"
+          fi
+          if [[ "${KIND}" == "beta" ]]; then
+            export DAVYFLIX_BETA=true
+          fi
           if [[ -z "${DEFAULT_SERVER_URL}" ]]; then
-            if [[ "${KIND}" == "release" ]]; then
+            if [[ "${KIND}" != "artifact" ]]; then
               echo "::error::Set the DEFAULT_SERVER_URL repository secret to the server address, like https://media.example.com (see CLAUDE.md)."
               exit 1
             fi
@@ -223,3 +247,41 @@ jobs:
               echo "Removing old release ${old}"
               gh release delete "${old}" --cleanup-tag --yes || true
             done
+
+      # One rolling prerelease. The old APKs go before the notes get the new
+      # versionCode, so the updater never downloads an old APK as a new version.
+      - name: Publish the beta
+        if: steps.version.outputs.kind == 'beta'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          {
+            echo "Testversie van DavyFlix (\`dev\`), build ${VERSION_CODE} van ${GITHUB_SHA::9}."
+            echo
+            echo "De gewone app werkt zichzelf hiernaar bij als voor het account Beta Tester aan staat."
+            echo
+            echo "- Telefoon en tablet: \`DavyFlix-phone.apk\`"
+            echo "- Android TV (NVIDIA Shield, Google TV): \`DavyFlix-tv.apk\`"
+            echo
+            # Read by DavyFlixUpdater to compare builds by versionCode.
+            echo "<!-- davyflix-version-code: ${VERSION_CODE} -->"
+          } > notes.md
+          mkdir -p stable
+          cp "apks/DavyFlix-phone-${VERSION}.apk" stable/DavyFlix-phone.apk
+          cp "apks/DavyFlix-tv-${VERSION}.apk" stable/DavyFlix-tv.apk
+          if ! gh release view beta > /dev/null 2>&1; then
+            gh release create beta --target "${GITHUB_SHA}" --prerelease --latest=false \
+              --title "DavyFlix Beta ${VERSION}" --notes-file notes.md apks/*.apk stable/*.apk
+            exit 0
+          fi
+          gh release upload beta --clobber apks/*.apk stable/*.apk
+          gh release view beta --json assets --jq '.assets[].name' |
+            while read -r name; do
+              case "${name}" in
+                DavyFlix-phone.apk | DavyFlix-tv.apk | "DavyFlix-phone-${VERSION}.apk" | "DavyFlix-tv-${VERSION}.apk") ;;
+                *) gh release delete-asset beta "${name}" --yes ;;
+              esac
+            done
+          gh api -X PATCH "repos/${GH_REPO}/git/refs/tags/beta" -f sha="${GITHUB_SHA}" -F force=true > /dev/null
+          gh release edit beta --prerelease --title "DavyFlix Beta ${VERSION}" --notes-file notes.md

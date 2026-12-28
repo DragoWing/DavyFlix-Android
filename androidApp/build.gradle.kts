@@ -380,11 +380,22 @@ android.sourceSets
         manifest.srcFile(rootProject.file("davyflix/AndroidManifest.xml"))
     }
 
+// Beta build (DAVYFLIX_BETA=true, branch dev): the same app with the name and icon
+// of "DavyFlix Beta" on top. It installs over the normal app (see DavyFlixBeta).
+if (System.getenv("DAVYFLIX_BETA") == "true") {
+    androidComponents.onVariants { variant ->
+        variant.sources.res?.addStaticSourceDirectory(rootProject.file("davyflix/beta/res").path)
+    }
+}
+
 // Fixed server: the release workflow passes the GitHub secret DEFAULT_SERVER_URL
 // as an environment variable. The public source has no address; a build without
 // the variable keeps the normal server setup screen (see DavyFlixServer).
-android.defaultConfig.buildConfigField(
-    "String",
-    "DEFAULT_SERVER_URL",
-    "\"" + (System.getenv("DEFAULT_SERVER_URL") ?: "").trim().replace("\\", "\\\\").replace("\"", "\\\"") + "\"",
-)
+// BETA_SERVER_URL is the test server that beta testers use instead.
+listOf("DEFAULT_SERVER_URL", "BETA_SERVER_URL").forEach { name ->
+    android.defaultConfig.buildConfigField(
+        "String",
+        name,
+        "\"" + (System.getenv(name) ?: "").trim().replace("\\", "\\\\").replace("\"", "\\\"") + "\"",
+    )
+}
