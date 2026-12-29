@@ -234,10 +234,6 @@ fun ItemDetailScreen(
     DetailThemeMusic(koinInject<ThemeMusicService>(), rememberDetailThemes(state).takeUnless { remoteVisible })
     // DavyFlix: download Dutch subtitles before playback (davyflix/.../aisubs/DutchAutoSubtitles.kt).
     eu.dragowing.davyflix.aisubs.DutchSubtitlePrefetchEffect(state.selectedEpisodeDetail ?: state.detail)
-    // DavyFlix: Admin shows "Bekijkt details van: <titel>".
-    eu.dragowing.davyflix.presence.DavyFlixPresence.Report(
-        state.detail?.let { eu.dragowing.davyflix.presence.DavyFlixPresence.detail(it.title, it.contentId) },
-    )
     val shuffleLauncher = org.siloserver.silo.android.ui.screens.shuffle.rememberShuffleLauncher(onShuffleStarted)
     val seriesRedirect = remember(state.detail, allowSeriesRedirect) {
         state.detail?.takeIf { allowSeriesRedirect }?.let(::seriesDetailRedirect)
@@ -423,6 +419,24 @@ fun ItemDetailScreen(
         playerSettingsStore.networkPreferredQualityFlow(playbackNetwork.updates)
     }.collectAsState(initial = null)
     LaunchedEffect(preferredQuality) { viewModel.onPreferredQualityChanged(preferredQuality) }
+    // DavyFlix: Admin shows "Bekijkt details van: <titel>".
+    eu.dragowing.davyflix.presence.DavyFlixPresence.Report(
+        state.detail?.let { page ->
+            // The episode Play opens on a series, and the version it opens: the server prepares that one.
+            val target = state.selectedEpisodeDetail ?: page
+            val versionIndex = detailDisplayVersionIndex(
+                versions = target.versions,
+                variants = target.playbackVariants,
+                explicitIndex = state.selectedVersionIndex.takeIf { state.hasExplicitVersionSelection },
+                editionId = state.selectedEditionId,
+                userData = target.userData,
+                preferredQuality = preferredQuality,
+                fallbackIndex = -1,
+            )
+            val version = target.versions.getOrNull(versionIndex)
+            eu.dragowing.davyflix.presence.DavyFlixPresence.detail(page.title, target.contentId, version?.fileId)
+        },
+    )
     // The subtitle preferences the Subtitles row previews Auto from. A page
     // opened from a link has no header that already loaded the profile.
     val activeProfileStore: ActiveProfileStore = koinInject()

@@ -9,7 +9,9 @@ class VideoPlaybackSessionCoordinator(
     suspend fun start(request: VideoPlaybackStartRequest): VideoPlayerUiState {
         DiagnosticsPlaybackLogger.sessionEvent("video start requested")
         val startedAtMs = SystemClock.elapsedRealtime()
-        return when (val result = starter.start(request)) {
+        // DavyFlix: the first frame is timed from here, not from the server's answer.
+        val started = eu.dragowing.davyflix.player.DavyFlixStartClock.timedFrom(startedAtMs) { starter.start(request) }
+        return when (val result = started) {
             is VideoPlaybackStartResult.Ready -> {
                 DiagnosticsPlaybackLogger.startReady(SystemClock.elapsedRealtime() - startedAtMs)
                 VideoPlayerUiState.Ready(

@@ -2040,7 +2040,7 @@ open class PlaybackSessionManager(
         if (ended) checkLocalRoute()
     }
 
-    private fun newActiveAttempt(
+    private suspend fun newActiveAttempt(
         request: PlaybackStartRequestV3,
         sessionId: String,
         plan: PlaybackPlanV3,
@@ -2066,7 +2066,7 @@ open class PlaybackSessionManager(
             localMutations = emptyList(),
             attemptedPlans = setOf(plan.transportAttempt),
             attemptCount = 1,
-            startedAtElapsedRealtimeMs = SystemClock.elapsedRealtime(),
+            startedAtElapsedRealtimeMs = eu.dragowing.davyflix.player.DavyFlixStartClock.startedAtMs(), // DavyFlix
             firstFrameReported = false,
             pausedTimeout = PAUSED_TIMEOUT_V1_FEATURE in request.clientFeatures,
         ).also { rememberPlan(it, request.estimateSentFor(plan)) }
@@ -4705,7 +4705,7 @@ open class PlaybackSessionManager(
         if (!activeVideoAttempt.compareAndSet(active, reported)) return
         val firstFrameMs = SystemClock.elapsedRealtime() - active.startedAtElapsedRealtimeMs
         DiagnosticsPlaybackLogger.firstFrame(firstFrameMs)
-        // For timing a tap to its first frame against the Silo Direct lines; counted from admission.
+        // For timing a tap to its first frame against the Silo Direct lines; counted from the request to play (DavyFlix).
         Log.i(TAG, "first video frame first_frame_ms=$firstFrameMs media_transport=${active.plan.mediaTransport ?: "none"}")
         emitRouteEvent(
             PlaybackRouteEventV3(

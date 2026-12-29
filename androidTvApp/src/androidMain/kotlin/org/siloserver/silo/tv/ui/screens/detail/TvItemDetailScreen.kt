@@ -309,7 +309,18 @@ fun TvItemDetailScreen(
     eu.dragowing.davyflix.aisubs.DutchSubtitlePrefetchEffect(state.nextUpPlaybackDetail ?: state.detail)
     // DavyFlix: Admin shows "Bekijkt details van: <titel>".
     eu.dragowing.davyflix.presence.DavyFlixPresence.Report(
-        state.detail?.let { eu.dragowing.davyflix.presence.DavyFlixPresence.detail(it.title, it.contentId) },
+        state.detail?.let { page ->
+            // The episode Play opens on a series, and the version it opens: the server prepares that one.
+            val onSeries = page.type == "series" || page.type == "season"
+            val target = if (onSeries) state.nextUpPlaybackDetail.takeIf { state.nextUpTargetReady } else page
+            val version = selectTvDetailDisplayVersion(
+                detail = target,
+                selectedFileId = if (onSeries) state.selectedNextUpFileId else state.selectedFileId,
+                selectedEditionId = state.selectedEditionId,
+                preferredQuality = state.preferredQuality,
+            )
+            eu.dragowing.davyflix.presence.DavyFlixPresence.detail(page.title, (target ?: page).contentId, version?.fileId)
+        },
     )
     org.siloserver.silo.common.thememusic.DetailThemeMusic(
         org.koin.compose.koinInject(),
