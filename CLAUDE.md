@@ -579,8 +579,16 @@ De server (DragoWing/DavyFlix) zoekt en controleert de stream al vóór Afspelen
 vooraf klaarzetten" in CLAUDE.md van de server-fork. De app geeft alleen door om welke titel het gaat, via de
 presence-melding: `item_id` van de geopende titel en van wat er speelt (dan maakt de server de volgende aflevering klaar),
 en op TV de kaart waar de focus op rust (`DavyFlixPresence.focusRests`, aangeroepen in `TvSkylineSectionFeed`, gemarkeerd
-met `// DavyFlix:`; na 0,6 s, de zichtbare status blijft gelijk). De detailpagina's die de app vooruit leest starten op de
+met `// DavyFlix:`; na 0,6 s, de zichtbare status blijft gelijk). De telefoon heeft geen focus: daar meldt
+`DavyFlixPresence.preparesInView` (in `MediaRow`, start- en bibliotheekrijen, niet in rasters) de kaarten die 0,6 s in beeld
+blijven, één voor één en hooguit 6 tegelijk. De detailpagina's die de app vooruit leest starten op de
 server geen zoekopdracht. Haal `item_id` dus niet uit de melding.
+Op een detailpagina is `item_id` de film of de aflevering die Afspelen opent, en `file_id` de versie daarvan (Auto van de app
+kan een andere kiezen dan de server). De server zet dan precies die versie klaar: link, begin, index en hervatpunt. Beide
+meldingen staan in `ItemDetailScreen` en `TvItemDetailScreen`; wijzigt upstream de versiekeuze, pas ze dan ook aan.
+
+De starttijd in Admin (Insights → Playback) telt vanaf het moment dat de speler om de titel vraagt (`DavyFlixStartClock`, in
+`VideoPlaybackSessionCoordinator` en `PlaybackSessionManager`), niet pas vanaf het antwoord van de server.
 
 ## Thema's (kleurthema per profiel)
 
