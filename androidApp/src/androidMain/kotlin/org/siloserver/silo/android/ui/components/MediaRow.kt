@@ -296,6 +296,8 @@ fun MediaRow(
                 contentType = { rowItem -> rowItem.contentType },
             ) { rowItem ->
                 val item = rowItem.item
+                // DavyFlix: the server prepares the titles that stay in view, so they start quickly.
+                val preparesInView = eu.dragowing.davyflix.presence.DavyFlixPresence.preparesInView(item.contentId, item.type)
                 CompositionLocalProvider(LocalViewConfiguration provides baseViewConfiguration) {
                 when (cardStyle) {
                     CardStyle.Backdrop -> {
@@ -322,7 +324,7 @@ fun MediaRow(
                             } else {
                                 null
                             },
-                            modifier = Modifier.animateItem(),
+                            modifier = Modifier.animateItem().then(preparesInView),
                         )
                     }
                     CardStyle.Poster -> {
@@ -342,7 +344,7 @@ fun MediaRow(
                             onClick = { openDetail(item) },
                             overlay = rowItem.overlay,
                             actions = cardActions(item),
-                            modifier = Modifier.animateItem(),
+                            modifier = Modifier.animateItem().then(preparesInView),
                             artworkAspectRatio = posterAspectRatio,
                             sharedContentId = item.contentId,
                             widthIsExact = true,
