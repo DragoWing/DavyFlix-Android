@@ -7,9 +7,12 @@ import android.content.ContextWrapper
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import io.ktor.client.HttpClient
@@ -52,11 +55,15 @@ object DavyFlixPresence {
         val label: String,
         val title: String? = null,
         val itemId: String? = null,
+        /** The version Play opens on this title, so the server prepares exactly that one. */
+        val fileId: Int? = null,
     )
 
     private const val HEARTBEAT_MS = 15_000L
     private const val CHANGE_DEBOUNCE_MS = 700L
     private const val FOCUS_REST_MS = 600L
+    private const val CARDS_IN_VIEW_MAX = 6
+    private const val CARD_NAMED_AGAIN_MS = 10 * 60_000L
     private const val PATH = "/api/v2/davyflix/presence"
 
     private val main = Handler(Looper.getMainLooper())
@@ -71,6 +78,10 @@ object DavyFlixPresence {
 
     /** The card the TV focus rests on, so the server can prepare that title; the label stays the screen's. */
     private var focusedItemId: String? = null
+
+    /** The phone has no focus: the cards that stay in view, in the order they came in, and when each was last named. */
+    private val cardsInView = LinkedHashSet<String>()
+    private val cardsNamed = HashMap<String, Long>()
 
     /** Navigation routes per nav controller, with whether it is the TV's outer graph. */
     private val routeStatuses = LinkedHashMap<Any, Pair<Boolean, Status?>>()
@@ -171,10 +182,31 @@ object DavyFlixPresence {
         }
     }
 
-    fun detail(title: String?, itemId: String? = null): Status =
+    /**
+     * The phone's counterpart of [focusRests]: a card that stays in view gets its title prepared. The cards are
+     * named one at a time, at most [CARDS_IN_VIEW_MAX] of those in view; the server bounds the work itself.
+     */
+    @Composable
+    fun preparesInView(itemId: String, type: String): Modifier {
+        if (type.lowercase() !in setOf("movie", "series", "episode")) return Modifier
+        DisposableEffect(itemId) { onDispose { cardsInView.remove(itemId) } }
+        return Modifier.onVisibilityChanged(minDurationMs = FOCUS_REST_MS, minFractionVisible = 0.8f) { visible ->
+            if (!visible) {
+                cardsInView.remove(itemId)
+            } else if (cardsInView.add(itemId)) {
+                onChanged()
+            }
+        }
+    }
+
+    /** The next card in view the server has not heard of lately, or null. */
+    private fun nextCardInView(now: Long): String? = cardsInView.take(CARDS_IN_VIEW_MAX)
+        .firstOrNull { id -> cardsNamed[id]?.let { now - it >= CARD_NAMED_AGAIN_MS } ?: true }
+
+    fun detail(title: String?, itemId: String? = null, fileId: Int? = null): Status =
         title?.trim()?.takeIf { it.isNotEmpty() }
-            ?.let { Status("detail", "Bekijkt details van: $it", it, itemId) }
-            ?: Status("detail", "Bekijkt details", itemId = itemId)
+            ?.let { Status("detail", "Bekijkt details van: $it", it, itemId, fileId) }
+            ?: Status("detail", "Bekijkt details", itemId = itemId, fileId = fileId)
 
     fun watching(title: String?, season: Int? = null, episode: Int? = null, itemId: String? = null): Status {
         val name = title?.trim().orEmpty()
@@ -282,10 +314,17 @@ object DavyFlixPresence {
 
     private fun sendNow(force: Boolean = false) {
         if (startedActivities == 0) return
+        val now = SystemClock.elapsedRealtime()
         val status = current()?.let {
-            if (it.itemId == null && it.activity in setOf("home", "browse")) it.copy(itemId = focusedItemId) else it
+            if (it.itemId == null && it.activity in setOf("home", "browse")) {
+                it.copy(itemId = focusedItemId ?: nextCardInView(now)?.also { card -> cardsNamed[card] = now })
+            } else {
+                it
+            }
         } ?: return
-        val fingerprint = "${status.activity}|${status.label}|${status.itemId}"
+        // The next card in view follows in a report of its own.
+        if (status.itemId != null && status.itemId != focusedItemId && nextCardInView(now) != null) onChanged()
+        val fingerprint = "${status.activity}|${status.label}|${status.itemId}|${status.fileId}"
         if (!force && fingerprint == lastSent) return
         lastSent = fingerprint
         val body = JSONObject().apply {
@@ -293,6 +332,7 @@ object DavyFlixPresence {
             put("label", status.label.take(300))
             status.title?.let { put("title", it.take(300)) }
             status.itemId?.let { put("item_id", it.take(200)) }
+            status.fileId?.let { put("file_id", it.toString()) }
         }
         scope.launch { call(HttpMethod.Put, body) }
     }
