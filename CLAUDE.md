@@ -652,6 +652,8 @@ De server (DragoWing/DavyFlix, "Avatars" in CLAUDE.md daar) geeft elk profiel zo
   profiel zelf, ook als het niet het hoofdprofiel is. Lijst: `GET /api/v2/profiles/avatar-catalog`. Openen: het profielmenu en
   Instellingen → Ondersteuning & Over, blok Over. Een eigen foto uploaden kan alleen op de telefoon (`AvatarPhoto.kt` in
   `davyflix/kotlin-phone` en `davyflix/kotlin-tv`). Een personage uit een film of serie uitsnijden kan op de website.
+- De lijst van de server bevat ook Bottts Neutral en Fun Emoji (DiceBear). `isDavyflixGenerated` in `AvatarCatalog.kt` laat die door;
+  upstream toont alleen `farm-*`. De plaatjes komen rechtstreeks van api.dicebear.com.
 - `davyflixPresetPicture` in `ProfileAvatarSupport` toont oude genummerde en DiceBear-avatars als PNG, want de app kan geen SVG tekenen.
 - Plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`.
 
