@@ -735,6 +735,8 @@ ooit ook in de gegenereerde branding-overlay (een "Silo"-tekst), haal hem dan hi
 - De upstream-workflows (`release.yml`, `promote.yml`, `published.yml`, `discord-commits.yml`,
   `contribution-gate.yml`, `evidence-deadline.yml`) zijn voor Silo zelf. Zet ze in GitHub uit
   (Actions → workflow → Disable workflow) in plaats van de bestanden te wijzigen.
+- Maven Central weigert de runners van GitHub soms (429), en Gradle stopt dan. `settings.gradle.kts` en de testtaken in
+  `build.gradle.kts` (Robolectric) proberen daarom eerst Google's kopie van Maven Central. Zet dat na een sync terug.
 
 ## Beta voor testers
 
