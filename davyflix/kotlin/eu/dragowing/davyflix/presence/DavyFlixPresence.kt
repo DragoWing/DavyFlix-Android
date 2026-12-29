@@ -244,6 +244,7 @@ object DavyFlixPresence {
         "AdminActivity" -> Status("admin", "In Serverbeheer")
         "IptvSettingsActivity" -> Status("settings", "In de IPTV-instellingen")
         "DavyFlixThemeActivity" -> Status("settings", "Kiest een thema")
+        "DavyFlixAvatarActivity" -> Status("settings", "Kiest een avatar")
         "DavyFlixTourActivity" -> Status("other", "Volgt de rondleiding")
         "DavyFlixWrappedActivity" -> Status("browse", "Bekijkt DavyFlix Wrapped")
         "DavyFlixUpdateActivity" -> Status("other", "Werkt de app bij")

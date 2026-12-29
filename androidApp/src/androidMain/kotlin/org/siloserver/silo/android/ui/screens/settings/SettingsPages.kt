@@ -1081,6 +1081,11 @@ private fun SettingsSupportAboutHost(
                     value = eu.dragowing.davyflix.theme.DavyFlixThemeActivity.currentName,
                     onClick = { eu.dragowing.davyflix.theme.DavyFlixThemeActivity.open(davyFlixContext) },
                 )
+                // DavyFlix: every profile chooses its own avatar.
+                SettingsNavigationRow(
+                    label = eu.dragowing.davyflix.avatar.DavyFlixAvatarActivity.LABEL,
+                    onClick = { eu.dragowing.davyflix.avatar.DavyFlixAvatarActivity.open(davyFlixContext) },
+                )
                 // DavyFlix: the welcome tour and the titles this profile likes.
                 SettingsNavigationRow(
                     label = eu.dragowing.davyflix.tour.DavyFlixTour.TASTE_LABEL,
