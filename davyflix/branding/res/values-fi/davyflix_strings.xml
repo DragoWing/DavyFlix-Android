@@ -107,6 +107,8 @@
     <string name="sync_tvSetupHelp">Skannaa tämä koodi puhelimellasi tai avaa DavyFlix samassa Wi-Fi-verkossa ja valitse tämä tv.</string>
     <string name="sync_updateRequired">Päivitä DavyFlix, niin voit avata tämän version tallennetusta luettelosta.</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">Kanava ei ole vastannut kymmeneen minuuttiin, joten DavyFlix lopetti yrittämisen. Yritä myöhemmin uudelleen.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">DavyFlix lopetti yrittämisen kymmenen minuutin jälkeen. Tarkista yhteytesi ja yritä sitten uudelleen.</string>
     <string name="tvSetup_phoneDetail">Avaa DavyFlix puhelimessa tai tabletissa, joka on samassa Wi‑Fi-verkossa. Hyväksy määrityskortti, niin DavyFlix siirtää palvelimen ja tilin turvallisesti.</string>
     <string name="tvSignIn_nearbyHint">Onko puhelimessasi DavyFlix? Avaa se samassa Wi‑Fi-verkossa, niin tämä tv kirjautuu sisään.</string>
     <string name="tvSignIn_server_phoneCard">Avaa DavyFlix puhelimessa tai tabletissa samassa Wi‑Fi-verkossa ja napauta Määritä. Se viimeistelee tämän puolestasi.</string>
