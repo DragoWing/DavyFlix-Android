@@ -133,6 +133,8 @@
     <string name="sync_tvSetupHelp">Bu kodu telefonunuzla tarayın veya aynı Wi-Fi ağında DavyFlix’yu açıp bu TV’yi seçin.</string>
     <string name="sync_updateRequired">Kayıtlı listenin bu sürümünü açmak için DavyFlix’yu güncelleyin.</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">Kanal on dakikadır yanıt vermediği için DavyFlix denemeyi bıraktı. Daha sonra tekrar deneyin.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">DavyFlix on dakika sonra denemeyi bıraktı. Bağlantınızı kontrol edin, ardından tekrar deneyin.</string>
     <string name="tvSetup_phoneDetail">Aynı Wi‑Fi ağındaki bir telefonda veya tablette DavyFlix’yu açın. Kurulum kartını kabul edin; DavyFlix sunucuyu ve hesabı güvenli şekilde aktarır.</string>
     <string name="tvSignIn_error_networkEmailInUse">E-posta adresinizle bir hesap zaten var. Telefonunuzdaki DavyFlix’dan veya web’den bu hesapta oturum açın, Oturum açma ayarlarında %1$s hesabını bağlayın, sonra tekrar deneyin.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Telefonunuzda DavyFlix’da oturum açtınız mı? Uygulamayı aynı Wi‑Fi ağında açın, bu TV’de sizin yerinize oturum açabilir.</string>

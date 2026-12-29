@@ -133,6 +133,8 @@
     <string name="sync_tvSetupHelp">יש לסרוק את הקוד הזה עם הטלפון שלך, או לפתוח את DavyFlix באותה רשת Wi-Fi ולבחור את הטלוויזיה הזו.</string>
     <string name="sync_updateRequired">יש לעדכן את DavyFlix כדי לפתוח את הגרסה הזו של הרשימה השמורה.</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">הערוץ לא הגיב במשך עשר דקות, ולכן DavyFlix הפסיק לנסות. אפשר לנסות שוב מאוחר יותר.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">אחרי עשר דקות DavyFlix הפסיק לנסות. יש לבדוק את החיבור ולנסות שוב.</string>
     <string name="tvSetup_phoneDetail">יש לפתוח את DavyFlix בטלפון או בטאבלט שמחוברים לאותה רשת Wi‑Fi. אחרי אישור כרטיס ההגדרה, DavyFlix יעביר באופן מאובטח את השרת והחשבון.</string>
     <string name="tvSignIn_error_networkEmailInUse">כבר קיים חשבון עם כתובת האימייל שלך. יש להתחבר אליו עם DavyFlix בטלפון או באינטרנט, לקשר את %1$s בהגדרות ההתחברות, ואז לנסות שוב.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">התחברת ל-DavyFlix בטלפון? אפשר לפתוח את האפליקציה באותה רשת Wi‑Fi, והיא תחבר את הטלוויזיה הזו בשבילך.</string>

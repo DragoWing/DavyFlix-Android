@@ -383,6 +383,21 @@ Code: `davyflix/kotlin/eu/dragowing/davyflix/aisubs/DutchAutoSubtitles.kt`
 (`DutchAutoSubtitlesEffect`), aangeroepen uit `PlayerOverlay` (telefoon) en via `TvDutchAutoSubtitles`
 in `TvDutchAiSubtitles.kt` uit `TvPlayerScreen` (TV), gemarkeerd met `// DavyFlix:`.
 
+## Watch Companion (overgenomen van Silo)
+
+"Catch me up" op de pagina van een serie, aflevering of film (menu Meer en het menu van een afleveringskaart) en de knop
+"Catch Up" in de speler met "Previously on", "So far" en "Just said", op telefoon en TV. De server doet het werk; zie "Watch
+Companion" in CLAUDE.md van de server-fork. Staat het daar uit (Understory), dan verschijnt er in de apps niets.
+
+- De code is Silo's eigen pull request (Silo-Server/silo-android #1589), overgenomen vóór Silo hem uitbracht: `companion/` en
+  `WatchCompanionV2Api.kt` in `shared`, `common/companion/` in `android-shared`, `CatchMeUpSheet.kt` en `CatchUpSheet.kt`
+  (telefoon), `TvCatchMeUpPanel.kt` en `TvCompanionReader.kt` (TV). Komt hij met een sync binnen, dan wint upstream,
+  behalve het punt hieronder.
+- Eigen toevoeging: `davyflix/kotlin/eu/dragowing/davyflix/companion/CatchMeUpFooter.kt` zegt onder Catch me up dat de
+  samenvatting van de afleveringsbeschrijvingen komt als er nergens ondertitels waren (zelfde tekst als
+  `web/src/davyflix/companion.ts`). Gemarkeerd met `// DavyFlix:`.
+- "Ask" (een vraag stellen) is er alleen op de website; Silo's apps hebben het ook niet.
+
 ## Ondertitelsynchronisatie onzichtbaar
 
 De server synchroniseert gedownloade ondertitels vanzelf met het geluid (ook bij AIOStreams). De volle kaart

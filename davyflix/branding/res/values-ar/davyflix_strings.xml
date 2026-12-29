@@ -142,6 +142,8 @@
     <string name="sync_tvSetupHelp">امسح هذا الرمز ضوئيًا بهاتفك، أو افتح DavyFlix على شبكة Wi-Fi نفسها واختر هذا التلفزيون.</string>
     <string name="sync_updateRequired">حدّث DavyFlix لفتح هذا الإصدار من القائمة المحفوظة.</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">لم تستجب القناة لمدة عشر دقائق، لذا توقف DavyFlix عن المحاولة. حاول مرة أخرى لاحقًا.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">توقف DavyFlix عن المحاولة بعد عشر دقائق. تحقق من اتصالك، ثم حاول مرة أخرى.</string>
     <string name="tvSetup_phoneDetail">افتح DavyFlix على هاتف أو جهاز لوحي متصل بشبكة Wi‑Fi نفسها. اقبل بطاقة الإعداد وسينقل DavyFlix الخادم والحساب بأمان.</string>
     <string name="tvSignIn_error_networkEmailInUse">يوجد حساب ببريدك الإلكتروني بالفعل. سجّل الدخول إليه باستخدام DavyFlix على هاتفك أو على الويب، واربط %1$s في إعدادات تسجيل الدخول، ثم حاول مرة أخرى.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">هل سجّلت الدخول إلى DavyFlix على هاتفك؟ افتحه على شبكة Wi‑Fi نفسها ويمكنه تسجيل دخول هذا التلفزيون نيابةً عنك.</string>

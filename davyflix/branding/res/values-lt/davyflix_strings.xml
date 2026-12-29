@@ -138,6 +138,8 @@
     <string name="sync_tvSetupHelp">Nuskaitykite šį kodą telefonu arba atidarykite „DavyFlix“ tame pačiame Wi-Fi tinkle ir pasirinkite šį televizorių.</string>
     <string name="sync_updateRequired">Atnaujinkite „DavyFlix“, kad atidarytumėte šią išsaugoto sąrašo versiją.</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">Kanalas neatsakė dešimt minučių, todėl „DavyFlix“ nustojo bandyti. Bandykite dar kartą vėliau.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">Po dešimties minučių „DavyFlix“ nustojo bandyti. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="tvSetup_phoneDetail">Atidarykite „DavyFlix“ telefone arba planšetėje, esančiuose tame pačiame Wi‑Fi tinkle. Priimkite sąrankos kortelę ir „DavyFlix“ saugiai perkels serverį bei paskyrą.</string>
     <string name="tvSignIn_error_networkEmailInUse">Paskyra su jūsų el. pašto adresu jau yra. Prisijunkite prie jos per „DavyFlix“ telefone arba žiniatinklyje, prisijungimo nustatymuose susiekite „%1$s“ ir bandykite dar kartą.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Telefone prisijungėte prie „DavyFlix“? Atidarykite programą tame pačiame Wi‑Fi tinkle, ir ji gali prijungti šį televizorių už jus.</string>
