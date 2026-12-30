@@ -1311,6 +1311,7 @@ internal fun OverviewBlock(text: String) {
 val LocalDetailActionsReady = compositionLocalOf { true }
 
 internal const val DetailActionDisabledAlpha = 0.45f
+private val DetailActionCaptionSize = 11.sp
 
 /**
  * Primary Play pill for a movie, series or box set, matching the iOS
@@ -1463,7 +1464,7 @@ fun CircleActionButton(
         }
         Text(
             text = label,
-            fontSize = 10.sp,
+            fontSize = DetailActionCaptionSize,
             fontWeight = FontWeight.Medium,
             color = Color.White.copy(alpha = if (isActive) 0.92f else 0.60f),
             maxLines = 1,
@@ -1491,7 +1492,8 @@ internal fun TitleMenuActions(
             },
         )
     }
-    if (trailerFetch.visible) {
+    val trailersAtOpen = remember(detail.contentId) { trailerFetch.visible }
+    if (trailersAtOpen && trailerFetch.visible) {
         MediaActionRow(
             text = stringResource(CommonR.string.detail_more_findTrailers),
             icon = Icons.Outlined.Movie,
@@ -1502,7 +1504,7 @@ internal fun TitleMenuActions(
             },
         )
     }
-    NotInterestedActionRow(detail.contentId, detail.type, detail.userState?.notInterested, dismiss)
+    NotInterestedActionRow(detail.contentId, detail.type, detail.userState?.notInterested, dismiss, preloaded = true)
 }
 
 @Composable
@@ -1547,7 +1549,12 @@ fun CircleOverflowButton(
                     modifier = Modifier.size(19.dp),
                 )
             }
-            Text(stringResource(CommonR.string.detail_more), fontSize = 10.sp, fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.60f))
+            Text(
+                text = stringResource(CommonR.string.detail_more),
+                fontSize = DetailActionCaptionSize,
+                fontWeight = FontWeight.Medium,
+                color = Color.White.copy(alpha = 0.60f),
+            )
         }
         MediaActionMenu(
             expanded = expanded,
@@ -1725,7 +1732,7 @@ fun HeroActionStack(
                     downloadSlot()
                     Text(
                         text = stringResource(downloadPhase.caption),
-                        fontSize = 10.sp,
+                        fontSize = DetailActionCaptionSize,
                         fontWeight = FontWeight.Medium,
                         color = downloadPhase.captionColor,
                         maxLines = 1,
