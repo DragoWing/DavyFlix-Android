@@ -177,7 +177,7 @@ jobs:
             "-PsiloVersionName=${VERSION}" \
             "-PsiloVersionCode=${VERSION_CODE}" \
             "-PsiloReleaseChannel=${channel}" \
-            --max-workers=2
+            --max-workers=2 --stacktrace
 
       # The updater looks for exactly these names (DavyFlixUpdater.Flavor).
       - name: Name the APKs
