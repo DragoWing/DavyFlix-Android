@@ -131,6 +131,8 @@
     <string name="sync_tvSetupHelp">Skenirajte ovaj kod telefonom ili otvorite DavyFlix na istoj Wi-Fi mreži i odaberite ovaj TV.</string>
     <string name="sync_updateRequired">Ažurirajte DavyFlix da biste otvorili ovu verziju spremljenog popisa.</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">Kanal nije odgovorio deset minuta, pa je DavyFlix prestao pokušavati. Pokušajte ponovno kasnije.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">DavyFlix je prestao pokušavati nakon deset minuta. Provjerite vezu, a zatim pokušajte ponovno.</string>
     <string name="tvSetup_phoneDetail">Otvorite DavyFlix na telefonu ili tabletu na istoj Wi‑Fi mreži. Prihvatite karticu za postavljanje i DavyFlix će sigurno prenijeti poslužitelj i račun.</string>
     <string name="tvSignIn_error_networkEmailInUse">Račun s vašom e-adresom već postoji. Prijavite se u njega u aplikaciji DavyFlix na telefonu ili na webu, povežite %1$s u postavkama prijave, a zatim pokušajte ponovno.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Prijavljeni ste u DavyFlix na telefonu? Otvorite aplikaciju na istoj Wi‑Fi mreži i ona može prijaviti ovaj TV umjesto vas.</string>

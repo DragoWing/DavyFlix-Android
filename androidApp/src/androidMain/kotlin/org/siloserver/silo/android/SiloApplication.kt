@@ -15,6 +15,7 @@ import org.siloserver.silo.android.notifications.NotificationsForegroundStarter
 import org.siloserver.silo.android.push.AndroidPushRegistrationStarter
 import org.siloserver.silo.common.di.playerInfraModule
 import org.siloserver.silo.common.ui.marquee.marqueeModule
+import org.siloserver.silo.common.di.watchCompanionModule
 import org.siloserver.silo.common.di.watchPartyModule
 import org.siloserver.silo.common.di.playerModule
 import org.siloserver.silo.common.direct.SiloDirectStarter
@@ -56,7 +57,7 @@ class SiloApplication : Application(), Configuration.Provider, SingletonImageLoa
         org.siloserver.silo.common.i18n.EnglishText.install(this)
         val koinApp = startKoin {
             androidContext(this@SiloApplication)
-            modules(sharedModules() + playerModule + playerInfraModule + marqueeModule + watchPartyModule + androidModule + diagnosticsModule)
+            modules(sharedModules() + playerModule + playerInfraModule + marqueeModule + watchPartyModule + watchCompanionModule + androidModule + diagnosticsModule)
         }
         DiagnosticsStartup.startCoordinator { koinApp.koin.get<DiagnosticsCoordinator>() }
         // DavyFlix: the profile's colour theme (see CLAUDE.md, "Thema's").

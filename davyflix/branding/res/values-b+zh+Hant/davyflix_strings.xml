@@ -131,6 +131,8 @@
     <string name="sync_tvSetupHelp">使用手機掃描此代碼，或在同一個 Wi-Fi 上開啟 DavyFlix 並選擇這台電視。</string>
     <string name="sync_updateRequired">請更新 DavyFlix 以開啟此版本的已儲存清單。</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">頻道已有十分鐘沒有回應，因此 DavyFlix 已停止嘗試。請稍後再試一次。</string>
+    <string name="tv_live_refused_unreachable_gaveUp">DavyFlix 嘗試十分鐘後已停止。請檢查你的連線，然後再試一次。</string>
     <string name="tvSetup_phoneDetail">在連上同一個 Wi‑Fi 的手機或平板電腦上開啟 DavyFlix。接受設定卡片後，DavyFlix 會安全地帶入伺服器和帳號。</string>
     <string name="tvSignIn_error_networkEmailInUse">已有帳號使用你的電子郵件。請在手機或網頁上使用 DavyFlix 登入該帳號，在登入設定中連結 %1$s，然後再試一次。</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">已在手機上登入 DavyFlix？在同一個 Wi‑Fi 下開啟 App，就能幫這台電視登入。</string>

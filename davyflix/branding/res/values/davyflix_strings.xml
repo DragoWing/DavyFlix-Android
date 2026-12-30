@@ -147,6 +147,8 @@
     <string name="tvSignIn_signOut_localFailed">DavyFlix couldn\'t clear the saved sign-in on this device. Please try signing out again.</string>
     <string name="tvSignIn_signup_body">Join this DavyFlix server with your invite.</string>
     <string name="tvSignIn_signup_phoneCard">Already have an account? Open DavyFlix on a phone or tablet on the same Wi‑Fi and it can sign this TV in for you.</string>
+    <string name="tv_live_refused_unavailable_gaveUp">It has not answered for ten minutes, so DavyFlix has stopped trying. Try again later.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">DavyFlix has stopped trying after ten minutes. Check your connection, then try again.</string>
     <string name="update_appRequired">Update DavyFlix to keep using this server.</string>
     <string name="update_body">This server runs an older DavyFlix release that this app no longer supports. Update the server, then try again.</string>
     <string name="update_serverRequired">This server needs to be updated before this version of DavyFlix can use it.</string>

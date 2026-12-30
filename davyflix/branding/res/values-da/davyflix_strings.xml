@@ -127,6 +127,8 @@
     <string name="sync_tvSetupHelp">Scan denne kode med din telefon, eller åbn DavyFlix på samme Wi-Fi, og vælg dette tv.</string>
     <string name="sync_updateRequired">Opdater DavyFlix for at åbne denne version af den gemte liste.</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">Den har ikke svaret i ti minutter, så DavyFlix er holdt op med at prøve. Prøv igen senere.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">DavyFlix er holdt op med at prøve efter ti minutter. Tjek din forbindelse, og prøv derefter igen.</string>
     <string name="tvSetup_phoneDetail">Åbn DavyFlix på en telefon eller tablet på det samme Wi‑Fi. Accepter konfigurationskortet, så overfører DavyFlix sikkert serveren og kontoen.</string>
     <string name="tvSignIn_error_networkEmailInUse">Der findes allerede en konto med din e-mail. Log ind på den med DavyFlix på din telefon eller på nettet, forbind %1$s under Loginindstillinger, og prøv så igen.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Logget ind på DavyFlix på din telefon? Åbn appen på samme Wi‑Fi, så kan den logge dette tv ind for dig.</string>

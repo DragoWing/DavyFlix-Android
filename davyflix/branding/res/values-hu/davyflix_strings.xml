@@ -117,6 +117,8 @@
     <string name="sync_tabletScan">A telefonján nyissa meg a DavyFlix Syncet. Válassza egymás után a következőket: %1$s, %2$s, %3$s. Olvassa be ezt a kódot. Itt csak az Ön által jóváhagyott fiókok jelentkeznek be. A személyes Sync-lista a telefonján marad.</string>
     <string name="sync_title">DavyFlix Sync</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">Tíz perce nem válaszol, ezért a DavyFlix felhagyott a próbálkozással. Próbálja újra később.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">A DavyFlix tíz perc után felhagyott a próbálkozással. Ellenőrizze a kapcsolatot, majd próbálja újra.</string>
     <string name="tvSetup_phoneDetail">Nyissa meg a Silót egy ugyanazon a Wi‑Fi-hálózaton lévő telefonon vagy táblagépen. Fogadja el a beállítási kártyát, és a DavyFlix biztonságosan áthozza a szervert és a fiókot.</string>
     <string name="tvSignIn_nearbyHint">Van DavyFlix a telefonján? Nyissa meg ugyanazon a Wi‑Fi-hálózaton, és bejelentkeztetheti vele ezt a TV-t.</string>
     <string name="tvSignIn_signOut_localFailed">A DavyFlix nem tudta törölni a mentett bejelentkezést ezen az eszközön. Próbáljon meg újra kijelentkezni.</string>
