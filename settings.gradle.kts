@@ -1,6 +1,8 @@
 pluginManagement {
     repositories {
         google()
+        // DavyFlix: Google's mirror first. Maven Central answers shared CI runners with 429, and Gradle stops there.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
         gradlePluginPortal()
     }
@@ -24,6 +26,8 @@ dependencyResolutionManagement {
             filter { includeModule("org.siloserver", "direct-android") }
         }
         google()
+        // DavyFlix: see pluginManagement. The checksums in gradle/verification-metadata.xml still apply.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
     }
 }
