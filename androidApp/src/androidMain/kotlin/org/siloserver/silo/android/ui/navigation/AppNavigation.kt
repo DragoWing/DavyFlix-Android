@@ -1680,6 +1680,7 @@ fun AppNavigation(
             ).route
             val requeueRoute = pairDeviceRoute(code)
             val pairingScope = rememberCoroutineScope()
+            /** Leaves this screen, finished or not. */
             val pairingDone: () -> Unit = {
                 if (!navController.popBackStack()) {
                     navController.navigate(Route.Home.route) {
@@ -1768,6 +1769,7 @@ fun AppNavigation(
                             code = code,
                             serverId = inPlace.id,
                             lockServer = true,
+                            onBack = pairingDone,
                             onDone = pairingDone,
                             onSignIn = { selectedServerId, typedCode ->
                                 signInThenReturn(selectedServerId ?: inPlace.id, typedCode)
@@ -1855,6 +1857,7 @@ fun AppNavigation(
                     serverId = activeServer?.id,
                     // A link that names this server keeps the code on it.
                     lockServer = requiredServerId != null || requiredOrigin != null,
+                    onBack = pairingDone,
                     onDone = pairingDone,
                     // "Sign in" after a 401 on the chosen server: sign in there
                     // (it becomes active) and come back to the typed code.
@@ -2470,6 +2473,10 @@ fun AppNavigation(
                     nullable = true
                     defaultValue = null
                 },
+                navArgument("collection") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
             ),
         ) { backStackEntry ->
             val libraryId = backStackEntry.arguments?.getString("libraryId")?.toIntOrNull()
@@ -2480,8 +2487,18 @@ fun AppNavigation(
                     libraryId = libraryId,
                     mediaScope = backStackEntry.arguments?.getString("mediaScope")
                         ?.takeIf { it in setOf("movie", "series") },
+                    isCollection = backStackEntry.arguments?.getBoolean("collection") == true,
                 ),
                 onBackClick = { navController.popBackStack() },
+                // Unscoped, as on the collection's own page.
+                onShuffleStarted = { shuffle ->
+                    externalSoloGuard.run {
+                        soloPlayer.open(
+                            context,
+                            org.siloserver.silo.android.ui.screens.shuffle.shufflePlayerRoute(shuffle),
+                        )
+                    }
+                },
                 onItemClick = { item -> navController.navigate(sectionBrowseDetailRoute(item, libraryId)) },
             )
         }
