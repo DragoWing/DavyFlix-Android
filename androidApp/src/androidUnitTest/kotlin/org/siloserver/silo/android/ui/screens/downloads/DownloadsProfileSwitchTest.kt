@@ -99,7 +99,8 @@ class DownloadsProfileSwitchTest {
         bytes: Long,
         sharedRecord: String,
     ) {
-        settle { titles(page.uiState.value) == listOf(title) && repository.records.value.isNotEmpty() }
+        // DavyFlix: the shared list can follow a moment after the page, so wait for its own record, not any record.
+        settle { titles(page.uiState.value) == listOf(title) && repository.records.value.map { it.id } == listOf(sharedRecord) }
         assertEquals(listOf(title), titles(page.uiState.value))
         assertEquals(bytes, page.uiState.value.totalBytesUsed)
         assertEquals(listOf(sharedRecord), repository.records.value.map { it.id })
