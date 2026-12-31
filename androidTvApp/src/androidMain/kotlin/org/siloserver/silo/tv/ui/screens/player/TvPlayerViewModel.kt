@@ -61,6 +61,7 @@ import org.siloserver.silo.common.player.video.MountedAudioTrack
 import org.siloserver.silo.common.player.video.AudioReconcileAction
 import org.siloserver.silo.common.player.video.AudioSelectionWatchdog
 import org.siloserver.silo.common.player.video.AUDIO_TRACK_SELECTION_FAILED_CLASSIFICATION
+import org.siloserver.silo.common.player.video.davyflixKeepsUnmatchedAudio
 import org.siloserver.silo.common.player.video.DesiredAudio
 import org.siloserver.silo.common.player.video.LocalAudioSelection
 import org.siloserver.silo.common.player.video.reconcileDesiredAudioAction
@@ -5271,6 +5272,11 @@ class TvPlayerViewModel(
             if (action == AudioReconcileAction.Confirm) {
                 reconcileDesiredAudio(state.audioTracks)
             }
+            return
+        }
+        // DavyFlix: a stream that plays sound in the right language goes on.
+        if (davyflixKeepsUnmatchedAudio(desired, action, catalogAudioTracks(state), mounted, state.audioTracks.firstOrNull { it.isSelected }?.index)) {
+            Log.i(TAG, "audio_unmatched keeps direct play catalog_ordinal=${desired.catalogOrdinal}")
             return
         }
 

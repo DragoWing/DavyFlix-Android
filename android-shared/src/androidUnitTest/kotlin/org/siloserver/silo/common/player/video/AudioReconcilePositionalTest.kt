@@ -62,4 +62,28 @@ class AudioReconcilePositionalTest {
             reconcile(ordinal = 1, selectedOrdinal = 0, mountedTracks = legacySingleTrack),
         )
     }
+
+    // DavyFlix: an unmatched row only costs direct play when the wrong language plays.
+    @Test
+    fun anUnmatchedRowKeepsPlayingUnlessTheLanguageIsWrong() {
+        fun keeps(
+            playing: String?,
+            explicit: Boolean = false,
+            action: AudioReconcileAction = AudioReconcileAction.None,
+            selected: Int? = 0,
+        ) = davyflixKeepsUnmatchedAudio(
+            desired = desire(0).copy(explicit = explicit),
+            action = action,
+            catalog = catalog,
+            mounted = listOf(MountedAudioTrack(0, playing, "audio/eac3", 6)),
+            selectedOrdinal = selected,
+        )
+
+        assertEquals(true, keeps("en"))
+        assertEquals(true, keeps(null))
+        assertEquals(false, keeps("it"))
+        assertEquals(false, keeps("en", explicit = true))
+        assertEquals(false, keeps("en", action = AudioReconcileAction.Apply(0)))
+        assertEquals(false, keeps("en", selected = null))
+    }
 }

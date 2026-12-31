@@ -547,6 +547,28 @@ class PlaybackSessionManagerStagedReplanTest {
         assertEquals(emptyList(), harness.stoppedSessions)
     }
 
+    // DavyFlix: a track from the stream itself has no server index to send, and the
+    // server then keeps its own subtitle. That answer must play, not end the title.
+    @Test
+    fun `failure recovery plays the plan that keeps an unnamed subtitle`() = runTest {
+        for (sent in listOf(null, -1)) {
+            val harness = Harness(replanResponse = { _, _ -> response(replanPlan("s2")) })
+            harness.start()
+
+            val recovered = assertIs<ApiResult.Success<VideoSessionStartV3>>(
+                harness.manager.replanActiveVideoSession(
+                    classification = "audio_track_selection_failed",
+                    positionSeconds = 43.0,
+                    audioTrackIndex = 0,
+                    subtitleTrackIndex = sent,
+                ),
+            ).data
+
+            val ready = assertIs<VideoSessionStartV3.Ready>(recovered)
+            assertEquals(4, ready.plan.selectedTracks.subtitle?.index)
+        }
+    }
+
     @Test
     fun `sidecar candidate for another server index is rejected`() = runTest {
         val harness = Harness(

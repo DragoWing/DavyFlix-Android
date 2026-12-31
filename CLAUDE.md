@@ -457,6 +457,16 @@ GER/DEU, DL, Multi met Duits) en vraagt het passende audiospoor. De app doet de 
 - Plekken (gemarkeerd met `// DavyFlix:`): `PlayerOverlay` (telefoon, `onSelectAudio`) en `TvDutchAutoSubtitles`
   in `TvDutchAiSubtitles.kt` (TV, `selectAudioOption`).
 
+## Herstel tijdens het afspelen
+
+- Vraagt de speler de server om een andere vorm (herstel, andere kwaliteit) terwijl er een ondertitel uit de stream zelf aan staat
+  (`TvInBandSubtitles`), dan stuurt hij geen ondertitel mee. De server leest dat als "ongewijzigd" en houdt zijn eigen ondertitel. Upstream
+  keurde dat antwoord af, en dan stopte de film met "Afspelen mislukt". Nu telt alleen bij een spoorwissel (`track_change`) een niet
+  gevraagde ondertitel als fout (`PlaybackSessionManager`, `subtitleMismatch`).
+- Direct play stopt niet meer omdat het geplande audiospoor na 5 s niet te herkennen is, zolang er geluid in de goede (of een onbekende)
+  taal speelt en de kijker niet zelf koos (`davyflixKeepsUnmatchedAudio` in `AudioReconcile.kt`, gebruikt door telefoon en TV).
+- De server logt bij "playback replan decided" de reden van de speler (`failure_classification`).
+
 ## Snelle start van films en series
 
 `PlaybackBufferPolicy` (gedeeld, telefoon en TV) start direct play en remux na 0,5 s buffer, zoals upstream, en een
