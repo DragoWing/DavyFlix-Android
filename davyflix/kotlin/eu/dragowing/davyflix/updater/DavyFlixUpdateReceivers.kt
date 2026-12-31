@@ -16,6 +16,12 @@ class DavyFlixInstallStatusReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION) return
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+        // A new attempt removes the sessions of earlier ones, which report back as cancelled.
+        if (status > PackageInstaller.STATUS_SUCCESS &&
+            !DavyFlixUpdater.isCurrentSession(intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1))
+        ) {
+            return
+        }
         when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 val confirm = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
@@ -38,9 +44,9 @@ class DavyFlixInstallStatusReceiver : BroadcastReceiver() {
                     "Is de app met een andere sleutel gesigneerd, verwijder DavyFlix dan eenmalig en installeer de nieuwe versie.",
                 canRetry = false,
             )
-            else -> DavyFlixUpdater.onInstallFailed(
-                "De installatie is mislukt (${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "status $status"}).",
-                canRetry = true,
+            else -> DavyFlixUpdater.onSessionBroken(
+                context,
+                intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "status $status",
             )
         }
     }

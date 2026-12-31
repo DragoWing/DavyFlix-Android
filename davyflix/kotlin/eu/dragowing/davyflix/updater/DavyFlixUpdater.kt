@@ -33,8 +33,11 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 import org.json.JSONObject
+import org.siloserver.silo.common.diagnostics.SiloLog
+import org.siloserver.silo.model.diagnostics.DiagnosticsLogCategory
 
 /**
  * Checks GitHub for a newer DavyFlix release once per app start and installs it
@@ -60,12 +63,18 @@ import org.json.JSONObject
  *   (canRequestPackageInstalls) must be on. If not, the update screen explains
  *   it and opens ACTION_MANAGE_UNKNOWN_APP_SOURCES; the install resumes as soon
  *   as the user comes back.
- * - Install: the APK is saved in cacheDir/davyflix-updates. Android 12+ uses a
+ * - Install: the APK is saved in filesDir/davyflix-updates (not cacheDir, which
+ *   Android may empty at any moment) and checked against GitHub's SHA-256.
+ *   Android 12+ uses a
  *   PackageInstaller session with USER_ACTION_NOT_REQUIRED (silent once
  *   DavyFlix is its own installer of record), older Android the system
  *   installer screen (ACTION_INSTALL_PACKAGE). Android installs it over the
  *   current app only when both are signed with the same key. A sideloaded app
  *   cannot skip Android's own confirmation when Android asks for one.
+ * - Recovery: an install that breaks (not one the user cancelled) is retried once
+ *   by itself, with the old install sessions removed and a fresh download. Only
+ *   when that breaks too does the system installer screen open, and the update
+ *   screen then shows Android's reason; see [onInstallBroken].
  * - Restart: [DavyFlixPackageReplacedReceiver] (MY_PACKAGE_REPLACED) and
  *   [DavyFlixInstallStatusReceiver] reopen the app after an update the updater
  *   started; see [relaunchAfterUpdate].
@@ -101,6 +110,8 @@ object DavyFlixUpdater {
         val notes: String,
         val apkName: String,
         val apkUrl: String,
+        /** Lowercase hex, when GitHub gives one. */
+        val sha256: String?,
     )
 
     private data class Installed(val versionName: String, val versionCode: Long)
@@ -269,7 +280,10 @@ object DavyFlixUpdater {
                 when {
                     release == null -> CheckResult.NoRelease
                     isNewer(release, installed) -> CheckResult.Available(release)
-                    else -> CheckResult.UpToDate(release)
+                    else -> {
+                        if (state == null) clearDownloads(activity.applicationContext)
+                        CheckResult.UpToDate(release)
+                    }
                 }
             } catch (e: Exception) {
                 Log.i(TAG, "Update check failed: ${e.message}")
@@ -349,6 +363,8 @@ object DavyFlixUpdater {
                         notes = body.replace(VERSION_CODE_MARKER, "").trim(),
                         apkName = name,
                         apkUrl = asset.optString("browser_download_url"),
+                        sha256 = asset.optString("digest").takeIf { it.startsWith("sha256:") }
+                            ?.removePrefix("sha256:")?.lowercase(),
                     )
                 }
             }
@@ -457,6 +473,19 @@ object DavyFlixUpdater {
     @Volatile
     private var downloadedApk: File? = null
 
+    /** The running install already got its automatic second try. */
+    private var recovered = false
+
+    /** Why the last install broke, for the update screen. */
+    private var lastInstallError: String? = null
+
+    /** The system installer screen is open; it reports nothing back. */
+    private var installerScreenOpened = false
+
+    /** The session whose result counts; results of removed older sessions are ignored. */
+    @Volatile
+    private var installSessionId = -1
+
     internal fun observe(listener: ((UpdateState?) -> Unit)?) {
         this.listener = listener
         listener?.invoke(state)
@@ -487,18 +516,24 @@ object DavyFlixUpdater {
      * Starts the forced update: no choice dialog, straight to the full-screen,
      * non-dismissable [DavyFlixUpdateActivity] while the APK downloads.
      */
-    private fun startUpdate(activity: Activity, release: Release) {
+    internal fun startUpdate(activity: Activity, release: Release) {
         val running = state
         if (running != null && running !is UpdateState.Failed && currentRelease?.version == release.version) {
             openUpdateScreen(activity)
             return
         }
-        val appContext = activity.applicationContext
+        recovered = false
+        lastInstallError = null
+        startDownload(activity.applicationContext, release)
+        openUpdateScreen(activity)
+    }
+
+    private fun startDownload(appContext: Context, release: Release) {
         val version = release.version.removePrefix("v")
         currentRelease = release
         downloadedApk = null
+        installerScreenOpened = false
         setState(UpdateState.Downloading(version, null))
-        openUpdateScreen(activity)
         io.execute {
             val result = runCatching {
                 downloadApk(appContext, release) { percent -> setState(UpdateState.Downloading(version, percent)) }
@@ -507,10 +542,10 @@ object DavyFlixUpdater {
                 result.fold(
                     onSuccess = { apk ->
                         downloadedApk = apk
-                        proceedToInstall(foreground ?: activity)
+                        proceedToInstall(foreground ?: appContext)
                     },
                     onFailure = { error ->
-                        Log.w(TAG, "Update download failed", error)
+                        report("download of $version failed", error)
                         setState(
                             UpdateState.Failed(
                                 version,
@@ -543,6 +578,8 @@ object DavyFlixUpdater {
             else -> false
         }
         if (installAgain && apk != null && apk.isFile) {
+            recovered = false
+            lastInstallError = null
             proceedToInstall(activity)
             return
         }
@@ -555,8 +592,22 @@ object DavyFlixUpdater {
     /** "Sluiten" on the update screen, only offered when the update cannot go on. */
     internal fun dismiss() = setState(null)
 
-    /** Called by [DavyFlixUpdateActivity.onResume]: resumes right after the permission screen. */
+    /** Called by [DavyFlixUpdateActivity.onResume]: resumes right after the permission or installer screen. */
     internal fun onUpdateScreenResumed(activity: Activity) {
+        if (installerScreenOpened && state is UpdateState.Installing) {
+            // A finished install replaces this process, so coming back here means it did not finish.
+            installerScreenOpened = false
+            val reason = lastInstallError
+            if (reason == null) {
+                onInstallFailed(
+                    "De installatie is niet afgemaakt. DavyFlix moet bijgewerkt worden om verder te gaan.",
+                    canRetry = true,
+                )
+            } else {
+                failBrokenInstall(reason)
+            }
+            return
+        }
         if (state is UpdateState.NeedsPermission && canInstall(activity)) proceedToInstall(activity)
     }
 
@@ -564,26 +615,24 @@ object DavyFlixUpdater {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
 
     /** Checks "Onbekende apps installeren" and starts the installer when it is on. */
-    private fun proceedToInstall(activity: Activity) {
+    private fun proceedToInstall(context: Context) {
         val version = state?.version ?: currentRelease?.version?.removePrefix("v") ?: return
         val apk = downloadedApk
         if (apk == null || !apk.isFile) {
             setState(UpdateState.Failed(version, "Het updatebestand ontbreekt. Download het opnieuw.", canRetryInstall = false))
             return
         }
-        if (!canInstall(activity)) {
+        if (!canInstall(context)) {
             setState(UpdateState.NeedsPermission(version))
             return
         }
+        installerScreenOpened = false
         setState(UpdateState.Installing(version))
-        markRestartAfterUpdate(activity)
+        markRestartAfterUpdate(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            installWithSession(activity.applicationContext, apk, version) {
-                // The session could not be created or written: use the plain installer instead.
-                launchInstallerIntent(foreground ?: activity, apk)
-            }
+            installWithSession(context.applicationContext, apk, version)
         } else {
-            launchInstallerIntent(activity, apk)
+            launchInstallerIntent(context, apk)
         }
     }
 
@@ -612,11 +661,16 @@ object DavyFlixUpdater {
      * no user action. Android skips the confirmation when DavyFlix updates
      * itself and is its own installer of record (true after the first update
      * through this session); otherwise [DavyFlixInstallStatusReceiver] gets
-     * STATUS_PENDING_USER_ACTION and shows the system confirmation.
+     * STATUS_PENDING_USER_ACTION and shows the system confirmation. Sessions
+     * left by earlier attempts are removed first: each holds a full copy of an APK.
      */
-    private fun installWithSession(context: Context, apk: File, version: String, fallback: () -> Unit) {
+    private fun installWithSession(context: Context, apk: File, version: String) {
         io.execute {
             val installer = context.packageManager.packageInstaller
+            installSessionId = -1
+            runCatching { installer.mySessions }.getOrNull()?.forEach { old ->
+                runCatching { installer.abandonSession(old.sessionId) }
+            }
             var sessionId = -1
             try {
                 val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
@@ -627,6 +681,7 @@ object DavyFlixUpdater {
                     }
                 }
                 sessionId = installer.createSession(params)
+                installSessionId = sessionId
                 installer.openSession(sessionId).use { session ->
                     apk.inputStream().use { input ->
                         session.openWrite("base.apk", 0, apk.length()).use { output ->
@@ -643,16 +698,57 @@ object DavyFlixUpdater {
                     session.commit(pending.intentSender)
                 }
             } catch (e: Exception) {
-                Log.w(TAG, "PackageInstaller session failed for $version", e)
+                installSessionId = -1
                 if (sessionId >= 0) runCatching { installer.abandonSession(sessionId) }
-                main.post(fallback)
+                val freeMb = apk.parentFile?.usableSpace?.div(1024 * 1024)
+                report("install session for $version failed, $freeMb MB free, apk present: ${apk.isFile}", e)
+                main.post { onInstallBroken(context, e.message ?: e.javaClass.simpleName) }
             }
         }
     }
 
+    /**
+     * The install broke on its own, so the user can do nothing about it. First
+     * time: start over with a fresh download. Second time: open the system
+     * installer screen, whose own error text says little, and show [reason] as
+     * soon as the user comes back from it. Main thread.
+     */
+    private fun onInstallBroken(context: Context, reason: String) {
+        if (state !is UpdateState.Installing) return
+        lastInstallError = reason
+        val release = currentRelease
+        if (!recovered && release != null) {
+            recovered = true
+            val appContext = context.applicationContext
+            io.execute { clearDownloads(appContext) }
+            startDownload(appContext, release)
+            return
+        }
+        val apk = downloadedApk
+        if (apk != null && apk.isFile) launchInstallerIntent(foreground ?: context, apk) else failBrokenInstall(reason)
+    }
+
+    /** Main thread. "Opnieuw proberen" downloads the update again. */
+    private fun failBrokenInstall(reason: String) {
+        onInstallFailed(
+            "Android kon de update niet installeren ($reason).\n\nLukt opnieuw proberen niet? Start het apparaat opnieuw op, " +
+                "wacht een paar minuten en open DavyFlix weer.",
+            canRetry = true,
+        )
+        val apk = downloadedApk ?: return
+        downloadedApk = null
+        io.execute { apk.delete() }
+    }
+
+    /** Logcat, and the breadcrumbs that go along with a diagnostics report. */
+    private fun report(message: String, error: Throwable? = null) {
+        Log.w(TAG, message, error)
+        SiloLog.breadcrumb(DiagnosticsLogCategory.LIFECYCLE, "AppUpdate", if (error == null) message else "$message: $error")
+    }
+
     /** Android 11 and older (or when the session fails): the system installer screen. */
-    private fun launchInstallerIntent(activity: Activity, apk: File) {
-        val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.davyflix.updates", apk)
+    private fun launchInstallerIntent(context: Context, apk: File) {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.davyflix.updates", apk)
         @Suppress("DEPRECATION") // ACTION_INSTALL_PACKAGE still works and ends with an "Openen" button.
         val install = Intent(Intent.ACTION_INSTALL_PACKAGE)
             .setDataAndType(uri, APK_MIME)
@@ -662,7 +758,8 @@ object DavyFlixUpdater {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         for (intent in listOf(install, view)) {
             try {
-                activity.startActivity(intent)
+                context.startActivity(intent)
+                installerScreenOpened = true
                 return
             } catch (_: ActivityNotFoundException) {
                 // Try the next action.
@@ -697,7 +794,16 @@ object DavyFlixUpdater {
         }
     }
 
-    /** From [DavyFlixInstallStatusReceiver]: the install failed or was cancelled. */
+    /** From [DavyFlixInstallStatusReceiver]: false for the result of a session that a newer attempt replaced. */
+    internal fun isCurrentSession(sessionId: Int): Boolean = sessionId == installSessionId
+
+    /** From [DavyFlixInstallStatusReceiver]: Android rejected or could not finish the install. */
+    internal fun onSessionBroken(context: Context, reason: String) {
+        report("install result: $reason")
+        onInstallBroken(context, reason)
+    }
+
+    /** The install failed or was cancelled; the user decides when to try again. */
     internal fun onInstallFailed(message: String, canRetry: Boolean) {
         val version = state?.version ?: currentRelease?.version?.removePrefix("v") ?: return
         setState(UpdateState.Failed(version, message, canRetryInstall = canRetry && downloadedApk?.isFile == true))
@@ -710,16 +816,20 @@ object DavyFlixUpdater {
     /**
      * Downloads the release APK, or reuses it when this version was already
      * downloaded completely (for example before the app was closed on the
-     * permission screen).
+     * permission screen). Both are checked against [Release.sha256].
      */
     private fun downloadApk(context: Context, release: Release, onProgress: (Int) -> Unit): File {
-        val dir = File(context.cacheDir, UPDATE_DIR).apply { mkdirs() }
+        legacyDir(context).deleteRecursively()
+        val dir = updateDir(context).apply { mkdirs() }
         val fileName = "DavyFlix-update-${release.version.replace(Regex("[^A-Za-z0-9._-]"), "_")}.apk"
         val target = File(dir, fileName)
         dir.listFiles()?.forEach { if (it.name != fileName) it.delete() }
         if (target.isFile && target.length() > 0) {
-            onProgress(100)
-            return target
+            if (release.sha256 == null || sha256(target) == release.sha256) {
+                onProgress(100)
+                return target
+            }
+            target.delete()
         }
         val partial = File(dir, "$fileName.part")
         val connection = (URL(release.apkUrl).openConnection() as HttpURLConnection).apply {
@@ -757,8 +867,35 @@ object DavyFlixUpdater {
         } finally {
             connection.disconnect()
         }
+        if (release.sha256 != null && sha256(partial) != release.sha256) {
+            partial.delete()
+            throw IOException("het bestand kwam beschadigd aan")
+        }
         if (!partial.renameTo(target)) throw IOException("Could not save the update")
         return target
+    }
+
+    private fun updateDir(context: Context) = File(context.filesDir, UPDATE_DIR)
+
+    /** Where older versions of the app kept the download. */
+    private fun legacyDir(context: Context) = File(context.cacheDir, UPDATE_DIR)
+
+    private fun clearDownloads(context: Context) {
+        updateDir(context).deleteRecursively()
+        legacyDir(context).deleteRecursively()
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     // endregion
