@@ -276,6 +276,15 @@ class PushNotificationPresenter internal constructor(
             row.episodeNumber?.let { episode -> text.getString(CommonR.string.catalog_episodeTag, LocaleFormat.codeNumber(season), LocaleFormat.codeNumber(episode)) }
         }
         val route = notificationRouteFor(row)
+        // DavyFlix: a tip from another profile, with its message.
+        if (row.rawType == eu.dragowing.davyflix.tips.TipNotification.WIRE_TYPE) {
+            return PushNotificationContent(
+                title = eu.dragowing.davyflix.tips.TipNotification.title(row.reasonFlags),
+                body = eu.dragowing.davyflix.tips.TipNotification.body(row.reasonFlags, row.seriesTitle)
+                    ?: text.getString(CommonR.string.notifications_push_otherBody),
+                route = route,
+            )
+        }
         return when (row.type) {
             NotificationType.EpisodeAvailable -> PushNotificationContent(
                 title = row.seriesTitle.ifBlank { text.getString(CommonR.string.notifications_type_newEpisode) },

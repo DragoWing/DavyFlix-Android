@@ -1383,6 +1383,8 @@ private fun TvDetailContent(
                             },
                             compactSeries = isSeriesDetail,
                             namesEpisodeWithoutSynopsis = gapHero != null,
+                            // DavyFlix: who recommended this title.
+                            davyFlixNote = { eu.dragowing.davyflix.tips.TvReceivedTips(detail.contentId, it) },
                             playbackSummary = {
                                 if (gapHero == null && offersPlay) {
                                     TvDetailPlaybackSelectionSummary(
@@ -2854,6 +2856,8 @@ private fun HeroActionRow(
                     )
                 }
             }
+            // DavyFlix: recommend to another profile.
+            eu.dragowing.davyflix.tips.tvTipOption(detail.contentId, detail.type, detail.title) { moreOpen = false }?.let(::add)
         }.toMutableList()
         playSubject?.takeIf { offersCatchMeUp }?.let { subject ->
             // After Shuffle, and never first, so the menu still opens on the action it always has.

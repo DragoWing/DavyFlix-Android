@@ -84,6 +84,9 @@ internal fun inboxCardModel(row: NotificationRow, now: Instant): InboxCardModel 
         // The title already names the arrived item.
         isWatchlist -> null
         row.type == NotificationType.RequestDeclined -> flags.reason?.let(::requestDeclineReason)
+        // DavyFlix: a tip from another profile, with its message.
+        row.rawType == eu.dragowing.davyflix.tips.TipNotification.WIRE_TYPE ->
+            eu.dragowing.davyflix.tips.TipNotification.body(row.reasonFlags, row.seriesTitle)?.let(InboxText::Plain)
         else -> (episodeTitle ?: seriesTitle)?.let(InboxText::Plain)
     }
 
@@ -95,6 +98,9 @@ internal fun inboxCardModel(row: NotificationRow, now: Instant): InboxCardModel 
             isWatchlist -> watchlistAvailableTitle(seriesTitle)
             row.type == NotificationType.RequestApproved -> requestApprovedTitle(flags.title)
             row.type == NotificationType.RequestDeclined -> requestDeclinedTitle(flags.title)
+            // DavyFlix: a tip from another profile.
+            row.rawType == eu.dragowing.davyflix.tips.TipNotification.WIRE_TYPE ->
+                InboxText.Plain(eu.dragowing.davyflix.tips.TipNotification.title(row.reasonFlags))
             else -> fallbackTitleForType(row.rawType)
         },
         subtitle = subtitle,
