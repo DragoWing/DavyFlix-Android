@@ -171,8 +171,10 @@ jobs:
           if [[ "${KIND}" == "release" ]]; then
             channel=release
           fi
+          # Both apps shrink at the same time; 4 GB ran out of heap while
+          # packaging. The runner has 16 GB.
           ./gradlew \
-            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
+            -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8" \
             :androidApp:assembleRelease :androidTvApp:assembleRelease \
             "-PsiloVersionName=${VERSION}" \
             "-PsiloVersionCode=${VERSION_CODE}" \

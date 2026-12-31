@@ -82,6 +82,10 @@ data class OverlayBadgePaint(
     /** DavyFlix: fills the badge instead of [background] ([DavyFlixColorBadges]). */
     val gradient: List<OverlayColor>? = null,
     val outline: OverlayColor? = null,
+    /** DavyFlix: the square behind the icon (Glass). */
+    val chip: OverlayColor? = null,
+    /** DavyFlix: the badge is at least [DavyFlixColorBadges.ONE_WIDTH_EM] wide (Clean white). */
+    val oneWidth: Boolean = false,
 )
 
 /**
@@ -206,6 +210,8 @@ object OverlayPresets {
         PresetId.Plate -> plate
         PresetId.Band -> band
         PresetId.Color -> color
+        PresetId.Glass -> glass
+        PresetId.Clean -> clean
     }
 
     /** The preset of [prefs] with its style applied: what cards draw. */
@@ -257,7 +263,7 @@ object OverlayPresets {
             text = accent ?: OverlayColor.White,
             border = null,
         )
-        PresetId.Color -> DavyFlixColorBadges.basePaint
+        PresetId.Color, PresetId.Glass, PresetId.Clean -> DavyFlixColorBadges.basePaint(id)
     }
 
     private val minimal = OverlayPreset(
@@ -412,6 +418,27 @@ object OverlayPresets {
         preferIcon = true,
         stackGap = 5.0,
         accentStrategy = AccentStrategy.Background,
+    )
+
+    private val glass = color.copy(
+        id = PresetId.Glass,
+        fontWeight = 700,
+        paddingInline = 6.0,
+        borderRadius = OverlayRadius.Fixed(8.0),
+        iconSize = 12.0,
+        iconGap = 6.0,
+    )
+
+    private val clean = color.copy(
+        id = PresetId.Clean,
+        fontWeight = 700,
+        fontSize = 11.0,
+        paddingInline = 6.0,
+        borderRadius = OverlayRadius.Fixed(5.0),
+        boxShadow = null,
+        iconSize = 11.0,
+        iconGap = 4.0,
+        accentStrategy = AccentStrategy.Text,
     )
 }
 

@@ -137,6 +137,8 @@ enum class PresetId(val raw: String) {
     @SerialName("plate") Plate("plate"),
     @SerialName("band") Band("band"),
     @SerialName("color") Color("color"), // DavyFlix
+    @SerialName("glass") Glass("glass"),
+    @SerialName("clean") Clean("clean"),
     ;
 
     /** English settings copy, from web's `web.settings.overlays.preset.*` strings. */
@@ -150,6 +152,8 @@ enum class PresetId(val raw: String) {
             Plate -> "Plate"
             Band -> "Edge band"
             Color -> "Color"
+            Glass -> "Glass"
+            Clean -> "Clean white"
         }
 
     val description: String
@@ -162,6 +166,8 @@ enum class PresetId(val raw: String) {
             Plate -> "Large dark plates with heavy type. Ratings lead with a coloured source chip."
             Band -> "Each edge's badges in one strip of marks over a soft scrim."
             Color -> "Colorful badges below each other. Every genre has its own color and icon."
+            Glass -> "Dark badges below each other, with a colored square behind the icon."
+            Clean -> "White badges of one width, with the genre in color along the bottom of the poster."
         }
 
     companion object {
