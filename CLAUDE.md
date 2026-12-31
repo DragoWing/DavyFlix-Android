@@ -696,6 +696,8 @@ komt een genre dat niet op de regel past op een eigen regel (`BandStrip` in `Car
 De badgestijl "Kleur" (`PresetId.Color`) geeft elke badge een verloop en elk genre een eigen kleur en icoon. Kleuren en iconen staan in
 `DavyFlixColorBadges.kt` (zelfde map), tekenen gebeurt in `OverlayBadge.kt` en `CardOverlays.kt` (`WideColorBadges` voor brede kaarten).
 Dezelfde tabellen als `colorBadges.ts` en `genreStyle.ts` in de server-fork; wijzig ze samen.
+Hetzelfde geldt voor de stijlen "Glas" (`PresetId.Glass`) en "Strak wit" (`PresetId.Clean`, met `CleanBottom` in `CardOverlays.kt` voor
+het genre onderaan een poster). Een zelf gekozen tekstkleur geldt in deze stijlen alleen waar hij leesbaar is.
 
 ## Avatars
 

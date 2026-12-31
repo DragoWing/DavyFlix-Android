@@ -337,7 +337,7 @@ object OverlaySchema {
         root["order"] = JsonArray(order)
         if (!styles) {
             root.remove("style")
-            if (prefs.preset in setOf(PresetId.Plate, PresetId.Band, PresetId.Color)) {
+            if (prefs.preset in setOf(PresetId.Plate, PresetId.Band, PresetId.Color, PresetId.Glass, PresetId.Clean)) {
                 root["preset"] = JsonPrimitive(PresetId.Classic.raw)
             }
         }

@@ -18,6 +18,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -55,6 +58,7 @@ import org.siloserver.silo.overlays.OverlayPreset
 import org.siloserver.silo.overlays.OverlayPresets
 import org.siloserver.silo.overlays.OverlayRegistry
 import org.siloserver.silo.overlays.PresetId
+import org.siloserver.silo.overlays.isDavyflixStyle
 import org.siloserver.silo.overlays.WATCH_STATUS_RESERVE
 import kotlin.math.max
 import kotlin.math.min
@@ -277,8 +281,8 @@ internal class ResolvedOverlays(
             variant: CardOverlayVariant,
             imageUrl: (String) -> String?,
         ): ResolvedOverlays {
-            // DavyFlix: the Color style stacks its badges, so a poster corner holds one more.
-            val perCorner = if (preset.id == PresetId.Color && variant == CardOverlayVariant.Poster) {
+            // DavyFlix: its own styles stack their badges, so a poster corner holds one more.
+            val perCorner = if (preset.id.isDavyflixStyle && variant == CardOverlayVariant.Poster) {
                 DavyFlixColorBadges.BADGES_PER_CORNER
             } else {
                 MAX_BADGES_PER_CORNER
@@ -378,11 +382,15 @@ private fun BoxScope.OverlayLayer(
     val band = preset.layout == OverlayLayout.Band
     // A filled badge on a rail sits flush against the edge as a tab; a
     // transparent one (minimal, band) keeps the corner inset.
-    val flushRails = !band && preset.id != PresetId.Minimal && preset.id != PresetId.Color
-    // DavyFlix: a wide card is too low to stack the Color style's badges, so each edge lays them in a row.
-    val wideColor = preset.id == PresetId.Color && variant != CardOverlayVariant.Poster
+    val flushRails = !band && preset.id != PresetId.Minimal && !preset.id.isDavyflixStyle
+    // DavyFlix: a wide card is too low to stack a DavyFlix style's badges, so each edge lays them in a row.
+    val wideColor = preset.id.isDavyflixStyle && variant != CardOverlayVariant.Poster
+    val cleanPoster = preset.id == PresetId.Clean && variant == CardOverlayVariant.Poster
     val railInset = if (flushRails) 0 else insets.side
 
+    if (cleanPoster && (badges.topLeft.isNotEmpty() || badges.leftRail.isNotEmpty())) {
+        Box(Modifier.fillMaxSize().cleanSideScrim())
+    }
     if (badges.topLeft.isNotEmpty() || statusMetrics != null) {
         // Hosts that still draw status separately reserve enough room for the standalone badge.
         val end = if (watchStatus == null && variant == CardOverlayVariant.Poster) {
@@ -449,8 +457,65 @@ private fun BoxScope.OverlayLayer(
                 remember(badges) { badges.bottomLeft + badges.bottomRight },
                 metrics, insets, top = 0, bottom = insets.bottom, Modifier.align(Alignment.BottomStart).fillMaxWidth(),
             )
+        } else if (cleanPoster) {
+            CleanBottom(badges, metrics, insets, density, hasProgressBar)
         } else {
             BottomRows(badges.bottomLeft, badges.bottomRight, metrics, insets)
+        }
+    }
+}
+
+/** DavyFlix, Clean white: the shade behind the column of badges on the left. */
+private fun Modifier.cleanSideScrim(): Modifier = drawBehind {
+    val scrim = Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent), endX = size.width * 0.4f)
+    drawRect(scrim, size = Size(size.width * 0.4f, size.height))
+}
+
+/**
+ * DavyFlix, Clean white on a poster: the genre sits centred along the bottom in
+ * its own colour over a line of that colour, and the other bottom badges stand
+ * above it. Same look as `web/src/davyflix/overlays/CleanPoster.tsx`.
+ */
+@Composable
+private fun BoxScope.CleanBottom(
+    badges: ResolvedOverlays,
+    metrics: OverlayMetrics,
+    insets: OverlayInsets,
+    density: Density,
+    hasProgressBar: Boolean,
+) {
+    // An uploaded image for the genre stays a badge.
+    val genre = remember(badges) {
+        (badges.bottomLeft + badges.bottomRight).firstOrNull { it.id == OverlayId.Genre && it.valueImageUrl == null }
+    }
+    if (genre == null) {
+        BottomRows(badges.bottomLeft, badges.bottomRight, metrics, insets)
+        return
+    }
+    val lineMetrics = remember(metrics) {
+        OverlayMetrics(metrics.preset.copy(fontSize = metrics.preset.fontSize * 1.1, paddingBlock = 0.0), metrics.unit, density)
+    }
+    val lineHeight = max(lineMetrics.iconSize, lineMetrics.fontPx.roundToInt())
+    val color = genre.paint.text.toCompose()
+    Box(
+        Modifier.fillMaxSize().drawBehind {
+            val top = size.height * 0.62f
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)), startY = top, endY = size.height),
+                topLeft = Offset(0f, top),
+            )
+            if (!hasProgressBar) {
+                val line = 3f * metrics.unit
+                drawRect(color, topLeft = Offset(0f, size.height - line), size = Size(size.width, line))
+            }
+        },
+    )
+    val left = remember(badges) { badges.bottomLeft.filter { it !== genre } }
+    val right = remember(badges) { badges.bottomRight.filter { it !== genre } }
+    BottomRows(left, right, metrics, insets.copy(bottom = insets.bottom + lineHeight + insets.edge))
+    with(LocalDensity.current) {
+        Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = insets.side.toDp()).padding(bottom = insets.bottom.toDp())) {
+            OverlayBadge(remember(genre) { genre.bare() }, lineMetrics)
         }
     }
 }
