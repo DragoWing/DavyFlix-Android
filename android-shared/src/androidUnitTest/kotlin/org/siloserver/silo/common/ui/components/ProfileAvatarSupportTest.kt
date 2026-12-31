@@ -29,6 +29,20 @@ class ProfileAvatarSupportTest {
     }
 
     @Test
+    fun davyflixShowsPresetsThatAreSvgOnTheWebsiteAsPng() {
+        fun url(ref: String, url: String) = resolveProfileAvatar("https://tv.example", ProfileAvatarRef(ref, url))?.url
+        assertEquals("https://tv.example/profile-avatars/avatar-3.png", url("preset:avatar-3", "/profile-avatars/avatar-3.svg"))
+        assertEquals(
+            "https://api.dicebear.com/9.x/fun-emoji/png?seed=neon-fox&size=128",
+            url("preset:dicebear:fun-emoji:neon-fox", "https://api.dicebear.com/9.x/fun-emoji/svg?seed=neon-fox&size=128"),
+        )
+        assertEquals(
+            "https://tv.example/profile-avatars/farm-davyflix-fox.png",
+            url("preset:farm-davyflix-fox", "/profile-avatars/farm-davyflix-fox.png"),
+        )
+    }
+
+    @Test
     fun presetUsesItsSignedLinkAndCachesByRevision() {
         fun resolve(revision: String, signature: String, id: String = "cow") = resolveProfileAvatar(
             "https://other.example",

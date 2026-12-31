@@ -40,6 +40,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AdminPanelSettings // DavyFlix: admin row
 import androidx.compose.material.icons.filled.AutoAwesome // DavyFlix: Wrapped row
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.SwitchAccount
@@ -727,6 +728,7 @@ fun TvMainShell(
         authRepository,
         profileRepository,
         activeServerEntry,
+        eu.dragowing.davyflix.avatar.DavyFlixAvatarActivity.revision, // DavyFlix: a newly chosen avatar shows at once
     ) {
         val userResult = authRepository.getCurrentUser()
         if (userResult !is ApiResult.Success) {
@@ -2276,6 +2278,16 @@ private fun TvProfileDropdown(
             onClick = onHistory,
         )
         val davyFlixContext = androidx.compose.ui.platform.LocalContext.current
+        // DavyFlix: every profile chooses its own avatar.
+        ProfileDropdownRow(
+            label = eu.dragowing.davyflix.avatar.DavyFlixAvatarActivity.LABEL,
+            icon = Icons.Filled.Face,
+            iconTint = TvAccent.Blue,
+            onClick = {
+                onDismiss()
+                eu.dragowing.davyflix.avatar.DavyFlixAvatarActivity.open(davyFlixContext)
+            },
+        )
         // DavyFlix: the yearly recap (see CLAUDE.md, "DavyFlix Wrapped").
         if (eu.dragowing.davyflix.wrapped.rememberWrappedAvailable(entersMenu)) {
             ProfileDropdownRow(

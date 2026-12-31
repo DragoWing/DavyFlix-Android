@@ -289,6 +289,11 @@ internal fun TvDiagnosticsSettingsPane(
                         eu.dragowing.davyflix.theme.DavyFlixThemeActivity.currentName,
                     onClick = { eu.dragowing.davyflix.theme.DavyFlixThemeActivity.open(davyFlixContext) },
                 )
+                // DavyFlix: every profile chooses its own avatar.
+                SettingsActionRow(
+                    label = eu.dragowing.davyflix.avatar.DavyFlixAvatarActivity.LABEL,
+                    onClick = { eu.dragowing.davyflix.avatar.DavyFlixAvatarActivity.open(davyFlixContext) },
+                )
                 // DavyFlix: the welcome tour and the titles this profile likes.
                 SettingsActionRow(
                     label = eu.dragowing.davyflix.tour.DavyFlixTour.TASTE_LABEL,

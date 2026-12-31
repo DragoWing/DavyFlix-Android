@@ -30,14 +30,21 @@ internal const val SIGNED_FARM_AVATAR_PATH = "/api/v2/profile-avatars/"
 fun isSignedFarmAvatar(id: String, url: String): Boolean =
     farmId.matches(id) && "$SIGNED_FARM_AVATAR_PATH$id." in url.substringBefore('?')
 
+/** DavyFlix: a Bottts Neutral or Fun Emoji avatar, whose picture comes from DiceBear. */
+private fun AvatarPreset.isDavyflixGenerated(): Boolean {
+    val style = id.split(':').takeIf { it.size == 3 && it[0] == "dicebear" }?.get(1) ?: return false
+    return url.startsWith("https://api.dicebear.com/9.x/$style/svg?")
+}
+
 /** Keep server order. Grid keys must be unique and TV focus needs at least one cell. */
 internal fun AvatarCatalog.pickerCategories(): List<AvatarCategory> {
     val seen = mutableSetOf<String>()
     return categories.mapNotNull { category ->
         if (category.id.isBlank() || category.label.isBlank()) return@mapNotNull null
         val presets = category.presets.filter {
-            it.label.isNotBlank() && it.url == farmAvatarPath(it.id) && seen.add(it.id)
+            it.label.isNotBlank() && (it.url == farmAvatarPath(it.id) || it.isDavyflixGenerated()) && seen.add(it.id)
         }.map { preset ->
+            if (preset.isDavyflixGenerated()) return@map preset.copy(imageUrl = preset.url) // DavyFlix
             // Only a path: the catalog cannot send the picker to another origin.
             preset.copy(imageUrl = preset.imageUrl?.takeIf { it.startsWith("$SIGNED_FARM_AVATAR_PATH${preset.id}.") })
         }

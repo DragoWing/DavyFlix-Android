@@ -133,6 +133,11 @@ fun resolveProfileAvatar(serverUrl: String, avatar: ProfileAvatarRef): ResolvedP
             val url = resolveAvatarUrl(serverUrl, trimmedUrl) ?: return null
             return ResolvedProfileAvatar(url, cacheKey = stableSignedCacheKey(trimmedRef, url))
         }
+        // DavyFlix: presets that are drawn as SVG also exist as PNG, which this app can show.
+        davyflixPresetPicture(trimmedRef.removePrefix("preset:"), trimmedUrl)?.let { picture ->
+            val url = resolveAvatarUrl(serverUrl, picture) ?: return null
+            return ResolvedProfileAvatar(url, cacheKey = trimmedRef)
+        }
         // Older servers: the public path on the active deployment.
         val url = resolveAvatarUrl(serverUrl, trimmedRef) ?: return null
         return ResolvedProfileAvatar(url, cacheKey = trimmedRef)
@@ -151,6 +156,19 @@ fun resolveProfileAvatar(serverUrl: String, avatar: ProfileAvatarRef): ResolvedP
     if (isUploadAvatarRef(trimmedRef)) return null
 
     return resolveAvatarUrl(serverUrl, trimmedRef)?.let { ResolvedProfileAvatar(it) }
+}
+
+private val davyflixNumberedAvatar = Regex("avatar-[1-8]")
+
+/**
+ * DavyFlix: the PNG of a preset whose [url] is an SVG: the numbered avatars of the
+ * server, and DiceBear pictures the website offers. Null for every other preset.
+ */
+private fun davyflixPresetPicture(id: String, url: String): String? = when {
+    davyflixNumberedAvatar.matches(id) -> "/profile-avatars/$id.png"
+    id.startsWith("dicebear:") && url.startsWith("https://api.dicebear.com/") && "/svg?" in url ->
+        url.replaceFirst("/svg?", "/png?")
+    else -> null
 }
 
 /**

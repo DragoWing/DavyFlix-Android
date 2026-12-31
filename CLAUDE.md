@@ -685,6 +685,20 @@ Code: `davyflix/kotlin/eu/dragowing/davyflix/tour/`.
 - Plekken in upstream-bestanden, gemarkeerd met `// DavyFlix:`: `AppNavigation` en `TvMainShell` (`DavyFlixTour.Host`),
   `OnboardingTourScreen` en `OnboardingTourViewModel`, `SettingsPages` en `TvDiagnosticsSettingsPane`.
 
+## Avatars
+
+De server (DragoWing/DavyFlix, "Avatars" in CLAUDE.md daar) geeft elk profiel zonder eigen avatar vanzelf een ingebouwde
+(`preset:farm-davyflix-…`, een PNG onder `/profile-avatars/`); de app hoeft daar niets voor te doen.
+
+- "Avatar kiezen": `davyflix/kotlin/eu/dragowing/davyflix/avatar/DavyFlixAvatarActivity.kt` (telefoon en TV), voor het actieve
+  profiel zelf, ook als het niet het hoofdprofiel is. Lijst: `GET /api/v2/profiles/avatar-catalog`. Openen: het profielmenu en
+  Instellingen → Ondersteuning & Over, blok Over. Een eigen foto uploaden kan alleen op de telefoon (`AvatarPhoto.kt` in
+  `davyflix/kotlin-phone` en `davyflix/kotlin-tv`). Een personage uit een film of serie uitsnijden kan op de website.
+- De lijst van de server bevat ook Bottts Neutral en Fun Emoji (DiceBear). `isDavyflixGenerated` in `AvatarCatalog.kt` laat die door;
+  upstream toont alleen `farm-*`. De plaatjes komen rechtstreeks van api.dicebear.com.
+- `davyflixPresetPicture` in `ProfileAvatarSupport` toont oude genummerde en DiceBear-avatars als PNG, want de app kan geen SVG tekenen.
+- Plekken in upstream-bestanden zijn gemarkeerd met `// DavyFlix:`.
+
 ## Feestdag-thema's
 
 Kerst (6 t/m 27 december), Oud & Nieuw (28 december t/m 2 januari), Valentijnsdag (7 t/m 14 februari), Pasen
