@@ -79,6 +79,9 @@ data class OverlayBadgePaint(
     val accentBar: OverlayColor?,
     /** Shadow under the text, or `null`. */
     val textShadow: OverlayShadow?,
+    /** DavyFlix: fills the badge instead of [background] ([DavyFlixColorBadges]). */
+    val gradient: List<OverlayColor>? = null,
+    val outline: OverlayColor? = null,
 )
 
 /**
@@ -202,6 +205,7 @@ object OverlayPresets {
         PresetId.Square -> square
         PresetId.Plate -> plate
         PresetId.Band -> band
+        PresetId.Color -> color
     }
 
     /** The preset of [prefs] with its style applied: what cards draw. */
@@ -253,6 +257,7 @@ object OverlayPresets {
             text = accent ?: OverlayColor.White,
             border = null,
         )
+        PresetId.Color -> DavyFlixColorBadges.basePaint
     }
 
     private val minimal = OverlayPreset(
@@ -387,6 +392,26 @@ object OverlayPresets {
         preferIcon = false,
         stackGap = 7.0,
         accentStrategy = AccentStrategy.Text,
+    )
+
+    // DavyFlix: see DavyFlixColorBadges.
+    private val color = OverlayPreset(
+        id = PresetId.Color,
+        layout = OverlayLayout.Stack,
+        sourceChips = false,
+        fontWeight = 800,
+        uppercase = false,
+        letterSpacingEm = 0.0,
+        fontSize = 12.0,
+        paddingInline = 8.0,
+        paddingBlock = 5.0,
+        borderRadius = OverlayRadius.Fixed(7.0),
+        boxShadow = OverlayShadow(x = 0.0, y = 2.0, blur = 6.0, spread = 0.0, color = OverlayColor.Black.withAlpha(0.4)),
+        iconSize = 13.0,
+        iconGap = 5.0,
+        preferIcon = true,
+        stackGap = 5.0,
+        accentStrategy = AccentStrategy.Background,
     )
 }
 

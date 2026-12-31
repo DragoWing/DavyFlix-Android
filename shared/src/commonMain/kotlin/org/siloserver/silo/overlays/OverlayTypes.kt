@@ -136,6 +136,7 @@ enum class PresetId(val raw: String) {
     @SerialName("square") Square("square"),
     @SerialName("plate") Plate("plate"),
     @SerialName("band") Band("band"),
+    @SerialName("color") Color("color"), // DavyFlix
     ;
 
     /** English settings copy, from web's `web.settings.overlays.preset.*` strings. */
@@ -148,6 +149,7 @@ enum class PresetId(val raw: String) {
             Square -> "Square"
             Plate -> "Plate"
             Band -> "Edge band"
+            Color -> "Color"
         }
 
     val description: String
@@ -159,6 +161,7 @@ enum class PresetId(val raw: String) {
             Square -> "Blocky, high-density. Plex-inspired."
             Plate -> "Large dark plates with heavy type. Ratings lead with a coloured source chip."
             Band -> "Each edge's badges in one strip of marks over a soft scrim."
+            Color -> "Colorful badges below each other. Every genre has its own color and icon."
         }
 
     companion object {
@@ -338,6 +341,25 @@ enum class OverlayIconId(val raw: String) {
     Volume("volume"),
     Calendar("calendar"),
     Globe("globe"),
+
+    // DavyFlix: genres
+    Zap("zap"),
+    Compass("compass"),
+    Sparkles("sparkles"),
+    Laugh("laugh"),
+    Search("search"),
+    BookOpen("book-open"),
+    Wand("wand"),
+    Landmark("landmark"),
+    Ghost("ghost"),
+    Music("music"),
+    Puzzle("puzzle"),
+    Heart("heart"),
+    Orbit("orbit"),
+    Flame("flame"),
+    Swords("swords"),
+    Drama("drama"),
+    Users("users"),
 
     // brand marks
     Hdr10("hdr10"),

@@ -167,6 +167,136 @@ private fun lucideElements(iconId: OverlayIconId): List<LucideElement>? = when (
         LucideElement.P("M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"),
         LucideElement.P("M2 12h20"),
     )
+    // DavyFlix: genres
+    OverlayIconId.Zap -> listOf(
+        LucideElement.P(
+            "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1" +
+                " .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z",
+        ),
+    )
+    OverlayIconId.Compass -> listOf(
+        LucideElement.Circle(12f, 12f, 10f),
+        LucideElement.P(
+            "m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265" +
+                "z",
+        ),
+    )
+    OverlayIconId.Sparkles -> listOf(
+        LucideElement.P(
+            "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 " +
+                "1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0" +
+                " 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+        ),
+        LucideElement.P("M20 2v4"),
+        LucideElement.P("M22 4h-4"),
+        LucideElement.Circle(4f, 20f, 2f),
+    )
+    OverlayIconId.Laugh -> listOf(
+        LucideElement.Circle(12f, 12f, 10f),
+        LucideElement.P("M18 13a6 6 0 0 1-6 5 6 6 0 0 1-6-5h12Z"),
+        LucideElement.Line(9f, 9f, 9.01f, 9f),
+        LucideElement.Line(15f, 9f, 15.01f, 9f),
+    )
+    OverlayIconId.Search -> listOf(
+        LucideElement.P("m21 21-4.34-4.34"),
+        LucideElement.Circle(11f, 11f, 8f),
+    )
+    OverlayIconId.BookOpen -> listOf(
+        LucideElement.P("M12 7v14"),
+        LucideElement.P(
+            "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0" +
+                " 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
+        ),
+    )
+    OverlayIconId.Wand -> listOf(
+        LucideElement.P(
+            "m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1" +
+                ".2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72",
+        ),
+        LucideElement.P("m14 7 3 3"),
+        LucideElement.P("M5 6v4"),
+        LucideElement.P("M19 14v4"),
+        LucideElement.P("M10 2v2"),
+        LucideElement.P("M7 8H3"),
+        LucideElement.P("M21 16h-4"),
+        LucideElement.P("M11 3H9"),
+    )
+    OverlayIconId.Landmark -> listOf(
+        LucideElement.P("M10 18v-7"),
+        LucideElement.P(
+            "M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716" +
+                "-.22-.949z",
+        ),
+        LucideElement.P("M14 18v-7"),
+        LucideElement.P("M18 18v-7"),
+        LucideElement.P("M3 22h18"),
+        LucideElement.P("M6 18v-7"),
+    )
+    OverlayIconId.Ghost -> listOf(
+        LucideElement.P("M9 10h.01"),
+        LucideElement.P("M15 10h.01"),
+        LucideElement.P("M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"),
+    )
+    OverlayIconId.Music -> listOf(
+        LucideElement.P("M9 18V5l12-2v13"),
+        LucideElement.Circle(6f, 18f, 3f),
+        LucideElement.Circle(18f, 16f, 3f),
+    )
+    OverlayIconId.Puzzle -> listOf(
+        LucideElement.P(
+            "M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a" +
+                "2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 " +
+                "0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5" +
+                " 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 " +
+                "1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0" +
+                " 1 3.414 0z",
+        ),
+    )
+    OverlayIconId.Heart -> listOf(
+        LucideElement.P(
+            "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 " +
+                "5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5",
+        ),
+    )
+    OverlayIconId.Orbit -> listOf(
+        LucideElement.P("M20.341 6.484A10 10 0 0 1 10.266 21.85"),
+        LucideElement.P("M3.659 17.516A10 10 0 0 1 13.74 2.152"),
+        LucideElement.Circle(12f, 12f, 3f),
+        LucideElement.Circle(19f, 5f, 2f),
+        LucideElement.Circle(5f, 19f, 2f),
+    )
+    OverlayIconId.Flame -> listOf(
+        LucideElement.P("M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"),
+    )
+    OverlayIconId.Swords -> listOf(
+        LucideElement.P("M14.5 17.5 3 6 3 3 6 3 17.5 14.5"),
+        LucideElement.Line(13f, 19f, 19f, 13f),
+        LucideElement.Line(16f, 16f, 20f, 20f),
+        LucideElement.Line(19f, 21f, 21f, 19f),
+        LucideElement.P("M14.5 6.5 18 3 21 3 21 6 17.5 9.5"),
+        LucideElement.Line(5f, 14f, 9f, 18f),
+        LucideElement.Line(7f, 17f, 4f, 20f),
+        LucideElement.Line(3f, 19f, 5f, 21f),
+    )
+    OverlayIconId.Drama -> listOf(
+        LucideElement.P("M10 11h.01"),
+        LucideElement.P("M14 6h.01"),
+        LucideElement.P("M18 6h.01"),
+        LucideElement.P("M6.5 13.1h.01"),
+        LucideElement.P("M22 5c0 9-4 12-6 12s-6-3-6-12c0-2 2-3 6-3s6 1 6 3"),
+        LucideElement.P("M17.4 9.9c-.8.8-2 .8-2.8 0"),
+        LucideElement.P(
+            "M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1" +
+                " 1.9-4.7",
+        ),
+        LucideElement.P("M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4"),
+    )
+    OverlayIconId.Users -> listOf(
+        LucideElement.P("M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"),
+        LucideElement.P("M16 3.128a4 4 0 0 1 0 7.744"),
+        LucideElement.P("M22 21v-2a4 4 0 0 0-3-3.87"),
+        LucideElement.Circle(9f, 7f, 4f),
+    )
     else -> null
 }
 

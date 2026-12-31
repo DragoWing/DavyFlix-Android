@@ -23,6 +23,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
@@ -61,6 +64,7 @@ import org.siloserver.silo.common.i18n.uppercaseForUi
 import org.siloserver.silo.common.ui.LabelText
 import org.siloserver.silo.common.ui.plainBackground
 import org.siloserver.silo.overlays.CardOverlayPrefs
+import org.siloserver.silo.overlays.DavyFlixColorBadges
 import org.siloserver.silo.overlays.OverlayBadgePaint
 import org.siloserver.silo.overlays.OverlayColor
 import org.siloserver.silo.overlays.OverlayData
@@ -71,6 +75,7 @@ import org.siloserver.silo.overlays.OverlayPreset
 import org.siloserver.silo.overlays.OverlayRadius
 import org.siloserver.silo.overlays.OverlayRegistry
 import org.siloserver.silo.overlays.OverlayShadow
+import org.siloserver.silo.overlays.PresetId
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -112,8 +117,10 @@ internal class ResolvedBadge(
         ): ResolvedBadge? {
             val label = def.getValue(data) ?: return null
             val config = prefs.items[def.id]
-            val candidateIcon = def.getIcon?.invoke(data) ?: def.iconId
-            val showIcon = def.iconCapable && candidateIcon != null && (config?.showIcon ?: preset.preferIcon)
+            val color = preset.id == PresetId.Color // DavyFlix
+            val ownIcon = def.getIcon?.invoke(data) ?: def.iconId
+            val candidateIcon = if (color) DavyFlixColorBadges.icon(def, ownIcon) else ownIcon
+            val showIcon = (def.iconCapable || color) && candidateIcon != null && (config?.showIcon ?: preset.preferIcon)
             val score = def.getScore?.invoke(data)
             val accent = OverlayColor.parse(config?.accentColor ?: def.defaultAccent)
             val valueImageRef = config?.valueImages
@@ -126,7 +133,11 @@ internal class ResolvedBadge(
                 videoParts = if (def.id == OverlayId.ResolutionHdrAudio && !data.audio.isNullOrEmpty()) {
                     OverlayRegistry.formatLines(OverlayId.ResolutionHdr, data)
                 } else emptyList(),
-                paint = preset.paint(accent),
+                paint = if (color) {
+                    DavyFlixColorBadges.paint(def, data, preset, OverlayColor.parse(config?.accentColor))
+                } else {
+                    preset.paint(accent)
+                },
                 accent = accent,
                 iconId = if (showIcon) candidateIcon else null,
                 iconOnly = def.iconOnly,
@@ -283,7 +294,9 @@ private fun TextBadge(
     // An uploaded image beside a rating stands for its source, so the label
     // drops the mark; the plate preset draws the mark as a chip instead.
     val sourceChip = iconImage == null && preset.sourceChips && sourceMark != null
-    val scoreOnly = (iconImage != null || sourceChip) && score != null
+    // DavyFlix: in the Color style a star and the source's colour stand for the source.
+    val starred = preset.id == PresetId.Color && showIcon && badge.iconId == OverlayIconId.Star
+    val scoreOnly = (iconImage != null || sourceChip || starred) && score != null
     // An uploaded image or a chip takes the icon's place.
     val iconId = if (showIcon && iconImage == null && !sourceChip) badge.iconId else null
     val wordmark = iconId?.let(::overlayWordmark)
@@ -316,6 +329,9 @@ private fun TextBadge(
     val frame = remember(metrics, paint, rail) {
         BadgeFrame(
             background = paint.background.toCompose(),
+            gradient = paint.gradient?.map { it.toCompose() },
+            outline = paint.outline?.toCompose(),
+            outlineWidth = metrics.px(1.0),
             border = if (metrics.borderWidth > 0f) paint.border.toCompose() else null,
             accentBar = if (rail != OverlayRail.Left && metrics.accentBarWidth > 0f) paint.accentBar?.toCompose() else null,
             leftBorder = leftBorder,
@@ -519,6 +535,9 @@ internal data class BadgeMeasurePolicy(
  */
 private data class BadgeFrame(
     val background: Color,
+    val gradient: List<Color>?,
+    val outline: Color?,
+    val outlineWidth: Float,
     val border: Color?,
     val accentBar: Color?,
     val leftBorder: Float,
@@ -583,7 +602,12 @@ private data class BadgeFrame(
         // Bare text (minimal, edge band) has no box to draw.
         val box: (DrawScope.() -> Unit)? = if (background.alpha > 0f || ring != null) {
             {
-                if (background.alpha > 0f) drawPath(outer, background)
+                if (gradient != null) {
+                    drawPath(outer, Brush.linearGradient(gradient, start = Offset.Zero, end = Offset(w, h)))
+                } else if (background.alpha > 0f) {
+                    drawPath(outer, background)
+                }
+                if (outline != null) clipPath(outer) { drawPath(outer, outline, style = Stroke(outlineWidth * 2)) }
                 if (ring != null && border != null) drawPath(ring, border)
                 if (bar != null && accentBar != null) drawPath(bar, accentBar)
             }

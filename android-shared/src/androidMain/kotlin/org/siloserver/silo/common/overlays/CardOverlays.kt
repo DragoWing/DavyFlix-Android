@@ -1,9 +1,11 @@
 package org.siloserver.silo.common.overlays
 
 import android.content.res.Resources
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,6 +41,7 @@ import org.siloserver.silo.common.ui.components.WatchProgressBarDefaults
 import org.siloserver.silo.common.ui.plainBackground
 import org.siloserver.silo.overlays.CardOverlayPrefs
 import org.siloserver.silo.overlays.CardWatchStatus
+import org.siloserver.silo.overlays.DavyFlixColorBadges
 import org.siloserver.silo.overlays.EDGE_GAP
 import org.siloserver.silo.overlays.EDGE_INSET
 import org.siloserver.silo.overlays.MAX_BADGES_PER_CORNER
@@ -137,8 +140,8 @@ fun CardOverlays(
     val preset = remember(prefs.preset, prefs.style) { OverlayPresets.resolved(prefs) }
     // Resolved once per item and prefs: this runs for every card in grids
     // and TV rails, which recompose often.
-    val badges = remember(data, prefs, preset, uiState) {
-        ResolvedOverlays.resolve(data, prefs, preset, uiState::imageUrl)
+    val badges = remember(data, prefs, preset, variant, uiState) {
+        ResolvedOverlays.resolve(data, prefs, preset, variant, uiState::imageUrl)
     }
     if (badges.isEmpty) {
         CardWatchStatusBadge(status, modifier, variant, isTv)
@@ -193,7 +196,7 @@ fun cardOverlayLabels(
         is CardWatchStatus.EpisodesLeft -> add(LocaleFormat.integer(status.count))
     }
     if (data != null) {
-        val badges = ResolvedOverlays.resolve(data, prefs, OverlayPresets.resolved(prefs)) { null }
+        val badges = ResolvedOverlays.resolve(data, prefs, OverlayPresets.resolved(prefs), variant) { null }
         for (place in listOf(badges.topLeft, badges.leftRail, badges.rightRail, badges.bottomLeft, badges.bottomRight)) {
             place.mapTo(this) { it.label.text(resources) }
         }
@@ -271,8 +274,15 @@ internal class ResolvedOverlays(
             data: OverlayData,
             prefs: CardOverlayPrefs,
             preset: OverlayPreset,
+            variant: CardOverlayVariant,
             imageUrl: (String) -> String?,
         ): ResolvedOverlays {
+            // DavyFlix: the Color style stacks its badges, so a poster corner holds one more.
+            val perCorner = if (preset.id == PresetId.Color && variant == CardOverlayVariant.Poster) {
+                DavyFlixColorBadges.BADGES_PER_CORNER
+            } else {
+                MAX_BADGES_PER_CORNER
+            }
             val enabled = enabledDefs(prefs)
             fun at(position: OverlayPosition, limit: Int): List<ResolvedBadge> {
                 val defs = enabled.getValue(position)
@@ -285,9 +295,9 @@ internal class ResolvedOverlays(
                 return out
             }
             return ResolvedOverlays(
-                topLeft = at(OverlayPosition.TopLeft, MAX_BADGES_PER_CORNER),
-                bottomLeft = at(OverlayPosition.BottomLeft, MAX_BADGES_PER_CORNER),
-                bottomRight = at(OverlayPosition.BottomRight, MAX_BADGES_PER_CORNER),
+                topLeft = at(OverlayPosition.TopLeft, perCorner),
+                bottomLeft = at(OverlayPosition.BottomLeft, perCorner),
+                bottomRight = at(OverlayPosition.BottomRight, perCorner),
                 leftRail = at(OverlayPosition.LeftEdge, MAX_BADGES_PER_RAIL),
                 rightRail = at(OverlayPosition.RightEdge, MAX_BADGES_PER_RAIL),
             )
@@ -368,7 +378,9 @@ private fun BoxScope.OverlayLayer(
     val band = preset.layout == OverlayLayout.Band
     // A filled badge on a rail sits flush against the edge as a tab; a
     // transparent one (minimal, band) keeps the corner inset.
-    val flushRails = !band && preset.id != PresetId.Minimal
+    val flushRails = !band && preset.id != PresetId.Minimal && preset.id != PresetId.Color
+    // DavyFlix: a wide card is too low to stack the Color style's badges, so each edge lays them in a row.
+    val wideColor = preset.id == PresetId.Color && variant != CardOverlayVariant.Poster
     val railInset = if (flushRails) 0 else insets.side
 
     if (badges.topLeft.isNotEmpty() || statusMetrics != null) {
@@ -395,6 +407,11 @@ private fun BoxScope.OverlayLayer(
                     paddingBottom = 0,
                     modifier = Modifier.weight(1f),
                 )
+                if (statusMetrics != null && watchStatus != null) WatchStatusContent(watchStatus, statusMetrics)
+            }
+        } else if (wideColor) {
+            Row(Modifier.fillMaxWidth().align(Alignment.TopStart)) {
+                WideColorBadges(badges.topLeft, metrics, insets, top = insets.top, bottom = 0, Modifier.weight(1f))
                 if (statusMetrics != null && watchStatus != null) WatchStatusContent(watchStatus, statusMetrics)
             }
         } else {
@@ -427,8 +444,35 @@ private fun BoxScope.OverlayLayer(
                 paddingBottom = insets.bottom,
                 modifier = Modifier.align(Alignment.BottomCenter).bandScrim(top = false),
             )
+        } else if (wideColor) {
+            WideColorBadges(
+                remember(badges) { badges.bottomLeft + badges.bottomRight },
+                metrics, insets, top = 0, bottom = insets.bottom, Modifier.align(Alignment.BottomStart).fillMaxWidth(),
+            )
         } else {
             BottomRows(badges.bottomLeft, badges.bottomRight, metrics, insets)
+        }
+    }
+}
+
+/** DavyFlix: one edge's badges next to each other; what does not fit wraps. */
+@Composable
+private fun WideColorBadges(
+    badges: List<ResolvedBadge>,
+    metrics: OverlayMetrics,
+    insets: OverlayInsets,
+    top: Int,
+    bottom: Int,
+    modifier: Modifier,
+) {
+    with(LocalDensity.current) {
+        val gap = Arrangement.spacedBy(metrics.stackGap.toDp())
+        FlowRow(
+            modifier.padding(start = insets.side.toDp(), top = top.toDp(), end = insets.side.toDp(), bottom = bottom.toDp()),
+            horizontalArrangement = gap,
+            verticalArrangement = gap,
+        ) {
+            badges.forEach { key(it.id) { OverlayBadge(it, metrics) } }
         }
     }
 }

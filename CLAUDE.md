@@ -693,6 +693,10 @@ de plek komen van de server (website: Admin → Settings → Appearance, of per 
 komt een genre dat niet op de regel past op een eigen regel (`BandStrip` in `CardOverlays.kt`). Zelfde label als
 `web/src/davyflix/overlays/genreBadge.ts` in de server-fork; wijzig ze samen.
 
+De badgestijl "Kleur" (`PresetId.Color`) geeft elke badge een verloop en elk genre een eigen kleur en icoon. Kleuren en iconen staan in
+`DavyFlixColorBadges.kt` (zelfde map), tekenen gebeurt in `OverlayBadge.kt` en `CardOverlays.kt` (`WideColorBadges` voor brede kaarten).
+Dezelfde tabellen als `colorBadges.ts` en `genreStyle.ts` in de server-fork; wijzig ze samen.
+
 ## Avatars
 
 De server (DragoWing/DavyFlix, "Avatars" in CLAUDE.md daar) geeft elk profiel zonder eigen avatar vanzelf een ingebouwde
