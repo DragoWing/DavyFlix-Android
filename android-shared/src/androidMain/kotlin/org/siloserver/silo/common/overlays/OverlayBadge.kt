@@ -76,6 +76,7 @@ import org.siloserver.silo.overlays.OverlayRadius
 import org.siloserver.silo.overlays.OverlayRegistry
 import org.siloserver.silo.overlays.OverlayShadow
 import org.siloserver.silo.overlays.PresetId
+import org.siloserver.silo.overlays.isDavyflixStyle
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -107,6 +108,12 @@ internal class ResolvedBadge(
     val sourceMark: UiText?,
     val score: UiText?,
 ) {
+    /** DavyFlix: Clean white's genre as bare coloured text, for the bottom of a poster. */
+    fun bare() = ResolvedBadge(
+        id, label, formatLines, videoParts, OverlayBadgePaint(OverlayColor.Transparent, paint.text, paint.text, null, null),
+        accent, iconId, iconOnly, imageUrl, valueImageUrl, sourceMark, score,
+    )
+
     companion object {
         fun resolve(
             def: OverlayDef,
@@ -117,10 +124,10 @@ internal class ResolvedBadge(
         ): ResolvedBadge? {
             val label = def.getValue(data) ?: return null
             val config = prefs.items[def.id]
-            val color = preset.id == PresetId.Color // DavyFlix
+            val own = preset.id.isDavyflixStyle // DavyFlix
             val ownIcon = def.getIcon?.invoke(data) ?: def.iconId
-            val candidateIcon = if (color) DavyFlixColorBadges.icon(def, ownIcon) else ownIcon
-            val showIcon = (def.iconCapable || color) && candidateIcon != null && (config?.showIcon ?: preset.preferIcon)
+            val candidateIcon = if (own) DavyFlixColorBadges.icon(preset.id, def, ownIcon) else ownIcon
+            val showIcon = (def.iconCapable || own) && candidateIcon != null && (config?.showIcon ?: preset.preferIcon)
             val score = def.getScore?.invoke(data)
             val accent = OverlayColor.parse(config?.accentColor ?: def.defaultAccent)
             val valueImageRef = config?.valueImages
@@ -133,7 +140,7 @@ internal class ResolvedBadge(
                 videoParts = if (def.id == OverlayId.ResolutionHdrAudio && !data.audio.isNullOrEmpty()) {
                     OverlayRegistry.formatLines(OverlayId.ResolutionHdr, data)
                 } else emptyList(),
-                paint = if (color) {
+                paint = if (own) {
                     DavyFlixColorBadges.paint(def, data, preset, OverlayColor.parse(config?.accentColor))
                 } else {
                     preset.paint(accent)
@@ -294,8 +301,8 @@ private fun TextBadge(
     // An uploaded image beside a rating stands for its source, so the label
     // drops the mark; the plate preset draws the mark as a chip instead.
     val sourceChip = iconImage == null && preset.sourceChips && sourceMark != null
-    // DavyFlix: in the Color style a star and the source's colour stand for the source.
-    val starred = preset.id == PresetId.Color && showIcon && badge.iconId == OverlayIconId.Star
+    // DavyFlix: in its own styles a star and the source's colour stand for the source.
+    val starred = preset.id.isDavyflixStyle && showIcon && badge.iconId == OverlayIconId.Star
     val scoreOnly = (iconImage != null || sourceChip || starred) && score != null
     // An uploaded image or a chip takes the icon's place.
     val iconId = if (showIcon && iconImage == null && !sourceChip) badge.iconId else null
@@ -326,12 +333,16 @@ private fun TextBadge(
         else -> metrics.borderWidth
     }
     val rightBorder = if (rail == OverlayRail.Right) 0f else metrics.borderWidth
-    val frame = remember(metrics, paint, rail) {
+    // DavyFlix: Glass colours the square behind the icon, which has the badge's own padding on both sides.
+    val chip = paint.chip?.takeIf { iconId != null }
+    val frame = remember(metrics, paint, rail, chip) {
         BadgeFrame(
             background = paint.background.toCompose(),
             gradient = paint.gradient?.map { it.toCompose() },
             outline = paint.outline?.toCompose(),
             outlineWidth = metrics.px(1.0),
+            chip = chip?.toCompose(),
+            chipWidth = metrics.paddingInline * 2 + metrics.iconSize,
             border = if (metrics.borderWidth > 0f) paint.border.toCompose() else null,
             accentBar = if (rail != OverlayRail.Left && metrics.accentBarWidth > 0f) paint.accentBar?.toCompose() else null,
             leftBorder = leftBorder,
@@ -355,6 +366,7 @@ private fun TextBadge(
         gap = if (hasLeading && hasText) gap else 0,
         stackGap = gap,
     )
+    val normalSpacing = spacing(metrics.paddingInline, metrics.iconGap + if (chip != null) metrics.paddingInline.roundToInt() else 0)
     val policy = BadgeMeasurePolicy(
         hasLeading = hasLeading,
         preserveAspect = iconImage != null || (iconId != null && wordmark == null),
@@ -362,8 +374,11 @@ private fun TextBadge(
         scoreOnly = scoreOnly,
         hasStackedScoreFallback = stackedScoreFallback,
         paddingVertical = (metrics.borderWidth + metrics.paddingBlock).roundToInt(),
-        normal = spacing(metrics.paddingInline, metrics.iconGap),
-        compact = if (fitTop) {
+        normal = normalSpacing,
+        minWidth = if (paint.oneWidth) (metrics.fontPx * DavyFlixColorBadges.ONE_WIDTH_EM).roundToInt() else 0,
+        compact = if (fitTop && chip != null) {
+            normalSpacing
+        } else if (fitTop) {
             spacing(min(metrics.paddingInline, metrics.px(3.0)), min(metrics.iconGap, metrics.px(2.0).roundToInt()))
         } else null,
     )
@@ -385,7 +400,7 @@ private fun TextBadge(
                     metrics = metrics,
                     shadow = shadow,
                 )
-                iconId != null -> OverlayIcon(iconId, wordmark, textColor, metrics, shadow)
+                iconId != null -> OverlayIcon(iconId, wordmark, if (chip != null) Color.White else textColor, metrics, shadow)
             }
             if (shown != null) {
                 LabelText(
@@ -438,13 +453,15 @@ internal data class BadgeMeasurePolicy(
     val paddingVertical: Int,
     val normal: BadgeSpacing,
     val compact: BadgeSpacing?,
+    val minWidth: Int = 0, // DavyFlix: Clean white
 ) : MeasurePolicy {
     override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int {
         val icon = if (hasLeading) measurables[0].maxIntrinsicWidth(height) else 0
         val labelIndex = if (hasLeading) 1 else 0
         val label = if (hasText) measurables[labelIndex].maxIntrinsicWidth(height) else 0
-        return if (compact != null) compact.width + icon + (label * CONDENSED).roundToInt()
+        val content = if (compact != null) compact.width + icon + (label * CONDENSED).roundToInt()
         else normal.width + icon + label
+        return max(content, minWidth)
     }
 
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
@@ -494,18 +511,20 @@ internal data class BadgeMeasurePolicy(
         val textHeight = text?.height ?: 0
         val contentHeight = if (stack) leadHeight + spacing.stackGap + textHeight else max(leadHeight, textHeight)
         val contentWidth = if (stack) max(leadWidth, textWidth) else leadWidth + spacing.gap + textWidth
-        val width = (spacing.left + contentWidth + spacing.right).coerceIn(constraints.minWidth, limit)
+        val fitted = spacing.left + contentWidth + spacing.right
+        val width = max(fitted, minWidth).coerceIn(constraints.minWidth, limit)
+        val left = spacing.left + (width - fitted).coerceAtLeast(0) / 2
         val height = (contentHeight + paddingVertical * 2).coerceIn(constraints.minHeight, constraints.maxHeight)
         return layout(width, height) {
             if (lead != null) {
                 val x = if (stack) (contentWidth - leadWidth) / 2 else 0
                 val y = if (stack) 0 else (contentHeight - leadHeight) / 2
-                placeFitted(lead, spacing.left + x, paddingVertical + y, leadWidth, preserveAspect && !stackFallback)
+                placeFitted(lead, left + x, paddingVertical + y, leadWidth, preserveAspect && !stackFallback)
             }
             if (text != null) {
                 val x = if (stack) (contentWidth - textWidth) / 2 else leadWidth + spacing.gap
                 val y = if (stack) leadHeight + spacing.stackGap else (contentHeight - textHeight) / 2
-                placeFitted(text, spacing.left + x, paddingVertical + y, textWidth)
+                placeFitted(text, left + x, paddingVertical + y, textWidth)
             }
         }
     }
@@ -538,6 +557,8 @@ private data class BadgeFrame(
     val gradient: List<Color>?,
     val outline: Color?,
     val outlineWidth: Float,
+    val chip: Color?,
+    val chipWidth: Float,
     val border: Color?,
     val accentBar: Color?,
     val leftBorder: Float,
@@ -607,6 +628,7 @@ private data class BadgeFrame(
                 } else if (background.alpha > 0f) {
                     drawPath(outer, background)
                 }
+                if (chip != null) clipPath(outer) { drawRect(chip, size = Size(chipWidth, h)) }
                 if (outline != null) clipPath(outer) { drawPath(outer, outline, style = Stroke(outlineWidth * 2)) }
                 if (ring != null && border != null) drawPath(ring, border)
                 if (bar != null && accentBar != null) drawPath(bar, accentBar)
