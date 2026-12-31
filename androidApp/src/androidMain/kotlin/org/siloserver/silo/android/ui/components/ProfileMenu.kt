@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AdminPanelSettings // DavyFlix: admin row
 import androidx.compose.material.icons.outlined.AutoAwesome // DavyFlix: Wrapped row
+import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.People
@@ -96,6 +97,17 @@ fun ProfileMenu(
             )
         }
         SiloMenuDivider()
+        if (activeProfile != null) { // DavyFlix: every profile chooses its own avatar.
+            SiloMenuItem(
+                label = eu.dragowing.davyflix.avatar.DavyFlixAvatarActivity.LABEL,
+                icon = Icons.Outlined.Face,
+                iconWidth = ProfileMenuAvatarSize,
+                onClick = {
+                    onDismissRequest()
+                    eu.dragowing.davyflix.avatar.DavyFlixAvatarActivity.open(davyFlixContext)
+                },
+            )
+        }
         if (davyFlixAdmin) { // DavyFlix: see CLAUDE.md, "Admin / Serverbeheer".
             SiloMenuItem(
                 label = eu.dragowing.davyflix.admin.DavyFlixAdmin.MENU_LABEL,

@@ -176,7 +176,9 @@ fun EditProfileScreen(
                             Text(stringResource(CommonR.string.profiles_edit_photo), color = AuthColors.Primary)
                         }
                     }
-                    if (state.canUseInitials) {
+                    // DavyFlix: everyone has an avatar, so there are no initials to go back to
+                    // on a server with built-in avatars.
+                    if (state.canUseInitials && !state.farmAvatarsSupported) {
                         TextButton(onClick = { viewModel.onAvatarSelected(null) }, enabled = !state.isSaving) {
                             Text(stringResource(CommonR.string.profiles_edit_initials), color = AuthColors.Primary)
                         }

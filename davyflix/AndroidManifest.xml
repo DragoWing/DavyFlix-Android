@@ -68,6 +68,11 @@
             android:name="eu.dragowing.davyflix.theme.DavyFlixThemeActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar" />
+        <!-- DavyFlix avatar picker (davyflix/kotlin/eu/dragowing/davyflix/avatar). -->
+        <activity
+            android:name="eu.dragowing.davyflix.avatar.DavyFlixAvatarActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
         <!-- DavyFlix welcome tour and taste picker (davyflix/kotlin/eu/dragowing/davyflix/tour). -->
         <activity
             android:name="eu.dragowing.davyflix.tour.DavyFlixTourActivity"

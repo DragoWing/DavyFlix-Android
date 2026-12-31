@@ -102,7 +102,8 @@ private val SECTIONS = listOf(
     ),
     PrivacySection(
         "Diensten die de app gebruikt",
-        "GitHub voor updates, YouTube voor trailers en TMDB voor posters bij aanvragen. Die diensten zien je IP-adres. " +
+        "GitHub voor updates, YouTube voor trailers, TMDB voor posters bij aanvragen en DiceBear voor de avatars Bottts " +
+            "Neutral en Fun Emoji. Die diensten zien je IP-adres. " +
             "Live Captions gebruikt de spraakherkenning van je apparaat; die kan van Google zijn.",
     ),
     PrivacySection(
