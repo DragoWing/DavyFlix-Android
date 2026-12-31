@@ -100,6 +100,7 @@ object DavyFlixColorBadges {
         OverlayId.RatingRt, OverlayId.RtCertifiedFresh -> critics
         OverlayId.RatingRtAudience -> audience
         OverlayId.Genre -> genreStyle(data.genre).let { colors(it.from, it.to) }
+        OverlayId.Unavailable -> cancelled
         OverlayId.ShowStatus -> when (def.getValueKey?.invoke(data)) {
             "Returning" -> returning
             "Upcoming" -> upcoming

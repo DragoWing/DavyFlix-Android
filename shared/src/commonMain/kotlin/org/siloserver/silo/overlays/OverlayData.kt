@@ -19,6 +19,7 @@ data class OverlayData(
     val edition: String? = null,
     val multiAudio: Boolean? = null,
     val multiSub: Boolean? = null,
+    val davyflixUnavailable: Boolean = false, // DavyFlix
     // ratings / metadata (from item fields)
     val ratingImdb: Double? = null,
     val ratingTmdb: Double? = null,

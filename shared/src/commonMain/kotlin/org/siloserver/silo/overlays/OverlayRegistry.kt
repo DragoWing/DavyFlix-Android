@@ -502,6 +502,18 @@ object OverlayRegistry {
             getValueKey = { it.genre.key() },
             getIcon = { DavyFlixColorBadges.genreStyle(it.genre).icon },
         ),
+        // DavyFlix: no source has a stream. Same badge as
+        // `web/src/davyflix/overlays/unavailable.ts` in the server fork.
+        OverlayDef(
+            id = OverlayId.Unavailable,
+            category = OverlayCategory.Metadata,
+            label = "Not available",
+            description = "No source has a stream to play this title",
+            defaultPosition = OverlayPosition.TopLeft,
+            defaultEnabled = true,
+            iconCapable = false,
+            getValue = { if (it.davyflixUnavailable) UiText.Raw(DavyFlixUnavailable.label()) else null },
+        ),
     )
 
     // MARK: - Ribbons helpers

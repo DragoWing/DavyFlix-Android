@@ -54,7 +54,9 @@ data class OverlaySummary(
     @SerialName("release_type") val releaseType: String? = null,
     val edition: String? = null,
     @SerialName("multi_audio") val multiAudio: Boolean? = null,
-    @SerialName("multi_sub") val multiSub: Boolean? = null
+    @SerialName("multi_sub") val multiSub: Boolean? = null,
+    // DavyFlix: no source has a stream; the server then sends no other badge.
+    @SerialName("davyflix_unavailable") val davyflixUnavailable: Boolean = false,
 )
 
 /** A watched mutation clears resume progress, including optimistic unwatched resets. */

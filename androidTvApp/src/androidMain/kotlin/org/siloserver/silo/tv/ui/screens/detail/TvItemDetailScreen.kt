@@ -1383,8 +1383,8 @@ private fun TvDetailContent(
                             },
                             compactSeries = isSeriesDetail,
                             namesEpisodeWithoutSynopsis = gapHero != null,
-                            // DavyFlix: who recommended this title.
-                            davyFlixNote = { eu.dragowing.davyflix.tips.TvReceivedTips(detail.contentId, it) },
+                            // DavyFlix: that it has no streams, and who recommended this title.
+                            davyFlixNote = { eu.dragowing.davyflix.unavailable.TvTitleNotes(detail, it) },
                             playbackSummary = {
                                 if (gapHero == null && offersPlay) {
                                     TvDetailPlaybackSelectionSummary(
