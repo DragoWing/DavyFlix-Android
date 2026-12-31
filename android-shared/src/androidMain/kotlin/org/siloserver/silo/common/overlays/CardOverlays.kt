@@ -45,6 +45,7 @@ import org.siloserver.silo.overlays.MAX_BADGES_PER_CORNER
 import org.siloserver.silo.overlays.MAX_BADGES_PER_RAIL
 import org.siloserver.silo.overlays.OverlayData
 import org.siloserver.silo.overlays.OverlayDef
+import org.siloserver.silo.overlays.OverlayId
 import org.siloserver.silo.overlays.OverlayLayout
 import org.siloserver.silo.overlays.OverlayPosition
 import org.siloserver.silo.overlays.OverlayPreset
@@ -583,7 +584,7 @@ private fun BottomRows(
  * left padding; the bottom strip centres it. Marks are `stackGap` apart with
  * a 1px divider before every mark but the first; the row shows the marks
  * that fit whole and drops the rest, and only a first mark too wide on its
- * own truncates.
+ * own truncates. DavyFlix: a genre that does not fit moves to its own line.
  */
 @Composable
 private fun BandStrip(
@@ -624,15 +625,27 @@ private fun BandStrip(
             markPlaceables[index] = placeable
             markWidths[index] = placeable.width
         }
-        val count = OverlayLayoutMath.bandVisibleCount(markWidths, available, gap, dividerWidth)
+        // DavyFlix: every poster shows its genre. One that would drop gets a line of its own on the
+        // poster side of the strip, like `web/src/davyflix/overlays/genreOwnLine.ts` in the server fork.
+        val genre = marks.indexOfFirst { it.id == OverlayId.Genre }
+        val fitting = OverlayLayoutMath.bandVisibleCount(markWidths, available, gap, dividerWidth)
+        val genreLine = markPlaceables.getOrNull(genre)?.takeIf { genre >= fitting }
+        val shown = if (genreLine == null) {
+            marks.indices.take(fitting)
+        } else {
+            val others = marks.indices.filter { it != genre }
+            val widths = IntArray(others.size) { markWidths[others[it]] }
+            others.take(OverlayLayoutMath.bandVisibleCount(widths, available, gap, dividerWidth))
+        }
+        val count = shown.size
         val dividerConstraints = Constraints.fixed(dividerWidth, dividerHeight)
         val dividers = arrayOfNulls<Placeable>(count)
         var rowWidth = 0
         var rowHeight = 0
         for (index in 0 until count) {
-            val mark = markPlaceables[index]!!
+            val mark = markPlaceables[shown[index]]!!
             if (index > 0) {
-                val divider = measurables[index * 2 - 1].measure(dividerConstraints)
+                val divider = measurables[shown[index] * 2 - 1].measure(dividerConstraints)
                 dividers[index] = divider
                 rowWidth += gap + divider.width + gap
                 rowHeight = max(rowHeight, divider.height)
@@ -640,18 +653,24 @@ private fun BandStrip(
             rowWidth += mark.width
             rowHeight = max(rowHeight, mark.height)
         }
-        val stripHeight = paddingTop + rowHeight + paddingBottom
+        val genreHeight = if (genreLine == null) 0 else genreLine.height + gap
+        val rowTop = paddingTop + if (top) 0 else genreHeight
+        val stripHeight = paddingTop + rowHeight + genreHeight + paddingBottom
         val startX = if (top) paddingLeft else paddingLeft + max(0, (available - rowWidth) / 2)
         layout(width, stripHeight) {
+            genreLine?.place(
+                x = if (top) paddingLeft else paddingLeft + max(0, (available - genreLine.width) / 2),
+                y = if (top) rowTop + rowHeight + gap else paddingTop,
+            )
             var x = startX
             for (index in 0 until count) {
                 dividers[index]?.let { divider ->
                     x += gap
-                    divider.place(x, paddingTop + (rowHeight - divider.height) / 2)
+                    divider.place(x, rowTop + (rowHeight - divider.height) / 2)
                     x += divider.width + gap
                 }
-                val mark = markPlaceables[index]!!
-                mark.place(x, paddingTop + (rowHeight - mark.height) / 2)
+                val mark = markPlaceables[shown[index]]!!
+                mark.place(x, rowTop + (rowHeight - mark.height) / 2)
                 x += mark.width
             }
         }
