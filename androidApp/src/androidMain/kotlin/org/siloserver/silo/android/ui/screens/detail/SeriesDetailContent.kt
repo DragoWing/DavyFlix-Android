@@ -694,6 +694,7 @@ fun SeriesDetailContent(
                     downloadPhase = if (onEpisodeDownloadClick != null) episodeDownloadState.phase else seriesDownloadState.phase,
                 )
                 TrailerFetchStatusPill(trailerFetch)
+                eu.dragowing.davyflix.tips.ReceivedTips(detail.contentId) // DavyFlix: who recommended this title.
                 monitorBanner()
             }
         }

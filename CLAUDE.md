@@ -398,6 +398,22 @@ Companion" in CLAUDE.md van de server-fork. Staat het daar uit (Understory), dan
   `web/src/davyflix/companion.ts`). Gemarkeerd met `// DavyFlix:`.
 - "Ask" (een vraag stellen) is er alleen op de website; Silo's apps hebben het ook niet.
 
+## Tip voor jou (DavyFlix-afwijking)
+
+Een profiel tipt een film of serie aan een ander profiel. De server regelt wie wie mag tippen, de melding en de rij "Getipt door
+Davy" op Home; zie "Tip voor jou" in CLAUDE.md van de server-fork. Een oudere server kent `/api/v2/davyflix/tips` niet: dan meldt
+het venster dat de profielen niet geladen konden worden en blijft de titelpagina zoals hij was.
+
+- Gedeeld: `davyflix/kotlin/eu/dragowing/davyflix/tips/` (`TipsApi.kt`, `Tips.kt` met de teksten, dezelfde als op de website).
+- Telefoon (`davyflix/kotlin-phone/.../tips/PhoneTips.kt`): "Tip sturen" in het kaartmenu en het menu Meer, met een berichtje;
+  op de titelpagina staat van wie de tip kwam, met een kruisje om hem weg te halen.
+- TV (`davyflix/kotlin-tv/.../tips/TvTips.kt`): "Tip sturen" in het menu Meer van de titelpagina, zonder berichtje (typen met een
+  afstandsbediening is niet prettig). Een ontvangen tip staat over de afbeelding rechtsboven, zodat de vaste hoogte van de
+  titelpagina klopt (`davyFlixNote` in `TvDetailHero.kt`).
+- Bedrading, gemarkeerd met `// DavyFlix`: `MainActivity.kt`, `MainTvActivity.kt`, `MediaCardActions.kt`,
+  `DetailSharedComponents.kt`, `MovieDetailContent.kt`, `SeriesDetailContent.kt`, `TvItemDetailScreen.kt`, `TvDetailHero.kt`,
+  en voor de melding `InboxFormatters.kt`, `TvInboxFormatters.kt` en `PushNotificationPresenter.kt`.
+
 ## Ondertitelsynchronisatie onzichtbaar
 
 De server synchroniseert gedownloade ondertitels vanzelf met het geluid (ook bij AIOStreams). De volle kaart

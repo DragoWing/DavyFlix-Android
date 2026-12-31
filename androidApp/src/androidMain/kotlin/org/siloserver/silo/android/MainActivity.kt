@@ -319,6 +319,7 @@ class MainActivity : ComponentActivity() {
                             )
                             // DavyFlix: holiday effects (snow, stars) over the screens and menus.
                             eu.dragowing.davyflix.theme.DavyFlixHolidayEffects(tv = false)
+                            eu.dragowing.davyflix.tips.TipDialogHost() // DavyFlix: recommend a title to another profile.
                             if (profileCoverVisible) ProfileCover()
                         }
                     }
