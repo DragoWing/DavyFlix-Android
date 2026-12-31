@@ -535,6 +535,9 @@ Daarvoor stuurt de speler sneller voortgang:
 - `PlaybackSessionLifecycle.PROGRESS_REPORT_INTERVAL_MS` is 3 s (upstream 10 s). Pauze, hervatten en een sprong
   van meer dan 5 s ten opzichte van gewoon doorspelen (seek) maken de reporter direct wakker
   (`davyflixNudgeOnChange`, na 300 ms rust één melding). Telefoon en TV delen deze code.
+- Gaat de TV-app naar de achtergrond (Home, screensaver), dan pauzeert `TvAwayPause` de speler zonder `isPaused` te
+  wijzigen, zodat hij bij terugkomst verder speelt. De server krijgt die pauze apart (`onDavyFlixAwayPause` in
+  `TvPlayerViewModel`, `davyflixReportPaused`); anders staat zo'n TV in Admin als spelend.
 - Appnaam: `X-Silo-Client` is "DavyFlix Android" of "DavyFlix Android TV" (`clientNameFor` in
   `AndroidDeviceMetadataProvider`), met de versie in `X-Silo-Client-Version`. De User-Agent begint met
   `DavyFlix-Android` of `DavyFlix-Android-TV` (`SiloUserAgent.install` in `SiloApplication`/`SiloTvApplication`). De workflow zet het kanaal op

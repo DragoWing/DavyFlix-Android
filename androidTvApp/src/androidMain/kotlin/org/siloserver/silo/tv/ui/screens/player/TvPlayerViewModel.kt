@@ -4959,7 +4959,7 @@ class TvPlayerViewModel(
         sessionLifecycle.reportPosition(
             positionSec = positionSec,
             durationSec = _uiState.value.duration,
-            isPaused = _uiState.value.isPaused,
+            isPaused = _uiState.value.isPaused || davyflixPausedAway,
             expectedSessionId = _uiState.value.sessionId,
         )
     }
@@ -4970,7 +4970,23 @@ class TvPlayerViewModel(
         return if (serverDuration > 0.0) position.coerceAtMost(serverDuration) else position
     }
 
+    /**
+     * DavyFlix: the screen paused the player because the app left the front
+     * (Home, the screensaver). `isPaused` stays the viewer's own choice, so that
+     * coming back plays on, but the server must hear that nothing plays.
+     */
+    private var davyflixPausedAway = false
+
+    fun onDavyFlixAwayPause(away: Boolean) {
+        if (davyflixPausedAway == away) return
+        davyflixPausedAway = away
+        val state = _uiState.value
+        sessionLifecycle.davyflixReportPaused(state.isPaused || away, state.sessionId)
+    }
+
     fun onPlayingChanged(isPlaying: Boolean) {
+        // DavyFlix: something else, such as an assistant, can resume it while away.
+        if (isPlaying) onDavyFlixAwayPause(false)
         if (isPlaying) {
             reopenedAfterOutage = false
             // Audio alone, or behind a locked screen, plays without drawing a frame.
@@ -6902,7 +6918,7 @@ class TvPlayerViewModel(
         sessionLifecycle.reportPosition(
             positionSec = state.position,
             durationSec = state.duration,
-            isPaused = state.isPaused,
+            isPaused = state.isPaused || davyflixPausedAway,
             expectedSessionId = state.sessionId,
         )
         return true

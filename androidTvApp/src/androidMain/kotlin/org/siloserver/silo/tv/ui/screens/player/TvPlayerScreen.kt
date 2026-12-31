@@ -2050,6 +2050,8 @@ fun TvPlayerScreen(
                 Lifecycle.Event.ON_STOP -> if (!isInPictureInPictureMode) {
                     if (watchParty != null) viewModel.holdRoomPlayback(TvRoomHold.Background)
                     mediaController?.let(awayPause::leave)
+                    // DavyFlix: the server hears of this pause too. A room reports its own hold.
+                    if (watchParty == null) viewModel.onDavyFlixAwayPause(true)
                     // DavyFlix: never leave the player on ON_PAUSE/ON_STOP.
                     // The Android TV screensaver, a system overlay or the Home
                     // button all stop this activity; upstream closed the
@@ -2061,6 +2063,7 @@ fun TvPlayerScreen(
                     viewModel.releaseRoomPlayback(TvRoomHold.Background)
                 } else if (!exitRequested) {
                     mediaController?.let { awayPause.comeBack(it, viewModel.uiState.value.isPaused) }
+                    viewModel.onDavyFlixAwayPause(false) // DavyFlix
                 }
                 else -> Unit
             }

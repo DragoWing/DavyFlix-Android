@@ -610,6 +610,18 @@ class PlaybackSessionLifecycle(
         }
     }
 
+    /**
+     * Reports a pause or resume at the last known position, for a player whose
+     * screen no longer samples because the app left the front.
+     */
+    fun davyflixReportPaused(isPaused: Boolean, expectedSessionId: String?) {
+        if (expectedSessionId == null) return
+        progress.updateAndGet { current ->
+            if (expectedSessionId != current.session?.sessionId) current else current.copy(isPaused = isPaused)
+        }
+        davyflixProgressNudge.trySend(Unit)
+    }
+
     /** Waits for the next tick, or less when the player paused, resumed or seeked. */
     private suspend fun davyflixAwaitNextTick() {
         val nudged = withTimeoutOrNull(PROGRESS_REPORT_INTERVAL_MS) { davyflixProgressNudge.receive() }
