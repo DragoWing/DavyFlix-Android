@@ -2732,7 +2732,12 @@ open class PlaybackSessionManager(
                         )
                     }
                     val subtitleMismatch = subtitleCandidateMismatch(
-                        requested = request.selectedTracks.subtitle,
+                        // DavyFlix: outside a track change the server reads an omitted
+                        // subtitle as "unchanged" and keeps its own. The player omits it
+                        // while it shows a track from the stream itself, so refusing the
+                        // kept one ended a recovery that worked in "Playback failed".
+                        requested = request.selectedTracks.subtitle
+                            ?: validated.plan.selectedTracks.subtitle.takeIf { operation != TRACK_CHANGE_V3_OPERATION },
                         candidate = validated.plan,
                         currentEffectiveFileId = active.plan.effectiveMediaFileId ?: active.fileId,
                         subtitlePicked = classification == "subtitle_track_changed",

@@ -240,6 +240,29 @@ fun shouldVerifyOriginalAudioSelection(
     action != AudioReconcileAction.DropForeignFile
 
 /**
+ * DavyFlix: whether original-file playback goes on although the server-planned
+ * audio row could not be matched to a mounted track in time.
+ *
+ * The catalog can describe an AIOStreams version by what its listing claims, so
+ * a row may match nothing in a stream that plays fine. Only a track that plays
+ * in a known other language, a track the viewer picked, or a track the player
+ * was asked for and did not select is worth giving up direct play for.
+ */
+fun davyflixKeepsUnmatchedAudio(
+    desired: DesiredAudio,
+    action: AudioReconcileAction,
+    catalog: List<AudioTrack>,
+    mounted: List<MountedAudioTrack>,
+    selectedOrdinal: Int?,
+): Boolean {
+    if (desired.explicit || action != AudioReconcileAction.None) return false
+    val playing = mounted.firstOrNull { it.ordinal == selectedOrdinal } ?: return false
+    val wantedLanguage = canonicalAudioLanguage(catalog.getOrNull(desired.catalogOrdinal)?.language)
+    val playingLanguage = canonicalAudioLanguage(playing.language)
+    return wantedLanguage == null || playingLanguage == null || wantedLanguage == playingLanguage
+}
+
+/**
  * One non-sliding deadline per desired-audio generation. Repeated Media3 track
  * snapshots cannot postpone failure forever, and an expired generation cannot
  * re-arm while its recovery replan is being installed.
