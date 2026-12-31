@@ -500,6 +500,7 @@ object OverlayRegistry {
             iconCapable = true,
             getValue = { it.genre.raw() },
             getValueKey = { it.genre.key() },
+            getIcon = { DavyFlixColorBadges.genreStyle(it.genre).icon },
         ),
     )
 
