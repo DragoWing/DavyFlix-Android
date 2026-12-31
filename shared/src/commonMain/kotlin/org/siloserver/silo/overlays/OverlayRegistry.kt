@@ -487,6 +487,20 @@ object OverlayRegistry {
             getValue = { it.network.raw() },
             getValueKey = { it.network.key() },
         ),
+        // DavyFlix: the title's main genre, on by default. Same badge as
+        // `web/src/davyflix/overlays/genreBadge.ts` in the server fork.
+        OverlayDef(
+            id = OverlayId.Genre,
+            category = OverlayCategory.Metadata,
+            label = "Genre",
+            description = "Main genre of the movie or show",
+            defaultPosition = OverlayPosition.BottomRight,
+            defaultEnabled = true,
+            iconId = OverlayIconId.Film,
+            iconCapable = true,
+            getValue = { it.genre.raw() },
+            getValueKey = { it.genre.key() },
+        ),
     )
 
     // MARK: - Ribbons helpers

@@ -59,6 +59,7 @@ object OverlayDataExtractor {
             year = item.year.takeIf { it > 0 },
             runtime = item.runtime?.takeIf { it > 0 },
             originalLanguage = item.originalLanguage,
+            genre = firstNonEmpty(item.genres), // DavyFlix
             studio = firstNonEmpty(item.studios),
             network = firstNonEmpty(item.networks),
             showStatus = item.showStatus.nonEmpty(),
@@ -82,6 +83,7 @@ object OverlayDataExtractor {
             year = item.year.takeIf { it > 0 },
             runtime = item.runtime?.takeIf { it > 0 },
             originalLanguage = item.originalLanguage,
+            genre = firstNonEmpty(item.genres), // DavyFlix
             studio = firstNonEmpty(item.studios),
             network = firstNonEmpty(item.networks),
             showStatus = item.showStatus.nonEmpty(),
@@ -102,6 +104,7 @@ object OverlayDataExtractor {
             year = detail.year.takeIf { it > 0 },
             runtime = detail.runtime.takeIf { it > 0 },
             originalLanguage = detail.originalLanguage,
+            genre = firstNonEmpty(detail.genres), // DavyFlix
             studio = firstNonEmpty(detail.studios),
             network = firstNonEmpty(detail.networks),
             showStatus = detail.showStatus.nonEmpty(),

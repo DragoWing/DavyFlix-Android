@@ -44,6 +44,7 @@ enum class OverlayId(val raw: String) {
     @SerialName("year") Year("year"),
     @SerialName("runtime") Runtime("runtime"),
     @SerialName("original_language") OriginalLanguage("original_language"),
+    @SerialName("genre") Genre("genre"), // DavyFlix: genre on every poster
     @SerialName("studio") Studio("studio"),
     @SerialName("network") Network("network"),
 
