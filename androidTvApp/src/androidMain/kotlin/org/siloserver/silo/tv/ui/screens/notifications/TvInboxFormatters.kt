@@ -90,6 +90,9 @@ internal fun tvInboxCardModel(row: NotificationRow, now: Instant): TvInboxCardMo
         isEpisode -> TvInboxText.Episode(row.seasonNumber, row.episodeNumber, episodeTitle).takeIf { hasTag || episodeTitle != null }
         // The title already names the arrived item.
         isWatchlist -> null
+        // DavyFlix: a tip from another profile, with its message.
+        row.rawType == eu.dragowing.davyflix.tips.TipNotification.WIRE_TYPE ->
+            eu.dragowing.davyflix.tips.TipNotification.body(row.reasonFlags, row.seriesTitle)?.let(TvInboxText::Plain)
         else -> (episodeTitle ?: seriesTitle)?.let(TvInboxText::Plain)
     }
 
@@ -99,6 +102,9 @@ internal fun tvInboxCardModel(row: NotificationRow, now: Instant): TvInboxCardMo
         title = when {
             isEpisode -> seriesTitle?.let(TvInboxText::Plain) ?: TvInboxText.Resource(CommonR.string.notifications_type_newEpisode)
             isWatchlist -> watchlistAvailableTitle(seriesTitle)
+            // DavyFlix: a tip from another profile.
+            row.rawType == eu.dragowing.davyflix.tips.TipNotification.WIRE_TYPE ->
+                TvInboxText.Plain(eu.dragowing.davyflix.tips.TipNotification.title(row.reasonFlags))
             else -> fallbackTitleForType(row.rawType)
         },
         subtitle = subtitle,

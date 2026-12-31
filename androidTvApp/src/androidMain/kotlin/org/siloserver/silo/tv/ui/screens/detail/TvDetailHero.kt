@@ -106,6 +106,8 @@ internal fun TvDetailHero(
      * missing episode, whose hero has no other place for it.
      */
     namesEpisodeWithoutSynopsis: Boolean = false,
+    /** DavyFlix: a note over the artwork that takes no room from the text. */
+    davyFlixNote: @Composable (Modifier) -> Unit = {},
 ) {
     // tvOS 690pt on a 1080pt canvas. Android TV's 1920×1080 emulator reports
     // a 960×540dp layout canvas, so the same fraction produces 345dp.
@@ -228,6 +230,7 @@ internal fun TvDetailHero(
                 }
             }
         }
+        davyFlixNote(Modifier.align(Alignment.TopEnd).padding(top = HERO_TOP_INSET, end = TvDetailHorizontalInset)) // DavyFlix
     }
 }
 

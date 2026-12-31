@@ -133,6 +133,8 @@
     <string name="sync_tvSetupHelp">Сканирайте този код с телефона си или отворете DavyFlix в същата Wi-Fi мрежа и изберете този телевизор.</string>
     <string name="sync_updateRequired">Обновете DavyFlix, за да отворите тази версия на запазения списък.</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">Каналът не отговори в продължение на десет минути, затова DavyFlix спря опитите. Опитайте отново по-късно.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">DavyFlix спря опитите след десет минути. Проверете връзката си и опитайте отново.</string>
     <string name="tvSetup_phoneDetail">Отворете DavyFlix на телефон или таблет в същата Wi‑Fi мрежа. Приемете картата за настройка и DavyFlix ще прехвърли сигурно сървъра и акаунта.</string>
     <string name="tvSignIn_error_networkEmailInUse">Вече има акаунт с вашия имейл. Влезте в него със DavyFlix на телефона си или в уеб, свържете %1$s в настройките за вход, след което опитайте отново.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Имате вход в DavyFlix на телефона си? Отворете приложението в същата Wi‑Fi мрежа и то може да влезе в този телевизор вместо вас.</string>

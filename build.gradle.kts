@@ -21,6 +21,9 @@ allprojects {
         // compilation, resource, lint and R8 outputs can still use the cache.
         outputs.cacheIf("Tests inspect files outside their runtime classpath") { false }
         outputs.upToDateWhen { false }
+        // DavyFlix: Robolectric fetches its Android runtime itself; use the same mirror as settings.gradle.kts.
+        systemProperty("robolectric.dependency.repo.id", "google-maven-central")
+        systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
     }
 
     // Keep Android Guava in the apps and JRE Guava in the host tools. Limit

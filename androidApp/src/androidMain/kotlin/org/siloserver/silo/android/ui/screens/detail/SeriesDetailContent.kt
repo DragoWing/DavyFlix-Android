@@ -142,6 +142,8 @@ fun SeriesDetailContent(
     partyAction: org.siloserver.silo.android.ui.screens.watchparty.DetailPartyAction? = null,
     /** The same action for any episode, in its card's long-press menu. */
     episodePartyAction: (EpisodeListItem) -> org.siloserver.silo.android.ui.screens.watchparty.DetailPartyAction? = { null },
+    /** Opens Catch Me Up for the episode Play would start; null when there is nothing to recap. */
+    onCatchMeUp: (() -> Unit)? = null,
     trailerFetch: TrailerFetchState = TrailerFetchState.Hidden,
     onFindTrailers: () -> Unit = {},
     onCollectionsChanged: () -> Unit = {},
@@ -545,6 +547,9 @@ fun SeriesDetailContent(
                                 },
                             )
                         }
+                        // With the other ways to watch, after Shuffle, but never first in the menu.
+                        val offersShuffle = onShuffleSeries != null || (shuffleableSelectedSeason != null && onShuffleSeason != null)
+                        if (offersShuffle && onCatchMeUp != null) CatchMeUpRow(onCatchMeUp, dismiss)
                         if (markableSelectedSeason != null && onSeasonWatchedChange != null) {
                             val seasonWatched = markableSelectedSeason.userData?.played == true
                             WatchedActionRow(
@@ -578,6 +583,7 @@ fun SeriesDetailContent(
                                 onToggleSeriesWatched()
                             },
                         )
+                        if (!offersShuffle && onCatchMeUp != null) CatchMeUpRow(onCatchMeUp, dismiss)
                         if (seasonPartyAction != null) DetailPartyActionRow(seasonPartyAction, dismiss)
                         TitleMenuActions(detail, addToCollection, trailerFetch, onFindTrailers, dismiss)
                         ManageRow(MetadataTarget(detail.contentId, "series", detail.title), children, dismiss)
@@ -688,6 +694,7 @@ fun SeriesDetailContent(
                     downloadPhase = if (onEpisodeDownloadClick != null) episodeDownloadState.phase else seriesDownloadState.phase,
                 )
                 TrailerFetchStatusPill(trailerFetch)
+                eu.dragowing.davyflix.tips.ReceivedTips(detail.contentId) // DavyFlix: who recommended this title.
                 monitorBanner()
             }
         }

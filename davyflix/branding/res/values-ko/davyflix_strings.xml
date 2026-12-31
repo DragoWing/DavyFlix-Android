@@ -131,6 +131,8 @@
     <string name="sync_tvSetupHelp">휴대폰으로 이 코드를 스캔하거나, 같은 Wi-Fi에서 DavyFlix를 열고 이 TV를 선택하세요.</string>
     <string name="sync_updateRequired">이 버전의 저장된 목록을 열려면 DavyFlix를 업데이트하세요.</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">채널이 10분 동안 응답하지 않아 DavyFlix에서 재시도를 중단했어요. 나중에 다시 시도해 주세요.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">10분 동안 시도한 후 DavyFlix에서 재시도를 중단했어요. 연결 상태를 확인한 후 다시 시도해 주세요.</string>
     <string name="tvSetup_phoneDetail">같은 Wi‑Fi에 연결된 휴대폰이나 태블릿에서 DavyFlix를 여세요. 설정 카드를 수락하면 DavyFlix가 서버와 계정을 안전하게 가져와요.</string>
     <string name="tvSignIn_error_networkEmailInUse">이 이메일을 사용하는 계정이 이미 있어요. 휴대폰이나 웹의 DavyFlix에서 해당 계정으로 로그인하고 로그인 설정에서 %1$s 계정을 연결한 다음 다시 시도해 주세요.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">휴대폰에서 DavyFlix에 로그인돼 있나요? 같은 Wi‑Fi에서 DavyFlix를 열면 이 TV를 대신 로그인해 줄 수 있어요.</string>

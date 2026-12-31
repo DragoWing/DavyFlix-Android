@@ -134,6 +134,8 @@
     <string name="sync_tvSetupHelp">Σαρώστε αυτόν τον κωδικό με το τηλέφωνό σας ή ανοίξτε το DavyFlix στο ίδιο δίκτυο Wi-Fi και επιλέξτε αυτή την τηλεόραση.</string>
     <string name="sync_updateRequired">Ενημερώστε το DavyFlix για να ανοίξετε αυτήν την έκδοση της αποθηκευμένης λίστας.</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">Το κανάλι δεν απαντά εδώ και δέκα λεπτά, οπότε το DavyFlix σταμάτησε να προσπαθεί. Δοκιμάστε ξανά αργότερα.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">Το DavyFlix σταμάτησε να προσπαθεί μετά από δέκα λεπτά. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="tvSetup_phoneDetail">Ανοίξτε το DavyFlix σε ένα τηλέφωνο ή tablet στο ίδιο δίκτυο Wi‑Fi. Αποδεχτείτε την κάρτα ρύθμισης και το DavyFlix θα μεταφέρει με ασφάλεια τον διακομιστή και τον λογαριασμό.</string>
     <string name="tvSignIn_error_networkEmailInUse">Υπάρχει ήδη λογαριασμός με το email σας. Συνδεθείτε σε αυτόν με το DavyFlix στο τηλέφωνό σας ή στον ιστό, συνδέστε τον πάροχο %1$s στην ενότητα «Σύνδεση» των Ρυθμίσεων και, στη συνέχεια, δοκιμάστε ξανά.</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">Έχετε συνδεθεί στο DavyFlix στο τηλέφωνό σας; Ανοίξτε το στο ίδιο Wi‑Fi και μπορεί να συνδέσει αυτή την τηλεόραση για εσάς.</string>

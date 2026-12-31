@@ -121,6 +121,8 @@
     <string name="sync_tvSetupHelp">Skannige see kood oma telefoniga või avage DavyFlix samas Wi-Fi-võrgus ja valige see teler.</string>
     <string name="sync_updateRequired">Salvestatud loendi selle versiooni avamiseks värskendage rakendust DavyFlix.</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">Kanal pole kümne minuti jooksul vastanud, seega lõpetas DavyFlix proovimise. Proovige hiljem uuesti.</string>
+    <string name="tv_live_refused_unreachable_gaveUp">DavyFlix lõpetas proovimise kümne minuti järel. Kontrollige oma ühendust ja proovige siis uuesti.</string>
     <string name="tvSetup_phoneDetail">Avage DavyFlix samas Wi‑Fi-võrgus olevas telefonis või tahvelarvutis. Nõustuge seadistuskaardiga ja DavyFlix toob serveri ja konto turvaliselt üle.</string>
     <string name="tvSignIn_error_networkEmailInUse">Teie e-posti aadressiga konto on juba olemas. Logige sellesse telefonis või veebis DavyFlix kaudu sisse, siduge sisselogimise seadetes teenus %1$s ja proovige seejärel uuesti.</string>
     <string name="tvSignIn_nearbyHint">Kas teie telefonis on DavyFlix? Selle teleri sisselogimiseks avage see samas Wi‑Fi-võrgus.</string>

@@ -264,6 +264,7 @@ class MainTvActivity : ComponentActivity() {
                         eu.dragowing.davyflix.livetv.LiveTvMiniPlayer(Modifier.align(Alignment.BottomEnd))
                         // DavyFlix: holiday effects (snow, stars) over the screens and menus.
                         eu.dragowing.davyflix.theme.DavyFlixHolidayEffects(tv = true)
+                        eu.dragowing.davyflix.tips.TvTipDialogHost() // DavyFlix: recommend a title to another profile.
                     }
                     if (profileCoverVisible && !splashVisible) {
                         Box(modifier = Modifier.fillMaxSize().background(Color.Black))

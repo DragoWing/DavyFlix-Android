@@ -128,6 +128,8 @@
     <string name="sync_tvSetupHelp">スマートフォンでこのコードをスキャンするか、同じWi-FiでDavyFlixを開いてこのテレビを選択してください。</string>
     <string name="sync_updateRequired">このバージョンの保存済みリストを開くには、DavyFlixをアップデートしてください。</string>
     <string name="topBar_remote_title">DavyFlix Control</string>
+    <string name="tv_live_refused_unavailable_gaveUp">チャンネルが10分間応答しなかったため、DavyFlixは再試行を停止しました。しばらくしてからもう一度お試しください。</string>
+    <string name="tv_live_refused_unreachable_gaveUp">10分経過したため、DavyFlixは再試行を停止しました。接続を確認してから、もう一度お試しください。</string>
     <string name="tvSetup_phoneDetail">同じWi‑Fiに接続したスマートフォンまたはタブレットでDavyFlixを開いてください。設定カードを承認すると、DavyFlixがサーバーとアカウントを安全に移行します。</string>
     <string name="tvSignIn_error_networkEmailInUse">お使いのメールアドレスのアカウントはすでに存在します。スマートフォンまたはWebのDavyFlixでそのアカウントにサインインし、サインインの設定で%1$sを連携してから、もう一度お試しください。</string>
     <string name="tvSignIn_form_phoneCardPasswordOnly">スマートフォンでDavyFlixにサインインしていますか？同じWi‑FiでDavyFlixを開くと、このテレビのサインインを代わりに行えます。</string>
