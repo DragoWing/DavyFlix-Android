@@ -28,6 +28,7 @@ data class OverlayData(
     val year: Int? = null,
     val runtime: Int? = null,
     val originalLanguage: String? = null,
+    val genre: String? = null, // DavyFlix
     val studio: String? = null,
     val network: String? = null,
     // ribbons (data sources pending)

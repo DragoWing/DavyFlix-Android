@@ -685,6 +685,13 @@ Code: `davyflix/kotlin/eu/dragowing/davyflix/tour/`.
 - Plekken in upstream-bestanden, gemarkeerd met `// DavyFlix:`: `AppNavigation` en `TvMainShell` (`DavyFlixTour.Host`),
   `OnboardingTourScreen` en `OnboardingTourViewModel`, `SettingsPages` en `TvDiagnosticsSettingsPane`.
 
+## Genre op de poster
+
+Elke poster toont het eerste genre van de titel als label (badge-id `genre`, standaard aan, rechtsonder), op telefoon en TV. Aan, uit en
+de plek komen van de server (website: Admin → Settings → Appearance, of per profiel). Code, gemarkeerd met `// DavyFlix`: `OverlayTypes.kt`,
+`OverlayData.kt`, `OverlayDataExtractor.kt` en `OverlayRegistry.kt` in `shared/.../overlays/`. Zelfde label als
+`web/src/davyflix/overlays/genreBadge.ts` in de server-fork; wijzig ze samen.
+
 ## Avatars
 
 De server (DragoWing/DavyFlix, "Avatars" in CLAUDE.md daar) geeft elk profiel zonder eigen avatar vanzelf een ingebouwde
