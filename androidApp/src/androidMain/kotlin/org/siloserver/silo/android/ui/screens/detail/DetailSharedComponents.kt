@@ -1507,6 +1507,7 @@ internal fun TitleMenuActions(
         )
     }
     NotInterestedActionRow(detail.contentId, detail.type, detail.userState?.notInterested, dismiss, preloaded = true)
+    eu.dragowing.davyflix.tips.TipActionRow(detail.contentId, detail.type, detail.title, dismiss) // DavyFlix: recommend to another profile.
 }
 
 /** Opens Catch Me Up, a recap of the story up to where the viewer stopped. */

@@ -111,6 +111,7 @@ internal fun MediaCardContextMenu(
         if (title != null && addToCollection != null) {
             AddToCollectionRow(addToCollection, onDismiss)
             NotInterestedActionRow(title.id, title.type, isNotInterested, onDismiss)
+            eu.dragowing.davyflix.tips.TipActionRow(title.id, title.type, title.title, onDismiss) // DavyFlix: recommend to another profile.
         }
         if (actions.hasPersonalActions && (actions.canManage() || actions.onRemoveFromHome != null)) {
             HorizontalDivider(
