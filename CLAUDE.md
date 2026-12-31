@@ -689,8 +689,13 @@ Code: `davyflix/kotlin/eu/dragowing/davyflix/tour/`.
 
 Elke poster toont het eerste genre van de titel als label (badge-id `genre`, standaard aan, rechtsonder), op telefoon en TV. Aan, uit en
 de plek komen van de server (website: Admin → Settings → Appearance, of per profiel). Code, gemarkeerd met `// DavyFlix`: `OverlayTypes.kt`,
-`OverlayData.kt`, `OverlayDataExtractor.kt` en `OverlayRegistry.kt` in `shared/.../overlays/`. Zelfde label als
+`OverlayData.kt`, `OverlayDataExtractor.kt` en `OverlayRegistry.kt` in `shared/.../overlays/`. In de stijl Band
+komt een genre dat niet op de regel past op een eigen regel (`BandStrip` in `CardOverlays.kt`). Zelfde label als
 `web/src/davyflix/overlays/genreBadge.ts` in de server-fork; wijzig ze samen.
+
+De badgestijl "Kleur" (`PresetId.Color`) geeft elke badge een verloop en elk genre een eigen kleur en icoon. Kleuren en iconen staan in
+`DavyFlixColorBadges.kt` (zelfde map), tekenen gebeurt in `OverlayBadge.kt` en `CardOverlays.kt` (`WideColorBadges` voor brede kaarten).
+Dezelfde tabellen als `colorBadges.ts` en `genreStyle.ts` in de server-fork; wijzig ze samen.
 
 ## Avatars
 
