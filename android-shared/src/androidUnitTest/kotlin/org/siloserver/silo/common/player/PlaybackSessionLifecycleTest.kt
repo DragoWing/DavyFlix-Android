@@ -268,6 +268,26 @@ class PlaybackSessionLifecycleTest {
         assertEquals(0, healthApi.callCount)
     }
 
+    /** DavyFlix: a TV app left with Home no longer samples its player. */
+    @Test
+    fun `a pause without a new sample reaches the server at the last position`() = runTest {
+        val sessionMgr = FakeSessionManager()
+        val lifecycle = newLifecycle(sessionMgr)
+        lifecycle.adoptActiveSession(defaultStartParams(), makeSession("sess-away"))
+        lifecycle.reportOwnedPosition(42.0, 100.0, isPaused = false)
+        advanceTimeBy(PlaybackSessionLifecycle.PROGRESS_REPORT_INTERVAL_MS + 100)
+        assertEquals(false, sessionMgr.lastProgressIsPaused)
+
+        lifecycle.davyflixReportPaused(isPaused = true, expectedSessionId = "another-session")
+        advanceTimeBy(1_000)
+        assertEquals(false, sessionMgr.lastProgressIsPaused)
+
+        lifecycle.davyflixReportPaused(isPaused = true, expectedSessionId = "sess-away")
+        advanceTimeBy(1_000)
+        assertEquals(true, sessionMgr.lastProgressIsPaused)
+        assertEquals(42.0, sessionMgr.lastProgressPosition)
+    }
+
     @Test
     fun `adoption captured before stop is rejected and server session is closed`() = runTest {
         val sessionMgr = FakeSessionManager()
@@ -779,6 +799,7 @@ private open class FakeSessionManager : PlaybackSessionManager(
     var lastStopFinalIsPaused: Boolean? = null
     var lastProgressSessionId: String? = null
     var lastProgressPosition: Double? = null
+    var lastProgressIsPaused: Boolean? = null
 
     override suspend fun reportProgress(
         sessionId: String,
@@ -788,6 +809,7 @@ private open class FakeSessionManager : PlaybackSessionManager(
         progressCallCount++
         lastProgressSessionId = sessionId
         lastProgressPosition = position
+        lastProgressIsPaused = isPaused
         return progressResults?.takeIf { it.isNotEmpty() }?.removeFirst() ?: progressDefault
     }
 
