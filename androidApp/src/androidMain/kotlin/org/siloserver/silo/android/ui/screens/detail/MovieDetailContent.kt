@@ -289,6 +289,7 @@ fun MovieDetailContent(
                     downloadPhase = downloadState.phase,
                 )
                 TrailerFetchStatusPill(trailerFetch)
+                eu.dragowing.davyflix.unavailable.UnavailableNote(detail) // DavyFlix: a title without streams.
                 eu.dragowing.davyflix.tips.ReceivedTips(detail.contentId) // DavyFlix: who recommended this title.
             }
         }

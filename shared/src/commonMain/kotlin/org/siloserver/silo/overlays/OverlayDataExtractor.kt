@@ -40,6 +40,7 @@ object OverlayDataExtractor {
             edition = summary.edition,
             multiAudio = summary.multiAudio,
             multiSub = summary.multiSub,
+            davyflixUnavailable = summary.davyflixUnavailable, // DavyFlix
         )
     }
 

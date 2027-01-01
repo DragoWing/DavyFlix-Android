@@ -699,6 +699,18 @@ Dezelfde tabellen als `colorBadges.ts` en `genreStyle.ts` in de server-fork; wij
 Hetzelfde geldt voor de stijlen "Glas" (`PresetId.Glass`) en "Strak wit" (`PresetId.Clean`, met `CleanBottom` in `CardOverlays.kt` voor
 het genre onderaan een poster). Een zelf gekozen tekstkleur geldt in deze stijlen alleen waar hij leesbaar is.
 
+## Label "Niet beschikbaar"
+
+Een titel waarvan de server bevestigd geen stream vond, krijgt het label "Niet beschikbaar" op de poster en een regel op de titelpagina, op
+telefoon en TV. De server beslist (`overlay_summary.davyflix_unavailable`; zie "Label Niet beschikbaar" in CLAUDE.md van de server-fork); de
+app toont het alleen. Een oudere server stuurt het veld niet, dan verschijnt er niets.
+
+- Badge-id `davyflix_unavailable` (`OverlayId.Unavailable`), bedraad in `OverlayTypes.kt`, `OverlayData.kt`, `OverlayDataExtractor.kt`,
+  `OverlayRegistry.kt` en `DavyFlixColorBadges.kt`. Teksten: `DavyFlixUnavailable.kt` in dezelfde map, gelijk aan
+  `web/src/davyflix/overlays/unavailable.ts` in de server-fork; wijzig ze samen.
+- Titelpagina: `davyflix/kotlin-phone/.../unavailable/UnavailableNote.kt` (in `MovieDetailContent` en `SeriesDetailContent`) en
+  `davyflix/kotlin-tv/.../unavailable/TvTitleNotes.kt` (over de afbeelding, samen met een ontvangen tip; in `TvItemDetailScreen`).
+
 ## Avatars
 
 De server (DragoWing/DavyFlix, "Avatars" in CLAUDE.md daar) geeft elk profiel zonder eigen avatar vanzelf een ingebouwde

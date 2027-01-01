@@ -47,6 +47,7 @@ enum class OverlayId(val raw: String) {
     @SerialName("genre") Genre("genre"), // DavyFlix: genre on every poster
     @SerialName("studio") Studio("studio"),
     @SerialName("network") Network("network"),
+    @SerialName("davyflix_unavailable") Unavailable("davyflix_unavailable"), // DavyFlix: a title without streams
 
     // ribbons
     @SerialName("show_status") ShowStatus("show_status"),
