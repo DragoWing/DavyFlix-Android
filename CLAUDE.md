@@ -463,6 +463,11 @@ GER/DEU, DL, Multi met Duits) en vraagt het passende audiospoor. De app doet de 
 - Direct play stopt niet meer omdat het geplande audiospoor na 5 s niet te herkennen is, zolang er geluid in de goede (of een onbekende)
   taal speelt en de kijker niet zelf koos (`davyflixKeepsUnmatchedAudio` in `AudioReconcile.kt`, gebruikt door telefoon en TV).
 - De server logt bij "playback replan decided" de reden van de speler (`failure_classification`).
+- Na een pauze of de screensaver opent de eerste fout van de speler dezelfde stream opnieuw (`DavyFlixPauseRecovery` in
+  `davyflix/kotlin-shared/.../player/`, telefoon en TV). Tijdens een pauze verbreekt de server de stille verbinding, verloopt de
+  downloadlink of pakt Android de decoder of het HDMI-geluid af; upstream vroeg dan de server om een andere vorm, die de goede stream
+  als mislukt telt, tot er na een paar pauzes "Afspelen mislukt" stond. Een fout achter de screensaver wacht tot de app weer voorop
+  staat. Een tweede fout na dezelfde pauze en een HTTP-fout gaan de gewone weg. Niet in een Watch Party.
 
 ## Snelle start van films en series
 
