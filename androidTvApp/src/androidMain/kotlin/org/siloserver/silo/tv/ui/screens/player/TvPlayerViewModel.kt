@@ -61,6 +61,7 @@ import org.siloserver.silo.common.player.video.MountedAudioTrack
 import org.siloserver.silo.common.player.video.AudioReconcileAction
 import org.siloserver.silo.common.player.video.AudioSelectionWatchdog
 import org.siloserver.silo.common.player.video.AUDIO_TRACK_SELECTION_FAILED_CLASSIFICATION
+import org.siloserver.silo.common.player.video.davyflixKeepsUnmatchedAudio
 import org.siloserver.silo.common.player.video.DesiredAudio
 import org.siloserver.silo.common.player.video.LocalAudioSelection
 import org.siloserver.silo.common.player.video.reconcileDesiredAudioAction
@@ -1936,6 +1937,9 @@ class TvPlayerViewModel(
     /** The same rule for a session the server no longer has; see [replaceMissingSession]. */
     private val missingSessionRenewals = org.siloserver.silo.common.player.ReplacementRestartGate()
 
+    /** DavyFlix: an error that a pause or the screensaver caused opens the same stream again. */
+    private val davyflixPause = eu.dragowing.davyflix.player.DavyFlixPauseRecovery()
+
     /** A Silo Direct `replan` action waiting for this screen's recovery may get it now that its work ended. */
     private fun Job.endsDirectRecoveryWait(): Job = apply {
         invokeOnCompletion { playbackSessionManager.directRecoveryMayStart() }
@@ -2860,6 +2864,10 @@ class TvPlayerViewModel(
         }
         viewModelScope.launch {
             sessionLifecycle.missingSessionEvents.collect(::replaceMissingSession)
+        }
+        // DavyFlix
+        viewModelScope.launch {
+            _uiState.map { it.isPaused }.distinctUntilChanged().collect(davyflixPause::onPaused)
         }
         viewModelScope.launch {
             capabilityDetector.outputRouteGeneration.drop(1).collect {
@@ -4713,6 +4721,8 @@ class TvPlayerViewModel(
         // The party's next title is on its way: the outgoing one is not renewed.
         val room = roomContext
         if (room != null && (room.contentId != params.contentId || room.fileId != params.fileId)) return
+        // DavyFlix: a long pause can outlive more than one session.
+        if (davyflixPause.mayRenewAgain()) missingSessionRenewals.played()
         if (!missingSessionRenewals.take(params.contentId)) {
             Log.w(TAG, "the new session is missing too, before it played")
             lastAdoptedSessionId = null
@@ -4982,6 +4992,11 @@ class TvPlayerViewModel(
         davyflixPausedAway = away
         val state = _uiState.value
         sessionLifecycle.davyflixReportPaused(state.isPaused || away, state.sessionId)
+        davyflixPause.onAway(away)
+        // The stream broke behind the screensaver: open it again where it was.
+        if (!away && davyflixPause.takeWaiting(state.transportMountNonce)) {
+            reopenSameRoute(state, "client_retry=after_screensaver")
+        }
     }
 
     fun onPlayingChanged(isPlaying: Boolean) {
@@ -5271,6 +5286,11 @@ class TvPlayerViewModel(
             if (action == AudioReconcileAction.Confirm) {
                 reconcileDesiredAudio(state.audioTracks)
             }
+            return
+        }
+        // DavyFlix: a stream that plays sound in the right language goes on.
+        if (davyflixKeepsUnmatchedAudio(desired, action, catalogAudioTracks(state), mounted, state.audioTracks.firstOrNull { it.isSelected }?.index)) {
+            Log.i(TAG, "audio_unmatched keeps direct play catalog_ordinal=${desired.catalogOrdinal}")
             return
         }
 
@@ -9678,6 +9698,26 @@ class TvPlayerViewModel(
             if (resolved.hasDamagedVideoSample() && !resolved.claimDamagedVideoSample()) return
             recoverDamagedVideo(state, servicePlayer, resolved.damagedSampleSeconds())
             return
+        }
+        // DavyFlix: before the recovery below, which marks the route as failed.
+        if (state.sessionId != null && state.playbackPlan != null && pendingSeekTarget == null && roomId == null) {
+            when (
+                davyflixPause.onError(
+                    mount = state.transportMountNonce,
+                    refused = error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
+                )
+            ) {
+                eu.dragowing.davyflix.player.DavyFlixPauseRecovery.Answer.Reopen -> {
+                    Log.w(TAG, "player_error after a pause; reopening the same stream error=${error.errorCodeName}", error)
+                    reopenSameRoute(state, "client_retry=after_pause")
+                    return
+                }
+                eu.dragowing.davyflix.player.DavyFlixPauseRecovery.Answer.WhenBack -> {
+                    Log.i(TAG, "player_error waits until the app is back error=${error.errorCodeName}")
+                    return
+                }
+                eu.dragowing.davyflix.player.DavyFlixPauseRecovery.Answer.Recover -> Unit
+            }
         }
         val isAudioSinkFailure = error.errorCode in setOf(
             androidx.media3.common.PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
