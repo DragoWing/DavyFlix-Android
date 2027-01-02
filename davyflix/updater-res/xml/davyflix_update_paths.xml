@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DavyFlixUpdater downloads the update APK to cacheDir/davyflix-updates/. -->
+<!-- DavyFlixUpdater downloads the update APK to filesDir/davyflix-updates/. -->
 <paths>
-    <cache-path
+    <files-path
         name="davyflix_updates"
         path="davyflix-updates/" />
     <!-- The DavyFlix Wrapped image on its way to the share sheet. -->
