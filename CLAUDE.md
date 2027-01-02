@@ -156,6 +156,8 @@ DavyFlix wordt nooit upstream ge-PR'd. De server (DragoWing/DavyFlix) levert all
   die titel vanaf de juiste plek met een gewone afspeelsessie via `PlaybackRepository`, bewust niet via
   `PlaybackSessionManager`, want die hoort bij de filmspeler. Voortgang is `ProgressPersistenceV3.CLIENT`: kijken op zo'n
   zender verandert nooit de geschiedenis. 30 s voor het einde start hij de sessie van het volgende programma alvast.
+  Is de titel eerder klaar dan zijn plek, dan start het volgende programma meteen (`upcoming=true`) in plaats van te wachten
+  tot zijn plek begint; de kijker loopt dan iets voor op de zender, en meer dan één plek voor wacht hij weer (`stillOn`).
   Zelfde regels als `web/src/livetv/libraryChannel.ts` in de server-fork; wijzig ze samen.
 - `LiveTvOnNow.kt`: "Nu op tv" (telefoon: rij boven de gids; TV: eigen groep met kaarten), ook als groep in de speler.
 - Teksten zijn Nederlands en staan in die bestanden zelf, niet in `strings_catalog.xml`.
