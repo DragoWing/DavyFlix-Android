@@ -283,8 +283,8 @@ internal object LiveTvFeed {
 
     /**
      * Asks what is on and plays it. [after] is the programme that just ended:
-     * the next one then starts at its beginning, and when the same one is
-     * still on (its file is shorter than its slot) the channel waits.
+     * the next one then starts at its beginning, also when the same one is
+     * still on (its file is shorter than its slot).
      */
     private suspend fun tuneLibrary(behind: Double, after: IptvProgramme?) {
         val id = channelId ?: return
@@ -294,11 +294,19 @@ internal object LiveTvFeed {
         if (last != null) withTimeoutOrNull(PREPARE_WAIT_MILLIS) { preparing?.join() }
         while (true) {
             var info = IptvApi.onAir(id)
+            if (info.onAir && stillOn(info.programme, last)) {
+                // DavyFlix: the title ended before its slot. The next programme
+                // starts now rather than at its slot, so the viewer does not
+                // wait; the viewer is then a little ahead of the channel. More
+                // than a slot ahead, the channel waits as before.
+                val next = IptvApi.onAir(id, upcoming = true)
+                if (next.onAir && next.programme != null && !stillOn(next.programme, last)) info = next
+            }
             val ready = prepared
             if (ready != null && info.programme?.startMs == ready.startMs) info = info.copy(fileId = ready.fileId)
             val current = Airing(info, SystemClock.elapsedRealtime())
             airing = current
-            val ended = last != null && info.programme?.startMs == last.startMs
+            val ended = stillOn(info.programme, last)
             if (info.onAir && info.programme != null && !ended) {
                 waiting = false
                 waitingFor = null
@@ -328,6 +336,10 @@ internal object LiveTvFeed {
             last = last ?: info.programme
         }
     }
+
+    /** Whether [programme] is the one that [ended], or one before it. */
+    private fun stillOn(programme: IptvProgramme?, ended: IptvProgramme?): Boolean =
+        programme != null && ended != null && programme.startMs <= ended.startMs
 
     /** Where in the live programme to start, given how far behind the viewer is. */
     fun startPositionFor(livePosition: Double, behind: Double, followsProgramme: Boolean): Double {
